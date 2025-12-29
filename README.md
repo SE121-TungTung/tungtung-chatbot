@@ -1,3 +1,13 @@
+---
+title: TungTung Chatbot Service
+emoji: 🤖
+colorFrom: blue
+colorTo: indigo
+sdk: docker
+pinned: false
+app_port: 7860
+---
+
 # TungTung AI Chatbot Service
 
 Chào mừng bạn đến với **TungTung AI Chatbot Service**. Đây là một Microservice cung cấp khả năng trả lời tự động thông minh, kết hợp giữa công nghệ **RAG (Retrieval-Augmented Generation)** để tra cứu thông tin nội bộ và **LLM (Large Language Model)** để giải đáp kiến thức Tiếng Anh tổng quát.
