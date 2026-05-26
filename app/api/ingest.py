@@ -11,6 +11,7 @@ import json
 from datetime import datetime
 
 try:
+    # pyrefly: ignore [missing-import]
     from pypdf import PdfReader
     from docx import Document
 except ImportError:
