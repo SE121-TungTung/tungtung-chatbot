@@ -6,6 +6,7 @@ from app.rag.store import (
     register_document, unregister_document,
     get_active_documents, get_total_chunk_count
 )
+from app.rag.retriever import retrieve_with_sources
 import io
 import json
 from datetime import datetime
@@ -136,4 +137,22 @@ async def delete_document(doc_id: str, x_api_key: str = Header(...)):
         "chunks_removed": removed_chunks,
         "total_chunks": get_total_chunk_count(),
         "message": f"Đã xóa document và {removed_chunks} chunks liên quan."
+    }
+
+
+@router.get("/search")
+async def search_materials(
+    query: str = Query(..., description="Từ khóa tìm kiếm"),
+    top_k: int = Query(3, description="Số lượng kết quả"),
+    x_api_key: str = Header(...)
+):
+    """
+    Tìm kiếm tài liệu học tập (RAG) cho recommendation service.
+    """
+    _verify_api_key(x_api_key)
+    
+    results = retrieve_with_sources(query, top_k)
+    return {
+        "status": "success",
+        "results": results
     }
