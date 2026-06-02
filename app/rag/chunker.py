@@ -1,7 +1,7 @@
 try:
     from langchain_text_splitters import RecursiveCharacterTextSplitter
 except ImportError:
-    print("WARNING: Chưa cài đặt langchain-text-splitters. Vui lòng chạy: pip install langchain-text-splitters")
+    print("WARNING: langchain-text-splitters not installed. Please run: pip install langchain-text-splitters")
 
 def chunk_text(text: str, chunk_size: int = 800, overlap: int = 100) -> list[str]:
     """
@@ -26,7 +26,7 @@ def chunk_text(text: str, chunk_size: int = 800, overlap: int = 100) -> list[str
         return chunks
         
     except Exception as e:
-        print(f"Lỗi khi dùng Langchain splitter: {e}. Đang dùng fallback chunking.")
+        print(f"Error using Langchain splitter: {e}. Using fallback chunking.")
         # Fallback cơ bản nếu thư viện lỗi
         chunks = []
         start = 0

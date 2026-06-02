@@ -6,8 +6,8 @@ load_dotenv()
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 INTERNAL_API_KEY = os.getenv("INTERNAL_API_KEY", "dev-key")
 
-EMBEDDING_MODEL = "all-MiniLM-L6-v2"
-RERANKER_MODEL = "envirnam/vietnamese-cross-encoder"
+EMBEDDING_MODEL = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+RERANKER_MODEL = "itdainb/PhoRanker"
 
 # Qdrant Configuration
 QDRANT_URL = os.getenv("QDRANT_URL")  # Trống nếu chạy local SQLite/Disk

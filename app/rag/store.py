@@ -5,13 +5,13 @@ from uuid import uuid4
 from sentence_transformers import SentenceTransformer
 from qdrant_client import QdrantClient
 from qdrant_client.models import Distance, VectorParams, PointStruct, Filter, FieldCondition, MatchValue
-from app.core.config import QDRANT_URL, QDRANT_API_KEY, QDRANT_COLLECTION
+from app.core.config import QDRANT_URL, QDRANT_API_KEY, QDRANT_COLLECTION, EMBEDDING_MODEL
 
 VECTOR_DIR = "data/vectors"
 REGISTRY_FILE = os.path.join(VECTOR_DIR, "registry.json")
 
 # Load model embedding (nhỏ gọn, chạy CPU tốt)
-embed_model = SentenceTransformer('all-MiniLM-L6-v2')
+embed_model = SentenceTransformer(EMBEDDING_MODEL)
 
 # Khởi tạo Qdrant Client
 # Nếu cấu hình QDRANT_URL thì kết nối qua Cloud/Docker, ngược lại lưu cục bộ xuống đĩa
@@ -76,7 +76,7 @@ def add_to_vector_store(chunks: list[str], doc_metadata: dict):
         wait=True,
         points=points
     )
-    print(f"Đã thêm {len(chunks)} chunks vào Qdrant.")
+    print(f"Added {len(chunks)} chunks to Qdrant.")
 
 
 def remove_document_chunks(doc_id: str):

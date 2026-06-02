@@ -1,6 +1,11 @@
 venv/
 .env
 __pycache__/
-data/vectors/
+data/
 *.faiss
 *.pkl
+
+
+test_documents/
+test_*.py
+test_output.txt

@@ -25,9 +25,8 @@ async def chat(request: ChatRequest):
 
         # 2. Truy xuất tài liệu dựa trên phân loại (chỉ lấy khi là business hoặc learning)
         if category in ["business", "learning"]:
-            search_query = f"Trả lời cho đối tượng {request.user_role}: {request.message}"
             context_docs = retrieve_documents(
-                query=search_query,
+                query=request.message,
                 top_k=3,
                 filter_category=category
             )
