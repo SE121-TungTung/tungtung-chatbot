@@ -10,8 +10,14 @@ from app.core.config import QDRANT_URL, QDRANT_API_KEY, QDRANT_COLLECTION, EMBED
 VECTOR_DIR = "data/vectors"
 REGISTRY_FILE = os.path.join(VECTOR_DIR, "registry.json")
 
-# Load model embedding (nhỏ gọn, chạy CPU tốt)
-embed_model = SentenceTransformer(EMBEDDING_MODEL)
+_embed_model = None
+
+def get_embed_model():
+    global _embed_model
+    if _embed_model is None:
+        from sentence_transformers import SentenceTransformer
+        _embed_model = SentenceTransformer(EMBEDDING_MODEL)
+    return _embed_model
 
 # Khởi tạo Qdrant Client
 # Nếu cấu hình QDRANT_URL thì kết nối qua Cloud/Docker, ngược lại lưu cục bộ xuống đĩa
@@ -24,7 +30,7 @@ else:
 
 def get_embedding(text: str):
     """Chuyển văn bản thành vector"""
-    return embed_model.encode([text])[0]
+    return get_embed_model().encode([text])[0]
 
 
 def init_collection():
@@ -53,7 +59,7 @@ def add_to_vector_store(chunks: list[str], doc_metadata: dict):
     init_collection()
     
     # Tạo embeddings
-    embeddings = embed_model.encode(chunks)
+    embeddings = get_embed_model().encode(chunks)
     
     points = []
     for i, chunk in enumerate(chunks):

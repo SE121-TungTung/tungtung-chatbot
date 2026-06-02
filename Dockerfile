@@ -14,6 +14,10 @@ COPY requirements.txt .
 # 4. Install python deps
 RUN pip install --no-cache-dir -r requirements.txt
 
+# 4b. Pre-download models to avoid Hugging Face startup timeouts
+RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2')"
+RUN python -c "from sentence_transformers import CrossEncoder; CrossEncoder('itdainb/PhoRanker')"
+
 # 5. Copy source code
 COPY . .
 

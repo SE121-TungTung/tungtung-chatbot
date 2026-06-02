@@ -2,13 +2,21 @@ from qdrant_client.models import Filter, FieldCondition, MatchValue
 from app.rag.store import client as qdrant_client, get_embedding
 from app.core.config import QDRANT_COLLECTION, RERANKER_MODEL
 
-try:
-    from sentence_transformers import CrossEncoder
-    print(f"Loading Reranker Model: {RERANKER_MODEL}...")
-    reranker = CrossEncoder(RERANKER_MODEL, max_length=256)
-except Exception as e:
-    print(f"Warning: Could not load Reranker model ({e}). Falling back to pure Vector Search.")
-    reranker = None
+_reranker = None
+_reranker_loaded = False
+
+def get_reranker():
+    global _reranker, _reranker_loaded
+    if not _reranker_loaded:
+        try:
+            from sentence_transformers import CrossEncoder
+            print(f"Loading Reranker Model: {RERANKER_MODEL}...")
+            _reranker = CrossEncoder(RERANKER_MODEL, max_length=256)
+        except Exception as e:
+            print(f"Warning: Could not load Reranker model ({e}). Falling back to pure Vector Search.")
+            _reranker = None
+        _reranker_loaded = True
+    return _reranker
 
 
 def _qdrant_search(client, collection_name, query_vector, limit, query_filter=None):
@@ -60,7 +68,7 @@ def retrieve_documents(query: str, top_k: int = 3, filter_doc_id: str = None, fi
             return []
             
         # Nếu có reranker, lấy số lượng nhiều hơn từ VectorDB (vd: gấp 5 lần)
-        initial_k = top_k * 5 if reranker else top_k
+        initial_k = top_k * 5 if get_reranker() else top_k
             
         results = _qdrant_search(
             client=qdrant_client,
@@ -73,9 +81,10 @@ def retrieve_documents(query: str, top_k: int = 3, filter_doc_id: str = None, fi
         chunks = [hit.payload.get("chunk", "") for hit in results if hit.payload]
         
         # Bước Reranking: Chấm điểm lại mức độ phù hợp giữa query và từng chunk
-        if reranker and chunks:
+        active_reranker = get_reranker()
+        if active_reranker and chunks:
             pairs = [[query, chunk] for chunk in chunks]
-            scores = reranker.predict(pairs)
+            scores = active_reranker.predict(pairs)
             scored_chunks = sorted(zip(chunks, scores), key=lambda x: x[1], reverse=True)
             # Lấy top_k thực sự sau khi rerank và áp dụng threshold (vd: score > -2.0)
             chunks = [chunk for chunk, score in scored_chunks[:top_k] if score > -2.0]
@@ -101,7 +110,7 @@ def retrieve_with_sources(query: str, top_k: int = 3, filter_category: str = Non
         if not qdrant_client.collection_exists(collection_name=QDRANT_COLLECTION):
             return []
             
-        initial_k = top_k * 5 if reranker else top_k
+        initial_k = top_k * 5 if get_reranker() else top_k
             
         results = _qdrant_search(
             client=qdrant_client,
@@ -124,9 +133,10 @@ def retrieve_with_sources(query: str, top_k: int = 3, filter_category: str = Non
             })
             
         # Reranking
-        if reranker and formatted_results:
+        active_reranker = get_reranker()
+        if active_reranker and formatted_results:
             pairs = [[query, item["content"]] for item in formatted_results]
-            scores = reranker.predict(pairs)
+            scores = active_reranker.predict(pairs)
             for i, score in enumerate(scores):
                 formatted_results[i]["score"] = float(score) # Update to Reranker Score
                 
