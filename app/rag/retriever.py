@@ -1,6 +1,10 @@
+import logging
 from qdrant_client.models import Filter, FieldCondition, MatchValue
 from app.rag.store import client as qdrant_client, get_embedding
 from app.core.config import QDRANT_COLLECTION, RERANKER_MODEL
+
+# Suppress Hugging Face transformers tokenization warnings
+logging.getLogger("transformers.tokenization_utils_base").setLevel(logging.ERROR)
 
 _reranker = None
 _reranker_loaded = False
