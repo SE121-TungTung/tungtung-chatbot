@@ -1,76 +1,106 @@
-import numpy as np
-from app.rag.store import load_vector_store, get_embedding
+from qdrant_client.models import Filter, FieldCondition, MatchValue
+from app.rag.store import client as qdrant_client, get_embedding
+from app.core.config import QDRANT_COLLECTION, RERANKER_MODEL
+
+try:
+    from sentence_transformers import CrossEncoder
+    print(f"Loading Reranker Model: {RERANKER_MODEL}...")
+    reranker = CrossEncoder(RERANKER_MODEL, max_length=512)
+except Exception as e:
+    print(f"Warning: Không thể load Reranker model ({e}). Sẽ fallback về Vector Search thuần.")
+    reranker = None
 
 
-def retrieve_documents(query: str, top_k: int = 3, filter_doc_id: str = None) -> list[str]:
+def retrieve_documents(query: str, top_k: int = 3, filter_doc_id: str = None, filter_category: str = None) -> list[str]:
     """
-    Tìm kiếm các đoạn văn bản liên quan nhất tới câu hỏi (query).
-    
-    Args:
-        query: Câu hỏi cần tìm context
-        top_k: Số kết quả tối đa
-        filter_doc_id: (Optional) Chỉ tìm trong 1 document cụ thể
+    Tìm kiếm tài liệu bằng Vector Search và Xếp hạng lại bằng Cross-Encoder (Reranking).
     """
-    # 1. Load dữ liệu
-    index, chunks, metadata = load_vector_store()
-    
-    # Nếu chưa có dữ liệu (chưa upload file nào)
-    if index is None or not chunks:
+    must_conditions = []
+    if filter_doc_id:
+        must_conditions.append(FieldCondition(key="doc_id", match=MatchValue(value=filter_doc_id)))
+    if filter_category:
+        must_conditions.append(FieldCondition(key="doc_category", match=MatchValue(value=filter_category)))
+        
+    qdrant_filter = Filter(must=must_conditions) if must_conditions else None
+    query_vector = get_embedding(query).tolist()
+
+    try:
+        if not qdrant_client.collection_exists(collection_name=QDRANT_COLLECTION):
+            return []
+            
+        # Nếu có reranker, lấy số lượng nhiều hơn từ VectorDB (vd: gấp 5 lần)
+        initial_k = top_k * 5 if reranker else top_k
+            
+        results = qdrant_client.search(
+            collection_name=QDRANT_COLLECTION,
+            query_vector=query_vector,
+            query_filter=qdrant_filter,
+            limit=initial_k
+        )
+        
+        chunks = [hit.payload.get("chunk", "") for hit in results if hit.payload]
+        
+        # Bước Reranking: Chấm điểm lại mức độ phù hợp giữa query và từng chunk
+        if reranker and chunks:
+            pairs = [[query, chunk] for chunk in chunks]
+            scores = reranker.predict(pairs)
+            scored_chunks = sorted(zip(chunks, scores), key=lambda x: x[1], reverse=True)
+            # Lấy top_k thực sự sau khi rerank và áp dụng threshold (vd: score > 0.0)
+            chunks = [chunk for chunk, score in scored_chunks[:top_k] if score > 0.0]
+            
+        return chunks
+    except Exception as e:
+        print(f"Error retrieving from Qdrant: {e}")
         return []
 
-    # 2. Chuyển câu hỏi thành vector
-    query_vector = get_embedding(query)
-    query_vector = np.array([query_vector]).astype('float32')
 
-    # 3. Tìm kiếm trong FAISS (lấy nhiều hơn nếu cần filter)
-    search_k = top_k * 3 if filter_doc_id else top_k
-    D, I = index.search(query_vector, min(search_k, len(chunks)))
-
-    # 4. Lấy nội dung text tương ứng (có filter nếu cần)
-    results = []
-    for idx in I[0]:
-        if idx == -1 or idx >= len(chunks):
-            continue
+def retrieve_with_sources(query: str, top_k: int = 3, filter_category: str = None) -> list[dict]:
+    """
+    Tìm kiếm kèm metadata, hỗ trợ Reranking.
+    """
+    must_conditions = []
+    if filter_category:
+        must_conditions.append(FieldCondition(key="doc_category", match=MatchValue(value=filter_category)))
         
-        # Filter by doc_id if specified
-        if filter_doc_id and metadata and idx < len(metadata):
-            if metadata[idx].get("doc_id") != filter_doc_id:
+    qdrant_filter = Filter(must=must_conditions) if must_conditions else None
+    query_vector = get_embedding(query).tolist()
+
+    try:
+        if not qdrant_client.collection_exists(collection_name=QDRANT_COLLECTION):
+            return []
+            
+        initial_k = top_k * 5 if reranker else top_k
+            
+        results = qdrant_client.search(
+            collection_name=QDRANT_COLLECTION,
+            query_vector=query_vector,
+            query_filter=qdrant_filter,
+            limit=initial_k
+        )
+        
+        formatted_results = []
+        for hit in results:
+            if not hit.payload:
                 continue
-        
-        results.append(chunks[idx])
-        
-        if len(results) >= top_k:
-            break
+            payload = hit.payload
+            formatted_results.append({
+                "content": payload.get("chunk", ""),
+                "filename": payload.get("filename", "unknown"),
+                "doc_id": payload.get("doc_id", "unknown"),
+                "score": hit.score # Initial Vector Score
+            })
             
-    return results
-
-
-def retrieve_with_sources(query: str, top_k: int = 3) -> list[dict]:
-    """
-    Tìm kiếm kèm metadata (filename, source doc).
-    Trả về list[{content, filename, doc_id, distance}]
-    """
-    index, chunks, metadata = load_vector_store()
-    
-    if index is None or not chunks:
+        # Reranking
+        if reranker and formatted_results:
+            pairs = [[query, item["content"]] for item in formatted_results]
+            scores = reranker.predict(pairs)
+            for i, score in enumerate(scores):
+                formatted_results[i]["score"] = float(score) # Update to Reranker Score
+                
+            formatted_results = sorted(formatted_results, key=lambda x: x["score"], reverse=True)
+            formatted_results = [res for res in formatted_results[:top_k] if res["score"] > 0.0]
+            
+        return formatted_results
+    except Exception as e:
+        print(f"Error retrieving with sources from Qdrant: {e}")
         return []
-
-    query_vector = get_embedding(query)
-    query_vector = np.array([query_vector]).astype('float32')
-
-    D, I = index.search(query_vector, min(top_k, len(chunks)))
-
-    results = []
-    for i, idx in enumerate(I[0]):
-        if idx == -1 or idx >= len(chunks):
-            continue
-        
-        meta = metadata[idx] if metadata and idx < len(metadata) else {}
-        results.append({
-            "content": chunks[idx],
-            "filename": meta.get("filename", "unknown"),
-            "doc_id": meta.get("doc_id", "unknown"),
-            "distance": float(D[0][i])
-        })
-            
-    return results

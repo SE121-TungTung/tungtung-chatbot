@@ -11,7 +11,46 @@ class GeminiProvider(LLMProvider):
     def __init__(self):
         self.model = genai.GenerativeModel('gemini-2.5-flash')
 
-    def generate_response(self, context: str, question: str, history: list = None, user_role: str = "general") -> str:
+    def classify_query(self, query: str) -> str:
+        prompt = f"""
+        Bạn là hệ thống phân loại câu hỏi (Query Router) cho một Trung tâm Anh ngữ.
+        Hãy phân loại câu hỏi của người dùng vào một trong các danh mục sau. Chỉ trả về một từ duy nhất đại diện cho danh mục đó (không giải thích thêm, không có dấu câu): 'business', 'learning', 'chitchat', hoặc 'other'.
+
+        Các danh mục:
+        - 'business': Câu hỏi liên quan đến nội quy trung tâm, học phí, lịch học, lớp học, tài liệu vận hành, chính sách, quy chế giáo viên/học viên.
+        - 'learning': Câu hỏi học thuật, kiến thức tiếng Anh, ngữ pháp, từ vựng, IELTS, bài tập, yêu cầu giải bài, giải nghĩa từ.
+        - 'chitchat': Câu chào hỏi xã giao (như 'xin chào', 'hello', 'cảm ơn', 'tạm biệt', 'bạn là ai').
+        - 'other': Câu hỏi nằm ngoài phạm vi hoạt động của trung tâm (chính trị, lập trình, công thức nấu ăn, thời tiết thế giới, v.v.).
+
+        Câu hỏi: "{query}"
+        Phân loại (chỉ trả về 'business' hoặc 'learning' hoặc 'chitchat' hoặc 'other'):"""
+        try:
+            response = self.model.generate_content(prompt)
+            category = response.text.strip().lower()
+            if "business" in category:
+                return "business"
+            elif "learning" in category:
+                return "learning"
+            elif "chitchat" in category:
+                return "chitchat"
+            else:
+                return "other"
+        except Exception as e:
+            print(f"Lỗi phân loại câu hỏi: {e}")
+            return "business"
+
+    def generate_response(self, context: str | list[str], question: str, history: list = None, user_role: str = "general") -> str:
+        
+        # Xử lý context dạng list theo BERAG-style (Branch-and-Edit)
+        if isinstance(context, list):
+            if not context:
+                formatted_context = "Không có tài liệu cụ thể."
+            else:
+                formatted_context = "CÁC ĐOẠN TÀI LIỆU TRÍCH XUẤT (Độc lập với nhau):\n"
+                for i, chunk in enumerate(context):
+                    formatted_context += f"--- [TÀI LIỆU {i+1}] ---\n{chunk}\n\n"
+        else:
+            formatted_context = context
         
         role_map = {
             "student": "Học viên",
@@ -41,14 +80,15 @@ class GeminiProvider(LLMProvider):
         {history_text}
 
         NGUỒN DỮ LIỆU (CONTEXT):
-        {context}
+        {formatted_context}
 
         NHIỆM VỤ:
         Trả lời câu hỏi của người dùng: "{question}"
 
         QUY TẮC TUYỆT ĐỐI:
         1. NỘI QUY/HỌC PHÍ/LỊCH HỌC: Chỉ sử dụng thông tin trong NGUỒN DỮ LIỆU áp dụng cho đối tượng là "{vietnamese_role}". 
-            - Ví dụ: Nếu NGỮ CẢNH có cả quy định cho Học viên và Giáo viên, HÃY CHỈ LẤY quy định của {vietnamese_role}.
+            - [BERAG] Nếu có nhiều đoạn [TÀI LIỆU], hãy phân tích độc lập từng đoạn xem có chứa thông tin trả lời không.
+            - Nếu thông tin mâu thuẫn, ưu tiên tài liệu ghi cụ thể, chi tiết nhất.
         2. KIẾN THỨC TIẾNG ANH: Nếu người dùng hỏi về ngữ pháp, từ vựng, bài tập... hãy bỏ qua NGUỒN DỮ LIỆU. Hãy trả lời như một giáo viên IELTS 8.0: Giải thích chi tiết, cho ví dụ song ngữ Anh-Việt.
         3. CHITCHAT: Nếu người dùng chào hỏi, hãy chào lại thân thiện.
         4. NẾU KHÔNG TÌM THẤY TRONG TÀI LIỆU:

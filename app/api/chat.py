@@ -19,12 +19,24 @@ class ChatResponse(BaseModel):
 @router.post("/message", response_model=ChatResponse)
 async def chat(request: ChatRequest):
     try:
-        search_query = f"Trả lời cho đối tượng {request.user_role}: {request.message}"
-        context_docs = retrieve_documents(search_query) # Tìm bằng query đã mở rộng
-        context_text = "\n\n".join(context_docs) if context_docs else "Không có tài liệu cụ thể."
+        # 1. Phân loại câu hỏi (Query Routing)
+        category = llm_provider.classify_query(request.message)
+        print(f"Query Classify: '{request.message}' -> Category: '{category}'")
+
+        # 2. Truy xuất tài liệu dựa trên phân loại (chỉ lấy khi là business hoặc learning)
+        if category in ["business", "learning"]:
+            search_query = f"Trả lời cho đối tượng {request.user_role}: {request.message}"
+            context_docs = retrieve_documents(
+                query=search_query,
+                top_k=3,
+                filter_category=category
+            )
+            context_data = context_docs if context_docs else []
+        else:
+            context_data = []
         
         reply_text = llm_provider.generate_response(
-            context=context_text, 
+            context=context_data, 
             question=request.message, 
             history=request.history,
             user_role=request.user_role

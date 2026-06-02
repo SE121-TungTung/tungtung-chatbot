@@ -8,3 +8,4 @@ sentence-transformers
 python-dotenv
 pypdf
 python-docx
+qdrant-client

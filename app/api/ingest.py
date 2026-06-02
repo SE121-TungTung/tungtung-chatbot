@@ -30,6 +30,7 @@ def _verify_api_key(x_api_key: str):
 @router.post("/upload")
 async def upload_document(
     file: UploadFile = File(...),
+    doc_category: str = Query("business", description="Phân loại: business (nghiệp vụ) hoặc learning (học tập)"),
     uploaded_by: str = Query("system", description="ID hoặc tên người upload"),
     x_api_key: str = Header(...)
 ):
@@ -74,6 +75,7 @@ async def upload_document(
         doc_id = register_document(
             filename=file.filename,
             chunk_count=len(chunks),
+            doc_category=doc_category,
             uploaded_by=uploaded_by
         )
 
@@ -82,7 +84,8 @@ async def upload_document(
             "doc_id": doc_id,
             "filename": file.filename,
             "uploaded_by": uploaded_by,
-            "uploaded_at": datetime.now().isoformat()
+            "uploaded_at": datetime.now().isoformat(),
+            "doc_category": doc_category
         }
         add_to_vector_store(chunks, doc_metadata)
 
@@ -90,6 +93,7 @@ async def upload_document(
             "status": "success",
             "doc_id": doc_id,
             "filename": file.filename,
+            "doc_category": doc_category,
             "chunks_created": len(chunks),
             "total_chunks": get_total_chunk_count(),
             "message": "Đã học xong tài liệu mới! (Dữ liệu cũ được giữ nguyên)"
