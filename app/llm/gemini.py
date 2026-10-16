@@ -172,7 +172,7 @@ class GeminiProvider(LLMProvider):
         """
 
         try:
-            response = self.model.generate_content_stream(prompt_template)
+            response = self.model.generate_content(prompt_template, stream=True)
             for chunk in response:
                 if chunk.text:
                     yield chunk.text
