@@ -1,0 +1,1201 @@
+{
+  "dataset_name": "TungTung RAG Ground-Truth Evaluation Benchmark",
+  "version": "1.0.0",
+  "created_at": "2026-10-26",
+  "total_questions": 80,
+  "total_documents": 22,
+  "distribution": {
+    "by_query_type": {
+      "fact_retrieval": 40,
+      "multi_hop": 40
+    },
+    "by_topic_group": {
+      "academic_regulations": 16,
+      "tuition_and_policies": 16,
+      "ielts_courses_roadmap": 16,
+      "classroom_rules_attendance": 16,
+      "ielts_strategy_handbook": 16
+    }
+  },
+  "items": [
+    {
+      "id": "GT-001",
+      "category": "business",
+      "topic_group": "academic_regulations",
+      "query_type": "fact_retrieval",
+      "question": "Kết quả bài kiểm tra xếp lớp đầu vào (Placement Test) tại TungTung Academy có hiệu lực trong bao nhiêu ngày?",
+      "ground_truth": "Kết quả bài kiểm tra xếp lớp đầu vào (Placement Test) có giá trị hiệu lực trong vòng 30 ngày kể từ ngày thi. Nếu quá 30 ngày mới nhập học, học viên phải làm bài kiểm tra lại.",
+      "contexts": [
+        "Kết quả Placement Test có giá trị hiệu lực trong vòng 30 ngày kể từ ngày thi. Nếu quá 30 ngày học viên mới nhập học, học viên phải thực hiện bài kiểm tra lại để đảm bảo xếp đúng lớp phù hợp trình độ."
+      ],
+      "source_docs": [
+        "01_quy_che_dao_tao_va_kiem_tra_dinh_ky.md"
+      ]
+    },
+    {
+      "id": "GT-002",
+      "category": "business",
+      "topic_group": "academic_regulations",
+      "query_type": "fact_retrieval",
+      "question": "Kỳ thi Giữa kỳ (Mid-term Test) và Cuối kỳ (Final Test) của khóa học tiêu chuẩn 24 buổi được tổ chức vào buổi học thứ mấy?",
+      "ground_truth": "Trong khóa học tiêu chuẩn 24 buổi, kỳ thi Giữa kỳ (Mid-term Test) được tổ chức vào buổi học thứ 12 và kỳ thi Cuối kỳ (Final Test) được tổ chức vào buổi học thứ 24.",
+      "contexts": [
+        "Trong mỗi khóa học tiêu chuẩn (24 buổi), học viên bắt buộc phải tham gia đầy đủ 02 kỳ thi lớn: Kỳ thi Giữa kỳ (Mid-term Test): Tổ chức vào buổi học thứ 12 của khóa học. Kỳ thi Cuối kỳ (Final Test): Tổ chức vào buổi học thứ 24 của khóa học."
+      ],
+      "source_docs": [
+        "01_quy_che_dao_tao_va_kiem_tra_dinh_ky.md"
+      ]
+    },
+    {
+      "id": "GT-003",
+      "category": "business",
+      "topic_group": "academic_regulations",
+      "query_type": "fact_retrieval",
+      "question": "Học viên tự ý vắng thi định kỳ không phép hoặc thi rớt phải đóng lệ phí thi lại là bao nhiêu tiền?",
+      "ground_truth": "Học viên tự ý vắng thi không phép hoặc có điểm thi thấp hơn mức yêu cầu tối thiểu phải đóng lệ phí thi lại là 150,000 VNĐ/lần.",
+      "contexts": [
+        "Lệ phí thi lại / thi bù do vắng không phép: Học viên tự ý vắng thi không phép hoặc có điểm thi thấp hơn mức yêu cầu tối thiểu của khóa học bắt buộc phải đăng ký thi lại. Lệ phí thi lại là 150,000 VNĐ/lần để trang trải chi phí đề thi, phòng máy và giáo viên khảo thí chấm bài."
+      ],
+      "source_docs": [
+        "01_quy_che_dao_tao_va_kiem_tra_dinh_ky.md"
+      ]
+    },
+    {
+      "id": "GT-004",
+      "category": "business",
+      "topic_group": "academic_regulations",
+      "query_type": "fact_retrieval",
+      "question": "Sau khi hoàn thành khóa học, mất bao lâu để hệ thống khởi tạo Chứng chỉ tốt nghiệp PDF A4 cho học viên?",
+      "ground_truth": "Chứng chỉ hoàn thành khóa học định dạng PDF khổ A4 được hệ thống tự động khởi tạo trong vòng 03 ngày làm việc sau khi Giáo viên chính nhập điểm Final Test và Quản lý trung tâm (CENTER_ADMIN) phê duyệt.",
+      "contexts": [
+        "Chứng chỉ hoàn thành khóa học được hệ thống tự động khởi tạo trong vòng 03 ngày làm việc sau khi Giáo viên chính hoàn tất nhập bảng điểm Final Test và Quản lý trung tâm (CENTER_ADMIN) phê duyệt danh sách tốt nghiệp."
+      ],
+      "source_docs": [
+        "01_quy_che_dao_tao_va_kiem_tra_dinh_ky.md"
+      ]
+    },
+    {
+      "id": "GT-005",
+      "category": "business",
+      "topic_group": "academic_regulations",
+      "query_type": "fact_retrieval",
+      "question": "Quỹ thưởng KPI tối đa mỗi kỳ dành cho Giáo viên chính (TEACHER) là bao nhiêu tiền?",
+      "ground_truth": "Quỹ thưởng KPI tối đa của Giáo viên chính (TEACHER) là 15,000,000 VNĐ/kỳ theo hình thức FIXED_PER_PERIOD, được tính bằng 15,000,000 VNĐ nhân với tổng điểm KPI (Total_Score).",
+      "contexts": [
+        "Quỹ thưởng KPI tối đa: Giáo viên (TEACHER): Bonus = 15,000,000 VNĐ x Total_Score (Hình thức FIXED_PER_PERIOD)."
+      ],
+      "source_docs": [
+        "03_quy_che_nhan_su_kpi_va_luong_thuong.md"
+      ]
+    },
+    {
+      "id": "GT-006",
+      "category": "business",
+      "topic_group": "academic_regulations",
+      "query_type": "fact_retrieval",
+      "question": "Thời hạn để Giáo viên hoặc Trợ giảng nộp khiếu nại (Dispute) sau khi bảng điểm KPI được phê duyệt là bao lâu?",
+      "ground_truth": "Nhân sự chỉ được gửi khiếu nại KPI trong vòng 48 giờ kể từ thời điểm Quản lý trung tâm (CENTER_ADMIN) bấm phê duyệt (trạng thái APPROVED).",
+      "contexts": [
+        "Quy trình Khiếu nại KPI (Dispute): Nhân sự chỉ được gửi khiếu nại khi bản ghi KPI ở trạng thái APPROVED và trong vòng 48 giờ kể từ thời điểm duyệt (approved_at). Mỗi bản ghi chỉ có tối đa 01 khiếu nại PENDING tại một thời điểm."
+      ],
+      "source_docs": [
+        "03_quy_che_nhan_su_kpi_va_luong_thuong.md"
+      ]
+    },
+    {
+      "id": "GT-007",
+      "category": "business",
+      "topic_group": "academic_regulations",
+      "query_type": "fact_retrieval",
+      "question": "Sĩ số tối đa của một lớp học tiêu chuẩn và lớp IELTS Master VIP tại TungTung Academy là bao nhiêu học viên?",
+      "ground_truth": "Mỗi lớp học tiêu chuẩn có sĩ số tối đa là 15 học viên/lớp, còn lớp IELTS Intensive/Master VIP được giới hạn tối đa 08 học viên/lớp.",
+      "contexts": [
+        "Sĩ số lớp học tiêu chuẩn: Mỗi lớp học tại TungTung Academy được giới hạn sĩ số tối đa là 15 học viên/lớp (đối với lớp tiêu chuẩn) và tối đa 08 học viên/lớp (đối với lớp IELTS Intensive/Master VIP) nhằm đảm bảo thời lượng tương tác trực tiếp với giáo viên."
+      ],
+      "source_docs": [
+        "04_quy_dinh_xep_lich_hoc_va_day_thay.md"
+      ]
+    },
+    {
+      "id": "GT-008",
+      "category": "business",
+      "topic_group": "academic_regulations",
+      "query_type": "fact_retrieval",
+      "question": "Giáo viên muốn xin nghỉ phép có kế hoạch và đăng ký người dạy thay thì phải tạo yêu cầu trên hệ thống trước ít nhất bao nhiêu giờ?",
+      "ground_truth": "Giáo viên hoặc Trợ giảng phải tạo yêu cầu xin nghỉ dạy và đề xuất dạy thay trên hệ thống trước tối thiểu 48 giờ so với giờ bắt đầu ca học để CENTER_ADMIN phê duyệt.",
+      "contexts": [
+        "Thời hạn báo nghỉ có phép: Giáo viên hoặc Trợ giảng có việc bận đột xuất phải tạo yêu cầu xin nghỉ dạy và đề xuất dạy thay trên hệ thống trước tối thiểu 48 giờ so với giờ bắt đầu ca học để CENTER_ADMIN phê duyệt và điều phối giáo viên dạy thế."
+      ],
+      "source_docs": [
+        "04_quy_dinh_xep_lich_hoc_va_day_thay.md"
+      ]
+    },
+    {
+      "id": "GT-009",
+      "category": "business",
+      "topic_group": "academic_regulations",
+      "query_type": "multi_hop",
+      "question": "Học viên cần đáp ứng đầy đủ những điều kiện nào về chuyên cần, bài tập về nhà, điểm kiểm tra định kỳ và thời gian thi thật để được hưởng chính sách Cam kết đầu ra học lại miễn phí?",
+      "ground_truth": "Học viên phải đồng thời đáp ứng 4 tiêu chí bắt buộc: (1) Chuyên cần tối thiểu 85% (không vắng quá 3 buổi/khóa 24 buổi và không trễ quá 15 phút); (2) Hoàn thành đúng hạn tối thiểu 80% bài tập LMS với điểm trung bình từ 5.0 trở lên; (3) Tham dự đủ kỳ thi Mid-term (buổi 12) và Final (buổi 24) đạt điểm trung bình tối thiểu 5.5 (hoặc 70% yêu cầu); (4) Thi IELTS chính thức tại IDP hoặc British Council trong vòng 30 ngày sau khi kết thúc khóa học và gửi kết quả về trung tâm trong 07 ngày.",
+      "contexts": [
+        "Để được kích hoạt quyền lợi học lại miễn phí, học viên phải chứng minh việc đáp ứng đầy đủ và đồng thời cả 04 tiêu chí sau: 1. Tiêu chí Chuyên cần: Tham gia học tập trực tiếp tại lớp đạt tỷ lệ tối thiểu 85% tổng số buổi của khóa học (tức là không vắng quá 03 buổi đối với khóa học 24 buổi). 2. Tiêu chí Bài tập về nhà (LMS Homework): Hoàn thành và nộp đúng hạn tối thiểu 80% tổng số lượng bài tập về nhà trên hệ thống LMS, với điểm số trung bình các bài tập đạt từ 5.0 trở lên. 3. Tiêu chí Điểm thi Định kỳ: Tham dự đầy đủ cả kỳ thi Giữa kỳ (Mid-term buổi 12) và Cuối kỳ (Final buổi 24), đạt điểm trung bình tối thiểu 5.5 hoặc tương đương 70% tổng điểm yêu cầu. 4. Tiêu chí Thời hạn Thi thật: Học viên phải đăng ký và tham gia kỳ thi IELTS chính thức tại IDP hoặc Hội đồng Anh (British Council) trong thời hạn tối đa 30 ngày kể từ ngày buổi học cuối cùng kết thúc."
+      ],
+      "source_docs": [
+        "02_chinh_sach_cam_ket_dau_ra_assured_band.md"
+      ]
+    },
+    {
+      "id": "GT-010",
+      "category": "business",
+      "topic_group": "academic_regulations",
+      "query_type": "multi_hop",
+      "question": "Sự khác biệt trong cách tính lương cứng và thưởng KPI giữa Giáo viên cơ hữu Việt Nam và Giáo viên cơ hữu Bản ngữ (Native) tại TungTung là gì?",
+      "ground_truth": "Cả hai đều nhận lương cứng theo hợp đồng cộng thưởng KPI và tiền dạy thế. Tuy nhiên, lương cứng của Giáo viên Bản ngữ (is_native = true) được nhân thêm với hệ số native_multiplier theo cấu hình trung tâm, trong khi khoản tiền thưởng KPI của cả hai đều tính theo công thức 15,000,000 VNĐ x Total_Score và tuyệt đối không nhân với hệ số native_multiplier.",
+      "contexts": [
+        "Giáo viên Full-time Việt Nam: Nhận lương cứng (base_salary) + Thưởng KPI + Tiền dạy thế (sub_pay) + Phụ cấp.",
+        "Giáo viên Full-time Bản ngữ (is_native = true): Lương cứng được nhân với hệ số native_multiplier theo cấu hình trung tâm (Base_Salary_Native = Base_Salary_Standard x Native_Multiplier). Lưu ý: Thưởng KPI không nhân với native_multiplier."
+      ],
+      "source_docs": [
+        "03_quy_che_nhan_su_kpi_va_luong_thuong.md"
+      ]
+    },
+    {
+      "id": "GT-011",
+      "category": "business",
+      "topic_group": "academic_regulations",
+      "query_type": "multi_hop",
+      "question": "Nếu một Giáo viên tự ý nghỉ dạy không báo trước khiến trung tâm không kịp xếp người dạy thay và lớp bị hủy buổi học thì cả giáo viên đó lẫn học viên trong lớp được xử lý thế nào?",
+      "ground_truth": "Đối với giáo viên vi phạm: Bị phạt tiền tương đương 200% đơn giá buổi dạy đó, bị chấm 0 điểm ở tiêu chí KPI A4 trong kỳ và chịu kỷ luật hành chính Mức độ 3. Đối với học viên trong lớp: Hệ thống tự động hoàn trả 100% học phí của buổi học bị hủy đó vào Ví điện tử nội bộ (Internal Wallet) của từng học viên.",
+      "contexts": [
+        "Giáo viên tự ý nghỉ dạy không báo trước hoặc báo muộn dưới 4 giờ mà không có lý do bất khả kháng sẽ bị phạt 200% đơn giá buổi dạy đó và bị chấm 0 điểm tại tiêu chí KPI A4 trong kỳ.",
+        "Nếu trung tâm không kịp bố trí giáo viên dạy thay khiến buổi học bị hủy, hệ thống sẽ hoàn trả 100% học phí của buổi học đó vào Ví điện tử của toàn bộ học viên trong lớp, đồng thời giáo viên vi phạm chịu kỷ luật hành chính Mức độ 3."
+      ],
+      "source_docs": [
+        "04_quy_dinh_xep_lich_hoc_va_day_thay.md"
+      ]
+    },
+    {
+      "id": "GT-012",
+      "category": "business",
+      "topic_group": "academic_regulations",
+      "query_type": "multi_hop",
+      "question": "So sánh mức thưởng từ quỹ học bổng TungTung Bright Stars giữa học viên đạt IELTS Overall 7.5, 8.0 và 9.0?",
+      "ground_truth": "Học viên đạt IELTS 7.0–7.5 được thưởng nóng 1,500,000 VNĐ tiền mặt kèm Voucher giảm 10% học phí cho người thân; đạt IELTS 8.0–8.5 được thưởng 4,000,000 VNĐ tiền mặt, vinh danh Bảng vàng và tặng khóa kỹ năng mềm trị giá 3,000,000 VNĐ; đạt IELTS 9.0 được thưởng nóng 10,000,000 VNĐ tiền mặt và đặc cách tuyển thẳng làm Trợ giảng/Giáo viên tập sự.",
+      "contexts": [
+        "Đạt IELTS Overall 7.0 – 7.5: Thưởng nóng 1,500,000 VNĐ tiền mặt và tặng Voucher giảm 10% học phí khóa tiếp theo cho người thân. Đạt IELTS Overall 8.0 – 8.5: Thưởng nóng 4,000,000 VNĐ tiền mặt, ghi danh lên Bảng vàng danh dự toàn hệ thống và tặng 01 khóa học kỹ năng mềm trị giá 3,000,000 VNĐ. Đạt IELTS Overall 9.0: Thưởng nóng 10,000,000 VNĐ tiền mặt và đặc cách tuyển thẳng vị trí Trợ giảng/Giáo viên tập sự tại TungTung Academy."
+      ],
+      "source_docs": [
+        "02_chinh_sach_cam_ket_dau_ra_assured_band.md"
+      ]
+    },
+    {
+      "id": "GT-013",
+      "category": "business",
+      "topic_group": "academic_regulations",
+      "query_type": "multi_hop",
+      "question": "Sự khác biệt giữa ngưỡng tối thiểu (Min) của Giáo viên và Trợ giảng ở tiêu chí KPI A1, B1 và C1 là gì?",
+      "ground_truth": "Ở tiêu chí A1 (tỷ lệ học viên đạt điểm TB trở lên), ngưỡng Min của Giáo viên là 40% trong khi của Trợ giảng là 30%. Ở tiêu chí B1 (tỷ lệ lên lớp đúng giờ), ngưỡng Min của Giáo viên là 50% còn của Trợ giảng là 90%. Ở tiêu chí C1 (giữ chân/tương tác học viên), ngưỡng Min của Giáo viên là 70% còn của Trợ giảng là 60%.",
+      "contexts": [
+        "Nhóm A – Chất lượng giảng dạy / Hỗ trợ giảng dạy (Trọng số 0.40): Gồm tỷ lệ học viên đạt điểm TB trở lên (A1: trọng số tuyệt đối 0.120, ngưỡng Min 40% với GV và 30% với TA)... Nhóm B – Nề nếp & Kỷ luật sư phạm (Trọng số 0.30): Gồm tỷ lệ lên lớp đúng giờ (B1: 0.150, ngưỡng Min 50% với GV và 90% với TA)... Nhóm C – Sự hài lòng & Giữ chân học viên (Trọng số 0.20): Tỷ lệ học viên đăng ký khóa tiếp theo hoặc nộp bài đầy đủ (C1: 0.200, ngưỡng Min 70% với GV và 60% với TA)."
+      ],
+      "source_docs": [
+        "03_quy_che_nhan_su_kpi_va_luong_thuong.md"
+      ]
+    },
+    {
+      "id": "GT-014",
+      "category": "business",
+      "topic_group": "academic_regulations",
+      "query_type": "multi_hop",
+      "question": "Một học viên bị ốm có giấy xác nhận của bệnh viện nên vắng mặt trong buổi thi Giữa kỳ (Mid-term) thì cần làm thủ tục gì và có mất phí thi lại 150,000 VNĐ không?",
+      "ground_truth": "Học viên cần nộp đơn xin thi bù trên hệ thống LMS kèm giấy xác nhận bệnh viện trong vòng 48 giờ kể từ giờ thi chính thức. Vì đây là lý do ốm đau bất khả kháng hợp lệ ở lần đầu tiên nên học viên được miễn phí 100%, không phải đóng lệ phí 150,000 VNĐ.",
+      "contexts": [
+        "Quy định thi bù do lý do bất khả kháng: Học viên vắng thi vì lý do bất khả kháng (ốm đau có giấy viện, trùng lịch thi học kỳ tại trường chính quy) phải nộp đơn xin thi bù trên hệ thống LMS trong vòng 48 giờ kể từ giờ thi chính thức. Thi bù lần đầu tiên do ốm đau hợp lệ được miễn phí 100%.",
+        "Lệ phí thi lại / thi bù do vắng không phép: Học viên tự ý vắng thi không phép hoặc có điểm thi thấp hơn mức yêu cầu tối thiểu của khóa học bắt buộc phải đăng ký thi lại. Lệ phí thi lại là 150,000 VNĐ/lần."
+      ],
+      "source_docs": [
+        "01_quy_che_dao_tao_va_kiem_tra_dinh_ky.md"
+      ]
+    },
+    {
+      "id": "GT-015",
+      "category": "business",
+      "topic_group": "academic_regulations",
+      "query_type": "multi_hop",
+      "question": "Một Giáo viên đạt kết quả thực tế ở tiêu chí B1 (lên lớp đúng giờ, ngưỡng Min 50%, Max 100%, trọng số tuyệt đối 0.150) là 75% thì điểm số KPI của tiêu chí B1 được tính bằng bao nhiêu?",
+      "ground_truth": "Áp dụng công thức nội suy tuyến tính Score = Trọng số tuyệt đối x (Actual - Min) / (Max - Min) = 0.150 x (75% - 50%) / (100% - 50%) = 0.150 x 0.5 = 0.075 điểm.",
+      "contexts": [
+        "Nhóm B – Nề nếp & Kỷ luật sư phạm (Trọng số 0.30): Gồm tỷ lệ lên lớp đúng giờ (B1: 0.150, ngưỡng Min 50% với GV và 90% với TA).",
+        "Nếu Min <= Actual < Max: Score = Trọng số tuyệt đối x (Actual - Min) / (Max - Min)."
+      ],
+      "source_docs": [
+        "03_quy_che_nhan_su_kpi_va_luong_thuong.md"
+      ]
+    },
+    {
+      "id": "GT-016",
+      "category": "business",
+      "topic_group": "academic_regulations",
+      "query_type": "multi_hop",
+      "question": "Điều kiện chuyên cần để được xét công nhận tốt nghiệp cấp chứng chỉ PDF A4 khác gì giữa lớp học thông thường và lớp áp dụng hợp đồng Cam kết đầu ra?",
+      "ground_truth": "Đối với lớp học thông thường, học viên cần đạt tỷ lệ điểm danh chuyên cần tối thiểu 80% toàn khóa để xét tốt nghiệp. Đối với lớp áp dụng hợp đồng Cam kết đầu ra, tỷ lệ chuyên cần bắt buộc phải đạt tối thiểu 85% (không vắng quá 3/24 buổi).",
+      "contexts": [
+        "Tỷ lệ điểm danh chuyên cần toàn khóa đạt tối thiểu 80% (hoặc 85% đối với các lớp áp dụng hợp đồng Cam kết đầu ra).",
+        "Tiêu chí Chuyên cần: Tham gia học tập trực tiếp tại lớp đạt tỷ lệ tối thiểu 85% tổng số buổi của khóa học (tức là không vắng quá 03 buổi đối với khóa học 24 buổi)."
+      ],
+      "source_docs": [
+        "01_quy_che_dao_tao_va_kiem_tra_dinh_ky.md",
+        "02_chinh_sach_cam_ket_dau_ra_assured_band.md"
+      ]
+    },
+    {
+      "id": "GT-017",
+      "category": "business",
+      "topic_group": "tuition_and_policies",
+      "query_type": "fact_retrieval",
+      "question": "Học phí tiêu chuẩn của khóa học IELTS Fighter (FGT-04, đầu ra 6.5+, 30 buổi) là bao nhiêu tiền?",
+      "ground_truth": "Học phí tiêu chuẩn của khóa học IELTS Fighter (mã FGT-04, đầu vào 5.5, đầu ra 6.5+, thời lượng 30 buổi / 60 giờ) là 9,800,000 VNĐ.",
+      "contexts": [
+        "| FGT-04 | IELTS Fighter (Chuyên sâu) | 5.5 | 6.5+ | 30 buổi (60 giờ) | 9,800,000 VNĐ |"
+      ],
+      "source_docs": [
+        "05_bieu_phi_khoa_hoc_va_phuong_thuc_thanh_toan.md"
+      ]
+    },
+    {
+      "id": "GT-018",
+      "category": "business",
+      "topic_group": "tuition_and_policies",
+      "query_type": "fact_retrieval",
+      "question": "Học viên phải hoàn tất đóng đủ học phí trước ngày khai giảng dự kiến ít nhất bao nhiêu ngày làm việc?",
+      "ground_truth": "Học phí phải được thanh toán đầy đủ ít nhất 05 ngày làm việc trước ngày khai giảng dự kiến của lớp học.",
+      "contexts": [
+        "Học phí phải được thanh toán đầy đủ ít nhất 05 ngày làm việc trước ngày khai giảng dự kiến của lớp học."
+      ],
+      "source_docs": [
+        "05_bieu_phi_khoa_hoc_va_phuong_thuc_thanh_toan.md"
+      ]
+    },
+    {
+      "id": "GT-019",
+      "category": "business",
+      "topic_group": "tuition_and_policies",
+      "query_type": "fact_retrieval",
+      "question": "Thời hạn bảo lưu học phí tối đa tại TungTung Academy là bao lâu và mỗi hợp đồng được bảo lưu mấy lần?",
+      "ground_truth": "Thời hạn bảo lưu tối đa là 06 tháng kể từ ngày nộp đơn hợp lệ và mỗi hợp đồng đào tạo chỉ được giải quyết bảo lưu tối đa 01 lần (miễn phí lần đầu; nếu xin gia hạn thêm tối đa 02 tháng thì chịu phí 500,000 VNĐ).",
+      "contexts": [
+        "Thời hạn bảo lưu tối đa là 06 tháng kể từ ngày nộp đơn hợp lệ. Mỗi hợp đồng đào tạo chỉ được bảo lưu tối đa 01 lần.",
+        "Lệ phí bảo lưu lần đầu: Miễn phí (0 VNĐ). Gia hạn bảo lưu thêm (tối đa không quá 02 tháng): Lệ phí hành chính 500,000 VNĐ."
+      ],
+      "source_docs": [
+        "06_chinh_sach_bao_luu_chuyen_lop_hoan_phi.md"
+      ]
+    },
+    {
+      "id": "GT-020",
+      "category": "business",
+      "topic_group": "tuition_and_policies",
+      "query_type": "fact_retrieval",
+      "question": "Lệ phí chuyển lớp cùng trình độ và lệ phí chuyển nhượng học phí cho người khác là bao nhiêu?",
+      "ground_truth": "Lệ phí chuyển lớp cùng trình độ là 200,000 VNĐ/lần (trong 2 tuần hoặc 4 buổi đầu), còn lệ phí chuyển nhượng học phí cho người khác là 500,000 VNĐ/lần.",
+      "contexts": [
+        "Lệ phí chuyển lớp: 200,000 VNĐ/lần.",
+        "Lệ phí chuyển nhượng hồ sơ: 500,000 VNĐ/lần. Người nhận chuyển nhượng bắt buộc phải làm bài Placement Test để xếp lớp."
+      ],
+      "source_docs": [
+        "06_chinh_sach_bao_luu_chuyen_lop_hoan_phi.md"
+      ]
+    },
+    {
+      "id": "GT-021",
+      "category": "business",
+      "topic_group": "tuition_and_policies",
+      "query_type": "fact_retrieval",
+      "question": "Khi giới thiệu thành công một người bạn mới đăng ký khóa học 24 buổi, người giới thiệu và người được giới thiệu nhận được ưu đãi gì?",
+      "ground_truth": "Người giới thiệu nhận ngay 500,000 VNĐ cộng vào Ví điện tử nội bộ (Internal Wallet), đồng thời học viên mới được giới thiệu cũng được giảm trực tiếp 500,000 VNĐ vào hóa đơn học phí khóa đầu tiên.",
+      "contexts": [
+        "Khi một học viên đang theo học tại TungTung Academy giới thiệu thành công một học viên mới đăng ký khóa học bất kỳ từ 24 buổi trở lên: Người giới thiệu: Nhận ngay 500,000 VNĐ cộng trực tiếp vào Ví điện tử nội bộ (Internal Wallet). Học viên mới được giới thiệu: Được giảm trực tiếp 500,000 VNĐ vào hóa đơn học phí khóa đầu tiên."
+      ],
+      "source_docs": [
+        "07_chinh_sach_hoc_bong_uu_dai_va_vi_noi_bo.md"
+      ]
+    },
+    {
+      "id": "GT-022",
+      "category": "business",
+      "topic_group": "tuition_and_policies",
+      "query_type": "fact_retrieval",
+      "question": "Yêu cầu rút tiền từ Ví điện tử nội bộ (Internal Wallet) về tài khoản ngân hàng cá nhân được xử lý trong bao nhiêu ngày làm việc?",
+      "ground_truth": "Bộ phận Kế toán / Giáo vụ sẽ đối soát và chuyển khoản xử lý lệnh rút tiền từ Ví điện tử nội bộ trong vòng 02 ngày làm việc.",
+      "contexts": [
+        "Người dùng có thể gửi yêu cầu rút tiền về tài khoản ngân hàng cá nhân chính chủ. Bộ phận Kế toán / Giáo vụ (OFFICE_ADMIN / CENTER_ADMIN) sẽ đối soát và chuyển khoản trong vòng 02 ngày làm việc."
+      ],
+      "source_docs": [
+        "07_chinh_sach_hoc_bong_uu_dai_va_vi_noi_bo.md"
+      ]
+    },
+    {
+      "id": "GT-023",
+      "category": "business",
+      "topic_group": "tuition_and_policies",
+      "query_type": "fact_retrieval",
+      "question": "Khách vãng lai chưa đăng nhập (guest) và học viên trải nghiệm đã đăng ký (guest_student) được hỏi Chatbot tối đa bao nhiêu câu mỗi ngày?",
+      "ground_truth": "Khách vãng lai chưa đăng nhập (guest) được hỏi tối đa 05 câu/ngày theo địa chỉ IP, còn học viên trải nghiệm đã đăng ký tài khoản (guest_student) được hỏi tối đa 10 câu/ngày.",
+      "contexts": [
+        "Đối với Khách vãng lai (guest - theo địa chỉ IP): Giới hạn hỏi đáp với Trợ lý ảo TungTung AI Chatbot: Tối đa 05 câu hỏi/ngày (24 giờ).",
+        "Đối với Học viên trải nghiệm (guest_student - theo User ID): Giới hạn hỏi đáp với Trợ lý ảo TungTung AI Chatbot: Tối đa 10 câu hỏi/ngày (24 giờ)."
+      ],
+      "source_docs": [
+        "08_chinh_sach_tai_khoan_guest_va_freemium.md"
+      ]
+    },
+    {
+      "id": "GT-024",
+      "category": "business",
+      "topic_group": "tuition_and_policies",
+      "query_type": "fact_retrieval",
+      "question": "Chính sách trả góp 0% lãi suất qua thẻ tín dụng áp dụng cho hóa đơn từ bao nhiêu tiền và có những kỳ hạn nào?",
+      "ground_truth": "Chính sách trả góp 0% lãi suất qua thẻ tín dụng của 25 ngân hàng đối tác áp dụng cho hóa đơn từ 6,000,000 VNĐ trở lên với các kỳ hạn linh hoạt 3, 6, 9 hoặc 12 tháng.",
+      "contexts": [
+        "Thanh toán tại quầy Giáo vụ & Trả góp 0%: Hỗ trợ tiền mặt, quẹt thẻ POS hoặc trả góp lãi suất 0% qua thẻ tín dụng của 25 ngân hàng đối tác với kỳ hạn linh hoạt 3, 6, 9 hoặc 12 tháng (áp dụng cho hóa đơn từ 6,000,000 VNĐ trở lên)."
+      ],
+      "source_docs": [
+        "05_bieu_phi_khoa_hoc_va_phuong_thuc_thanh_toan.md"
+      ]
+    },
+    {
+      "id": "GT-025",
+      "category": "business",
+      "topic_group": "tuition_and_policies",
+      "query_type": "multi_hop",
+      "question": "So sánh mức hoàn trả học phí khi học viên nộp đơn xin rút học phí trước ngày khai giảng 8 ngày, 4 ngày và sau khi lớp đã học được 1 buổi?",
+      "ground_truth": "Nếu nộp đơn trước ngày khai giảng 8 ngày (tức ít nhất 07 ngày trước khai giảng), học viên được hoàn trả 100% học phí. Nếu nộp đơn trước 4 ngày (từ 03 đến 06 ngày trước khai giảng), học viên được hoàn trả 50% học phí. Nếu nộp đơn dưới 03 ngày trước khai giảng hoặc sau khi lớp đã học từ 01 buổi trở lên thì không được hoàn trả học phí (0%).",
+      "contexts": [
+        "Hoàn trả 100% học phí: Học viên nộp đơn xin rút học phí ít nhất 07 ngày trước ngày khai giảng chính thức. Hoàn trả 50% học phí: Học viên nộp đơn xin rút học phí trong khoảng từ 03 đến 06 ngày trước ngày khai giảng chính thức. Không hoàn trả học phí (0%): Áp dụng cho mọi trường hợp nộp đơn dưới 03 ngày trước ngày khai giảng, hoặc sau khi lớp học đã khai giảng từ 01 buổi trở lên."
+      ],
+      "source_docs": [
+        "06_chinh_sach_bao_luu_chuyen_lop_hoan_phi.md"
+      ]
+    },
+    {
+      "id": "GT-026",
+      "category": "business",
+      "topic_group": "tuition_and_policies",
+      "query_type": "multi_hop",
+      "question": "Một học viên xin bảo lưu hợp lệ trong 05 tháng do đi công tác nước ngoài có Quyết định cử đi công tác thì có mất phí bảo lưu không và có còn giữ được quyền lợi Cam kết đầu ra không?",
+      "ground_truth": "Vì thời gian bảo lưu 05 tháng nằm trong giới hạn tối đa 06 tháng của lần bảo lưu đầu tiên và có Quyết định công tác hợp lệ nên học viên được miễn phí bảo lưu (0 VNĐ). Tuy nhiên, vì tổng thời gian bảo lưu kéo dài quá 03 tháng nên học viên sẽ tự động mất quyền lợi Cam kết đầu ra (học lại miễn phí).",
+      "contexts": [
+        "Thời hạn bảo lưu tối đa là 06 tháng kể từ ngày nộp đơn hợp lệ. Mỗi hợp đồng đào tạo chỉ được bảo lưu tối đa 01 lần. Lưu ý quan trọng về Cam kết đầu ra: Nếu học viên bảo lưu kéo dài quá 03 tháng, học viên vẫn được giữ học phí để học tiếp nhưng sẽ tự động mất quyền lợi Cam kết đầu ra (học lại miễn phí). Lệ phí bảo lưu lần đầu: Miễn phí (0 VNĐ)."
+      ],
+      "source_docs": [
+        "06_chinh_sach_bao_luu_chuyen_lop_hoan_phi.md",
+        "02_chinh_sach_cam_ket_dau_ra_assured_band.md"
+      ]
+    },
+    {
+      "id": "GT-027",
+      "category": "business",
+      "topic_group": "tuition_and_policies",
+      "query_type": "multi_hop",
+      "question": "Một sinh viên đại học đăng ký Combo 2 khóa liên tiếp gồm Pre-IELTS (5,900,000 VNĐ) và IELTS Intensive (7,500,000 VNĐ) kèm thẻ sinh viên chính quy thì tổng số tiền học phí phải đóng sau khi trừ ưu đãi là bao nhiêu?",
+      "ground_truth": "Tổng học phí gốc của 2 khóa là 5,900,000 + 7,500,000 = 13,400,000 VNĐ. Đăng ký Combo 2 khóa được giảm 10% (tức giảm 1,340,000 VNĐ, còn 12,060,000 VNĐ), và xuất trình thẻ sinh viên chính quy được giảm thêm 300,000 VNĐ. Vậy tổng học phí thực đóng là 11,760,000 VNĐ (vẫn nằm trong trần giảm tối đa 20%).",
+      "contexts": [
+        "| PRE-02 | Pre-IELTS Chuẩn hóa | 3.5 | 4.5+ | 24 buổi (48 giờ) | 5,900,000 VNĐ |",
+        "| INT-03 | IELTS Intensive (Bứt tốc) | 4.5 | 5.5+ | 24 buổi (48 giờ) | 7,500,000 VNĐ |",
+        "Combo 2 khóa liên tiếp (ví dụ: Pre-IELTS + IELTS Intensive 5.5): Giảm ngay 10% tổng học phí và tặng bộ tài liệu Flashcard FSRS độc quyền. Ưu đãi Sinh viên / Học sinh giỏi: Giảm thêm 300,000 VNĐ khi xuất trình thẻ học sinh/sinh viên chính quy."
+      ],
+      "source_docs": [
+        "05_bieu_phi_khoa_hoc_va_phuong_thuc_thanh_toan.md",
+        "07_chinh_sach_hoc_bong_uu_dai_va_vi_noi_bo.md"
+      ]
+    },
+    {
+      "id": "GT-028",
+      "category": "business",
+      "topic_group": "tuition_and_policies",
+      "query_type": "multi_hop",
+      "question": "Nếu học viên đã học đến buổi thứ 6 của khóa học và muốn rút học phí vì bận việc cá nhân (không đủ giấy tờ bảo lưu), học viên có được hoàn phí hay chuyển lớp không và giải pháp tốt nhất theo quy chế là gì?",
+      "ground_truth": "Vì đã học đến buổi thứ 6 (vượt quá 4 buổi đầu tiên và lớp đã khai giảng), học viên không được hoàn trả học phí (0%) và cũng hết hạn xin chuyển lớp. Giải pháp tốt nhất theo quy chế là làm thủ tục Chuyển nhượng học phí phần buổi học còn lại cho người thân hoặc bạn bè chưa từng là học viên của Trung tâm với lệ phí chuyển nhượng 500,000 VNĐ.",
+      "contexts": [
+        "Chuyển lớp cùng trình độ: Thời hạn cho phép: Chỉ giải quyết trong vòng 02 tuần đầu tiên (hoặc không quá 04 buổi học đầu tiên) của khóa học.",
+        "Chuyển nhượng học phí cho người khác: Học viên không thể tiếp tục theo học được phép chuyển nhượng số học phí còn lại cho người thân hoặc bạn bè chưa từng là học viên của Trung tâm. Lệ phí chuyển nhượng hồ sơ: 500,000 VNĐ/lần.",
+        "Không hoàn trả học phí (0%): Áp dụng cho mọi trường hợp nộp đơn dưới 03 ngày trước ngày khai giảng, hoặc sau khi lớp học đã khai giảng từ 01 buổi trở lên."
+      ],
+      "source_docs": [
+        "06_chinh_sach_bao_luu_chuyen_lop_hoan_phi.md"
+      ]
+    },
+    {
+      "id": "GT-029",
+      "category": "business",
+      "topic_group": "tuition_and_policies",
+      "query_type": "multi_hop",
+      "question": "Những nguồn tiền nào có thể được nạp tự động (Credit Transaction) vào Ví điện tử nội bộ (Internal Wallet) trên hệ thống TungTung?",
+      "ground_truth": "Có 3 nguồn tiền chính được nạp vào Ví điện tử nội bộ: (1) Tiền hoàn trả học phí tự động khi lớp học bị hủy buổi do sự cố từ Trung tâm hoặc giáo viên nghỉ đột xuất không có người dạy thay; (2) Tiền thưởng từ quỹ học bổng TungTung Bright Stars hoặc thưởng 500,000 VNĐ khi giới thiệu bạn bè; (3) Tiền lương và thưởng KPI hàng tháng đã được CENTER_ADMIN phê duyệt chi trả (PAID) đối với Giáo viên và Trợ giảng.",
+      "contexts": [
+        "Nguồn tiền nạp vào Ví (Credit Transaction): Tiền hoàn trả học phí tự động khi lớp học bị hủy buổi do sự cố từ phía Trung tâm hoặc giáo viên nghỉ đột xuất không có người dạy thay. Tiền thưởng từ quỹ học bổng TungTung Bright Stars hoặc thưởng giới thiệu bạn bè. Tiền lương và thưởng KPI hàng tháng đã được CENTER_ADMIN phê duyệt chi trả (PAID) đối với Giáo viên và Trợ giảng."
+      ],
+      "source_docs": [
+        "07_chinh_sach_hoc_bong_uu_dai_va_vi_noi_bo.md"
+      ]
+    },
+    {
+      "id": "GT-030",
+      "category": "business",
+      "topic_group": "tuition_and_policies",
+      "query_type": "multi_hop",
+      "question": "So sánh quyền lợi sử dụng Chatbot AI và các tính năng học tập giữa 3 nhóm: Khách vãng lai (guest), Học viên trải nghiệm (guest_student) và Học viên chính thức (student)?",
+      "ground_truth": "Khách vãng lai (guest) chỉ được hỏi Chatbot tối đa 5 câu/ngày theo IP và khi hết lượt sẽ được mời đăng ký tài khoản. Học viên trải nghiệm (guest_student) được hỏi Chatbot tối đa 10 câu/ngày, được làm bài thi thử Mini Mock Tests và dùng Flashcard FSRS cơ bản, khi hết lượt sẽ thấy CTA Liên hệ nâng cấp khóa học. Học viên chính thức (student) được hỏi Chatbot 24/7 không giới hạn số lượt với chế độ Student Persona và sử dụng toàn bộ hệ thống LMS.",
+      "contexts": [
+        "Đối với Khách vãng lai (guest - theo địa chỉ IP): Giới hạn hỏi đáp với Trợ lý ảo TungTung AI Chatbot: Tối đa 05 câu hỏi/ngày (24 giờ)... Đối với Học viên trải nghiệm (guest_student - theo User ID): Giới hạn hỏi đáp với Trợ lý ảo TungTung AI Chatbot: Tối đa 10 câu hỏi/ngày (24 giờ). Được phép làm các bài kiểm tra thử (Free Mini Mock Tests) và trải nghiệm tính năng học từ vựng Flashcard FSRS cơ bản... Đối với Học viên chính thức (student) và Nhân sự (teacher, ta, admin): Được sử dụng Trợ lý ảo AI Chatbot 24/7 không giới hạn số lượt hỏi."
+      ],
+      "source_docs": [
+        "08_chinh_sach_tai_khoan_guest_va_freemium.md"
+      ]
+    },
+    {
+      "id": "GT-031",
+      "category": "business",
+      "topic_group": "tuition_and_policies",
+      "query_type": "multi_hop",
+      "question": "Một học viên đăng ký lẻ khóa IELTS Foundation (4,800,000 VNĐ) có được áp dụng chương trình trả góp 0% lãi suất qua thẻ tín dụng không? Tại sao?",
+      "ground_truth": "Không được áp dụng nếu chỉ đăng ký lẻ khóa IELTS Foundation, vì học phí khóa Foundation là 4,800,000 VNĐ, thấp hơn mức hóa đơn tối thiểu 6,000,000 VNĐ để được hỗ trợ trả góp 0% qua thẻ tín dụng (trừ khi học viên đăng ký theo gói Combo từ 2 khóa trở lên để tổng hóa đơn vượt 6,000,000 VNĐ).",
+      "contexts": [
+        "| FD-01 | IELTS Foundation (Mất gốc) | 0.0 – 2.0 | 3.5+ | 24 buổi (48 giờ) | 4,800,000 VNĐ |",
+        "Hỗ trợ tiền mặt, quẹt thẻ POS hoặc trả góp lãi suất 0% qua thẻ tín dụng của 25 ngân hàng đối tác với kỳ hạn linh hoạt 3, 6, 9 hoặc 12 tháng (áp dụng cho hóa đơn từ 6,000,000 VNĐ trở lên)."
+      ],
+      "source_docs": [
+        "05_bieu_phi_khoa_hoc_va_phuong_thuc_thanh_toan.md"
+      ]
+    },
+    {
+      "id": "GT-032",
+      "category": "business",
+      "topic_group": "tuition_and_policies",
+      "query_type": "multi_hop",
+      "question": "Khi học viên đã bảo lưu hết thời hạn tối đa 06 tháng nhưng vẫn chưa thể quay lại học ngay và muốn xin gia hạn thêm 02 tháng nữa thì thủ tục và chi phí như thế nào?",
+      "ground_truth": "Học viên được phép xin gia hạn bảo lưu thêm tối đa không quá 02 tháng và phải đóng lệ phí hành chính gia hạn bảo lưu là 500,000 VNĐ (trong khi lần bảo lưu đầu tiên được miễn phí).",
+      "contexts": [
+        "Lệ phí bảo lưu lần đầu: Miễn phí (0 VNĐ). Gia hạn bảo lưu thêm (tối đa không quá 02 tháng): Lệ phí hành chính 500,000 VNĐ."
+      ],
+      "source_docs": [
+        "06_chinh_sach_bao_luu_chuyen_lop_hoan_phi.md"
+      ]
+    },
+    {
+      "id": "GT-033",
+      "category": "business",
+      "topic_group": "ielts_courses_roadmap",
+      "query_type": "fact_retrieval",
+      "question": "Khóa học IELTS Foundation (FD-01) kéo dài bao nhiêu buổi và giúp học viên tích lũy bao nhiêu từ vựng thông dụng?",
+      "ground_truth": "Khóa học IELTS Foundation (FD-01) kéo dài 24 buổi (48 giờ học trên lớp + 24 giờ thực hành cùng TA trên LMS) và giúp học viên tích lũy 1,500 từ vựng thông dụng theo 10 chủ đề quen thuộc.",
+      "contexts": [
+        "Thời lượng & Học phí: 24 buổi học (48 giờ học trực tiếp trên lớp + 24 giờ thực hành có Trợ giảng TA kèm cặp trên LMS).",
+        "Tích lũy 1,500 từ vựng thông dụng nhất theo 10 chủ đề quen thuộc (Family, Hometown, Work & Study, Food, Travel, Hobbies, Weather, Shopping, Health, Daily Routine) thông qua hệ thống thẻ nhớ Flashcard FSRS."
+      ],
+      "source_docs": [
+        "09_lo_trinh_khoa_ielts_foundation_0_35.md"
+      ]
+    },
+    {
+      "id": "GT-034",
+      "category": "business",
+      "topic_group": "ielts_courses_roadmap",
+      "query_type": "fact_retrieval",
+      "question": "Trong giai đoạn 1 (Buổi 1 đến Buổi 8) của khóa IELTS Foundation, học viên được chuẩn hóa phát âm theo bảng nào và khắc phục những lỗi phát âm nào?",
+      "ground_truth": "Trong giai đoạn 1 (Buổi 1–8) của khóa IELTS Foundation, học viên làm chủ 44 âm trong bảng phiên âm quốc tế IPA (20 nguyên âm và 24 phụ âm), đặc biệt khắc phục lỗi mất âm đuôi (ending sounds /s/, /z/, /t/, /d/) và trọng âm từ (word stress).",
+      "contexts": [
+        "Giai đoạn 1 (Buổi 1 – Buổi 8): Chuẩn hóa Phát âm IPA & Phản xạ Nghe cơ bản. Làm chủ 44 âm trong bảng phiên âm quốc tế IPA (20 nguyên âm đơn/đôi và 24 phụ âm), đặc biệt khắc phục lỗi mất âm đuôi (ending sounds /s/, /z/, /t/, /d/) và trọng âm từ (word stress)."
+      ],
+      "source_docs": [
+        "09_lo_trinh_khoa_ielts_foundation_0_35.md"
+      ]
+    },
+    {
+      "id": "GT-035",
+      "category": "business",
+      "topic_group": "ielts_courses_roadmap",
+      "query_type": "fact_retrieval",
+      "question": "Khóa học Pre-IELTS (PRE-02) dành cho học viên có điểm đầu vào bao nhiêu và cam kết đầu ra ở mức nào?",
+      "ground_truth": "Khóa học Pre-IELTS (PRE-02) dành cho học viên đã hoàn thành khóa Foundation hoặc có điểm Placement Test từ 3.0 – 3.5, với cam kết đầu ra đạt IELTS Overall 4.5+.",
+      "contexts": [
+        "Đối tượng phù hợp: Học viên đã hoàn thành khóa IELTS Foundation hoặc đạt điểm Placement Test từ 3.0 – 3.5, đã có ngữ pháp cơ bản nhưng chưa từng tiếp xúc với định dạng đề thi IELTS học thuật (IELTS Academic). Cam kết đầu ra: Đạt trình độ IELTS Overall 4.5+."
+      ],
+      "source_docs": [
+        "10_lo_trinh_khoa_pre_ielts_35_45.md"
+      ]
+    },
+    {
+      "id": "GT-036",
+      "category": "business",
+      "topic_group": "ielts_courses_roadmap",
+      "query_type": "fact_retrieval",
+      "question": "Ở khóa học Pre-IELTS, học viên bắt đầu làm quen với những dạng biểu đồ nào trong kỹ năng Writing Task 1?",
+      "ground_truth": "Ở khóa học Pre-IELTS, học viên làm quen với từ vựng mô tả xu hướng tăng/giảm và cách đọc số liệu từ biểu đồ đường (Line Graph) và biểu đồ cột (Bar Chart).",
+      "contexts": [
+        "Writing Task 1: Làm quen với từ vựng mô tả xu hướng tăng/giảm (increase, decrease, fluctuate, remain stable), cách đọc số liệu từ biểu đồ đường (Line Graph) và biểu đồ cột (Bar Chart)."
+      ],
+      "source_docs": [
+        "10_lo_trinh_khoa_pre_ielts_35_45.md"
+      ]
+    },
+    {
+      "id": "GT-037",
+      "category": "business",
+      "topic_group": "ielts_courses_roadmap",
+      "query_type": "fact_retrieval",
+      "question": "Khóa học nào tại TungTung có thời lượng 30 buổi (60 giờ) thay vì 24 buổi như các khóa tiêu chuẩn khác?",
+      "ground_truth": "Khóa học IELTS Fighter (mã FGT-04, đầu vào 5.5, đầu ra cam kết 6.5+) có thời lượng 30 buổi (60 giờ) với học phí 9,800,000 VNĐ.",
+      "contexts": [
+        "Khóa học IELTS Fighter (FGT-04: Đầu vào 5.5 -> Đầu ra 6.5+). Thời lượng & Học phí: 30 buổi (60 giờ) | Học phí: 9,800,000 VNĐ."
+      ],
+      "source_docs": [
+        "11_lo_trinh_khoa_ielts_intensive_45_65.md"
+      ]
+    },
+    {
+      "id": "GT-038",
+      "category": "business",
+      "topic_group": "ielts_courses_roadmap",
+      "query_type": "fact_retrieval",
+      "question": "Tốc độ nói (WPM - Words Per Minute) mục tiêu mà học viên khóa IELTS Fighter (5.5–6.5+) được rèn luyện trong Speaking là bao nhiêu?",
+      "ground_truth": "Học viên khóa IELTS Fighter được rèn luyện kiểm soát tốc độ nói ổn định ở mức 130 – 150 từ/phút (WPM) và giảm thiểu ngập ngừng.",
+      "contexts": [
+        "Speaking (Mục tiêu 6.0 – 6.5+): Chinh phục Speaking Part 3 bằng công thức A.R.E.A (Answer – Reason – Example – Alternative), kiểm soát tốc độ nói ổn định 130 – 150 từ/phút (WPM) và giảm thiểu ngập ngừng."
+      ],
+      "source_docs": [
+        "11_lo_trinh_khoa_ielts_intensive_45_65.md"
+      ]
+    },
+    {
+      "id": "GT-039",
+      "category": "business",
+      "topic_group": "ielts_courses_roadmap",
+      "query_type": "fact_retrieval",
+      "question": "Trong khóa học IELTS Master VIP (6.5–7.5+), học viên được chấm chữa chuyên sâu bao nhiêu bài Writing Task 1 và Task 2?",
+      "ground_truth": "Trong khóa IELTS Master VIP (MST-05), học viên được chấm chữa chuyên sâu 12 bài Writing Task 1 và 12 bài Writing Task 2 theo chuẩn 4 tiêu chí chấm thi Cambridge.",
+      "contexts": [
+        "Chấm chữa chuyên sâu 12 bài Writing Task 1 và 12 bài Writing Task 2 theo chuẩn 4 tiêu chí chấm thi Cambridge."
+      ],
+      "source_docs": [
+        "12_lo_trinh_khoa_ielts_master_65_75_plus.md"
+      ]
+    },
+    {
+      "id": "GT-040",
+      "category": "business",
+      "topic_group": "ielts_courses_roadmap",
+      "query_type": "fact_retrieval",
+      "question": "Khóa học Luyện Kỹ năng Chuyên biệt 1-1 (SPK-06) có thời lượng bao nhiêu buổi, học phí bao nhiêu và phù hợp với đối tượng nào?",
+      "ground_truth": "Khóa SPK-06 (IELTS Speaking & Writing 1-1) có thời lượng 15 buổi (30 giờ học 1 kèm 1) với học phí 11,200,000 VNĐ, phù hợp với học viên đã đạt Listening & Reading cao (6.5–8.0) nhưng bị lệch điểm Writing/Speaking (5.0–5.5) hoặc cần thi gấp trong 1 tháng.",
+      "contexts": [
+        "Khóa học Luyện Kỹ năng Chuyên biệt 1-1 (SPK-06: Speaking & Writing Intensive). Thời lượng & Học phí: 15 buổi (30 giờ học 1 kèm 1) | Học phí: 11,200,000 VNĐ. Đối tượng: Học viên đã đạt điểm Listening & Reading cao (6.5 – 8.0) nhưng bị lệch điểm kỹ năng Writing hoặc Speaking (chỉ đạt 5.0 – 5.5), hoặc cần thi gấp trong vòng 1 tháng."
+      ],
+      "source_docs": [
+        "12_lo_trinh_khoa_ielts_master_65_75_plus.md"
+      ]
+    },
+    {
+      "id": "GT-041",
+      "category": "business",
+      "topic_group": "ielts_courses_roadmap",
+      "query_type": "multi_hop",
+      "question": "Một học viên mất gốc hoàn toàn (Placement Test 1.5) đặt mục tiêu đạt IELTS 6.5+ thì cần học qua những khóa nào theo lộ trình chuẩn tại TungTung, tổng thời gian bao nhiêu buổi và tổng học phí sau khi áp dụng ưu đãi Combo 3 khóa trở lên là bao nhiêu?",
+      "ground_truth": "Học viên cần học lộ trình 4 khóa liên tiếp: (1) IELTS Foundation (0–3.5+, 24 buổi, 4,800,000 VNĐ) -> (2) Pre-IELTS (3.5–4.5+, 24 buổi, 5,900,000 VNĐ) -> (3) IELTS Intensive (4.5–5.5+, 24 buổi, 7,500,000 VNĐ) -> (4) IELTS Fighter (5.5–6.5+, 30 buổi, 9,800,000 VNĐ). Tổng thời lượng là 102 buổi (204 giờ). Tổng học phí gốc là 28,000,000 VNĐ; khi đăng ký trọn gói Combo từ 3 khóa trở lên được giảm 15% (giảm 4,200,000 VNĐ), còn 23,800,000 VNĐ.",
+      "contexts": [
+        "| FD-01 | IELTS Foundation (Mất gốc) | 0.0 – 2.0 | 3.5+ | 24 buổi (48 giờ) | 4,800,000 VNĐ | | PRE-02 | Pre-IELTS Chuẩn hóa | 3.5 | 4.5+ | 24 buổi (48 giờ) | 5,900,000 VNĐ | | INT-03 | IELTS Intensive (Bứt tốc) | 4.5 | 5.5+ | 24 buổi (48 giờ) | 7,500,000 VNĐ | | FGT-04 | IELTS Fighter (Chuyên sâu) | 5.5 | 6.5+ | 30 buổi (60 giờ) | 9,800,000 VNĐ |",
+        "Combo 3 khóa trở lên (ví dụ: Foundation -> Pre-IELTS -> Intensive -> Fighter 6.5): Giảm ngay 15% tổng học phí, miễn phí 02 lần thi thử IELTS Mock Test 4 kỹ năng."
+      ],
+      "source_docs": [
+        "05_bieu_phi_khoa_hoc_va_phuong_thuc_thanh_toan.md",
+        "07_chinh_sach_hoc_bong_uu_dai_va_vi_noi_bo.md",
+        "09_lo_trinh_khoa_ielts_foundation_0_35.md",
+        "11_lo_trinh_khoa_ielts_intensive_45_65.md"
+      ]
+    },
+    {
+      "id": "GT-042",
+      "category": "business",
+      "topic_group": "ielts_courses_roadmap",
+      "query_type": "multi_hop",
+      "question": "Sự phát triển kỹ năng Speaking qua 4 cấp độ từ khóa Foundation, Pre-IELTS, Intensive đến Fighter được thiết kế tăng tiến như thế nào?",
+      "ground_truth": "Ở khóa Foundation (0–3.5+), học viên chuẩn hóa 44 âm IPA và trả lời câu hỏi Speaking Part 1 dài 2–3 câu. Lên khóa Pre-IELTS (3.5–4.5+), học viên mở rộng Speaking Part 1 theo công thức Direct Answer + Reason/Detail và làm quen với Cue Card Part 2 (tả người, địa điểm). Lên khóa Intensive (4.5–5.5+), học viên dùng phương pháp PPF (Past-Present-Future) để độc thoại đủ 2 phút ở Speaking Part 2. Đến khóa Fighter (5.5–6.5+), học viên chinh phục Speaking Part 3 thảo luận chuyên sâu bằng công thức A.R.E.A với tốc độ ổn định 130–150 WPM.",
+      "contexts": [
+        "Luyện trả lời trôi chảy các câu hỏi IELTS Speaking Part 1 với độ dài 2 – 3 câu cho mỗi câu trả lời.",
+        "Mở rộng câu trả lời Speaking Part 1 bằng công thức Direct Answer + Reason/Detail. Bắt đầu làm quen với thẻ gợi ý Cue Card (Speaking Part 2) với các chủ đề tả người và tả địa điểm.",
+        "Speaking: Ứng dụng thành thạo phương pháp PPF (Past - Present - Future) để nói liên tục đủ 2 phút trong Speaking Part 2 mà không bị bí ý.",
+        "Speaking (Mục tiêu 6.0 – 6.5+): Chinh phục Speaking Part 3 bằng công thức A.R.E.A (Answer – Reason – Example – Alternative), kiểm soát tốc độ nói ổn định 130 – 150 từ/phút (WPM)."
+      ],
+      "source_docs": [
+        "09_lo_trinh_khoa_ielts_foundation_0_35.md",
+        "10_lo_trinh_khoa_pre_ielts_35_45.md",
+        "11_lo_trinh_khoa_ielts_intensive_45_65.md"
+      ]
+    },
+    {
+      "id": "GT-043",
+      "category": "business",
+      "topic_group": "ielts_courses_roadmap",
+      "query_type": "multi_hop",
+      "question": "So sánh yêu cầu đào tạo kỹ năng Writing giữa khóa Pre-IELTS (3.5–4.5+), IELTS Intensive (4.5–5.5+) và IELTS Master VIP (6.5–7.5+)?",
+      "ground_truth": "Ở Pre-IELTS, học viên mới làm quen từ vựng xu hướng cho Line/Bar chart (Task 1) và cách viết 1 đoạn văn nghị luận kèm câu phức (Task 2). Ở IELTS Intensive, học viên viết hoàn chỉnh bố cục 4 đoạn cho cả 6 dạng biểu đồ Task 1 và viết bài luận Task 2 hoàn chỉnh tối thiểu 250 từ (Opinion & Discussion). Ở IELTS Master VIP, học viên đi sâu vào phản biện đa chiều (Counter-argument & Refutation), liên kết quy chiếu tự nhiên và được chấm chữa chuyên sâu 12 bài Task 1 + 12 bài Task 2 hướng tới band 7.0–7.5+.",
+      "contexts": [
+        "Writing Task 1: Làm quen với từ vựng mô tả xu hướng tăng/giảm, cách đọc số liệu từ biểu đồ đường (Line Graph) và biểu đồ cột (Bar Chart). Writing Task 2: Học cách viết một đoạn văn nghị luận hoàn chỉnh.",
+        "Writing: Hoàn thiện bố cục 4 đoạn chuẩn cho Writing Task 1 cho cả 6 dạng biểu đồ (Line, Bar, Pie, Table, Map, Process). Viết hoàn chỉnh bài luận Writing Task 2 tối thiểu 250 từ cho dạng Opinion và Discussion.",
+        "Tập trung tối đa vào tiêu chí Task Response (TR) và Coherence & Cohesion (CC): Cách lập luận chặt chẽ, phản biện đa chiều (Counter-argument & Refutation)... Chấm chữa chuyên sâu 12 bài Writing Task 1 và 12 bài Writing Task 2."
+      ],
+      "source_docs": [
+        "10_lo_trinh_khoa_pre_ielts_35_45.md",
+        "11_lo_trinh_khoa_ielts_intensive_45_65.md",
+        "12_lo_trinh_khoa_ielts_master_65_75_plus.md"
+      ]
+    },
+    {
+      "id": "GT-044",
+      "category": "business",
+      "topic_group": "ielts_courses_roadmap",
+      "query_type": "multi_hop",
+      "question": "Một học viên đã thi thử đạt Listening 7.5, Reading 7.0 nhưng Writing chỉ được 5.5 và Speaking 5.5, cần thi IELTS trong 3 tuần tới để nộp hồ sơ du học thì nên chọn khóa IELTS Master VIP (MST-05) hay khóa Luyện Kỹ năng 1-1 (SPK-06)?",
+      "ground_truth": "Học viên nên chọn khóa Luyện Kỹ năng Chuyên biệt 1-1 (SPK-06: 15 buổi / 30 giờ, học phí 11,200,000 VNĐ) thay vì khóa Master VIP 24 buổi. Lý do là SPK-06 được thiết kế chuyên biệt cho học viên đã có điểm Listening & Reading cao (6.5–8.0) nhưng bị lệch kỹ năng Writing/Speaking (5.0–5.5) và cần thi gấp trong vòng 1 tháng với lịch học 1 kèm 1 linh hoạt.",
+      "contexts": [
+        "Khóa học Luyện Kỹ năng Chuyên biệt 1-1 (SPK-06: Speaking & Writing Intensive). Thời lượng & Học phí: 15 buổi (30 giờ học 1 kèm 1) | Học phí: 11,200,000 VNĐ. Đối tượng: Học viên đã đạt điểm Listening & Reading cao (6.5 – 8.0) nhưng bị lệch điểm kỹ năng Writing hoặc Speaking (chỉ đạt 5.0 – 5.5), hoặc cần thi gấp trong vòng 1 tháng để kịp nộp hồ sơ du học, xét tuyển đại học, định cư."
+      ],
+      "source_docs": [
+        "12_lo_trinh_khoa_ielts_master_65_75_plus.md"
+      ]
+    },
+    {
+      "id": "GT-045",
+      "category": "business",
+      "topic_group": "ielts_courses_roadmap",
+      "query_type": "multi_hop",
+      "question": "Trong lộ trình đào tạo Listening từ khóa Foundation đến khóa Fighter, học viên lần lượt chinh phục từng Section (Section 1 đến Section 4) ở những khóa học nào?",
+      "ground_truth": "Ở khóa Foundation (0–3.5+), học viên luyện nghe bắt từ khóa cơ bản (đánh vần tên, số điện thoại, ngày tháng) chuẩn bị cho Section 1. Ở khóa Pre-IELTS (3.5–4.5+), học viên làm chủ hoàn toàn Section 1 và làm quen Section 2. Ở khóa Intensive (4.5–5.5+), học viên nâng tỷ lệ đúng Section 1 & 2 lên trên 80% và bắt đầu chinh phục Section 3 (Multiple Choice & Matching). Đến khóa Fighter (5.5–6.5+), học viên chinh phục trọn vẹn Section 4 (bài giảng học thuật độc thoại).",
+      "contexts": [
+        "Luyện nghe bắt từ khóa cơ bản: Đánh vần tên riêng, số điện thoại, ngày tháng, địa chỉ, giá tiền (chuẩn bị cho IELTS Listening Section 1).",
+        "Làm chủ hoàn toàn Section 1 (Hội thoại đời sống) và làm quen Section 2 (Độc thoại hướng dẫn/giới thiệu địa điểm).",
+        "Listening: Nâng tỷ lệ đúng ở Section 1 & Section 2 lên trên 80%; bắt đầu chinh phục Section 3 (Thảo luận học thuật giữa sinh viên và giáo sư).",
+        "Listening & Reading (Mục tiêu 6.5 – 7.5): Tập trung giải quyết các dạng câu hỏi khó nhất gây mất điểm: Matching Headings, Matching Information và Listening Section 4 (bài giảng học thuật độc thoại không nghỉ giữa giờ)."
+      ],
+      "source_docs": [
+        "09_lo_trinh_khoa_ielts_foundation_0_35.md",
+        "10_lo_trinh_khoa_pre_ielts_35_45.md",
+        "11_lo_trinh_khoa_ielts_intensive_45_65.md"
+      ]
+    },
+    {
+      "id": "GT-046",
+      "category": "business",
+      "topic_group": "ielts_courses_roadmap",
+      "query_type": "multi_hop",
+      "question": "Các công nghệ AI nào của hệ thống TungTung được tích hợp trực tiếp vào quá trình học của học viên trong các khóa từ Foundation đến Master VIP?",
+      "ground_truth": "Hệ thống tích hợp 3 nhóm công nghệ AI: (1) Hệ thống thẻ nhớ thông minh Flashcard FSRS giúp tích lũy 1,500–2,000+ từ vựng ở khóa Foundation và Pre-IELTS; (2) Hệ thống chấm bài tự động IELTS AI Grader và công cụ phân tích phát âm AI Pronunciation & IPA Alignment cho kỹ năng Writing & Speaking ở khóa Fighter và Master VIP; (3) Hệ thống gợi ý lộ trình học cá nhân hóa Recommendation Engine (XGBoost & K-Means) phân tích lỗi sai cho học viên.",
+      "contexts": [
+        "Tích lũy 1,500 từ vựng thông dụng nhất theo 10 chủ đề quen thuộc thông qua hệ thống thẻ nhớ Flashcard FSRS.",
+        "Học viên được chấm chữa chi tiết từng câu thông qua hệ thống IELTS AI Grader kết hợp Giáo viên chuyên môn.",
+        "Luyện phát âm từng từ với công cụ AI Pronunciation & IPA Alignment trên hệ thống LMS. Lộ trình cá nhân hóa 100% dựa trên phân tích lỗi sai từ Recommendation Engine (XGBoost & K-Means) của TungTung."
+      ],
+      "source_docs": [
+        "09_lo_trinh_khoa_ielts_foundation_0_35.md",
+        "11_lo_trinh_khoa_ielts_intensive_45_65.md",
+        "12_lo_trinh_khoa_ielts_master_65_75_plus.md"
+      ]
+    },
+    {
+      "id": "GT-047",
+      "category": "business",
+      "topic_group": "ielts_courses_roadmap",
+      "query_type": "multi_hop",
+      "question": "Điểm khác biệt về quy mô lớp học, đội ngũ giảng viên và đơn giá học phí tính trên mỗi giờ học giữa khóa IELTS Intensive (INT-03) và IELTS Master VIP (MST-05) là gì?",
+      "ground_truth": "Khóa IELTS Intensive (INT-03) là lớp tiêu chuẩn tối đa 15 học viên, thời lượng 48 giờ với học phí 7,500,000 VNĐ (tương đương 156,250 VNĐ/giờ). Trong khi đó, khóa IELTS Master VIP (MST-05) giới hạn tối đa 08 học viên/lớp, do đội ngũ Giáo viên IELTS 8.0–8.5 hoặc Giáo viên Bản ngữ trực tiếp giảng dạy, thời lượng 48 giờ với học phí 13,500,000 VNĐ (tương đương 281,250 VNĐ/giờ).",
+      "contexts": [
+        "Khóa học IELTS Intensive (INT-03: Đầu vào 4.5 -> Đầu ra 5.5+). Thời lượng & Học phí: 24 buổi (48 giờ) | Học phí: 7,500,000 VNĐ.",
+        "Khóa học IELTS Master VIP (MST-05: Đầu vào 6.5 -> Đầu ra 7.5+). Thời lượng & Học phí: 24 buổi (48 giờ) | Học phí: 13,500,000 VNĐ. Quy mô lớp học đặc biệt: Giới hạn tối đa 08 học viên/lớp, giảng dạy trực tiếp bởi Đội ngũ Giáo viên cơ hữu có chứng chỉ IELTS 8.0 – 8.5 Overall hoặc Giáo viên Bản ngữ."
+      ],
+      "source_docs": [
+        "11_lo_trinh_khoa_ielts_intensive_45_65.md",
+        "12_lo_trinh_khoa_ielts_master_65_75_plus.md"
+      ]
+    },
+    {
+      "id": "GT-048",
+      "category": "business",
+      "topic_group": "ielts_courses_roadmap",
+      "query_type": "multi_hop",
+      "question": "Ở khóa IELTS Foundation (0–3.5+), học viên được học những thì ngữ pháp nào và làm bài kiểm tra Giữa kỳ, Cuối kỳ vào những buổi nào với nội dung gì?",
+      "ground_truth": "Học viên được học 6 thì cốt lõi (Hiện tại đơn, Hiện tại tiếp diễn, Hiện tại hoàn thành, Quá khứ đơn, Tương lai đơn, Tương lai gần) cùng câu đơn, câu ghép FANBOYS và mệnh đề quan hệ cơ bản. Kỳ thi Giữa kỳ (Mid-term) diễn ra vào Buổi 12 để kiểm tra phát âm IPA, từ vựng và ngữ pháp; kỳ thi Cuối kỳ (Final Test) diễn ra vào Buổi 24 để đánh giá toàn diện 4 kỹ năng xét lên lớp Pre-IELTS.",
+      "contexts": [
+        "Nắm vững 6 thì cốt lõi trong IELTS (Hiện tại đơn, Hiện tại tiếp diễn, Hiện tại hoàn thành, Quá khứ đơn, Tương lai đơn, Tương lai gần), cấu trúc câu đơn, câu ghép với liên từ FANBOYS và mệnh đề quan hệ cơ bản. Buổi 12: Thi Giữa kỳ (Mid-term Test) kiểm tra phát âm IPA, từ vựng và ngữ pháp.",
+        "Buổi 24: Thi Cuối kỳ (Final Test) đánh giá toàn diện 4 kỹ năng để xét lên lớp Pre-IELTS (3.5 – 4.5+)."
+      ],
+      "source_docs": [
+        "09_lo_trinh_khoa_ielts_foundation_0_35.md"
+      ]
+    },
+    {
+      "id": "GT-049",
+      "category": "business",
+      "topic_group": "classroom_rules_attendance",
+      "query_type": "fact_retrieval",
+      "question": "Loại đồ uống nào duy nhất được phép mang vào phòng học tại TungTung Academy?",
+      "ground_truth": "Học viên chỉ được phép mang nước lọc đóng chai vào phòng học; nghiêm cấm mang đồ ăn có mùi hoặc nước uống có gas.",
+      "contexts": [
+        "Tuyệt đối không mang đồ ăn có mùi hoặc nước uống có gas vào phòng học (chỉ được phép mang nước lọc đóng chai)."
+      ],
+      "source_docs": [
+        "13_noi_quy_tac_phong_va_ung_xu_hoc_vien.md"
+      ]
+    },
+    {
+      "id": "GT-050",
+      "category": "business",
+      "topic_group": "classroom_rules_attendance",
+      "query_type": "fact_retrieval",
+      "question": "Việc điểm danh học viên bằng mã QR hoặc trên hệ thống LMS được thực hiện trong khoảng thời gian nào của buổi học?",
+      "ground_truth": "Giáo viên và Trợ giảng thực hiện điểm danh học viên trong vòng 10 phút đầu tiên của mỗi ca học.",
+      "contexts": [
+        "Giáo viên chính (TEACHER) và Trợ giảng (TA) thực hiện điểm danh học viên thông qua mã QR Điểm danh động hoặc điểm danh trực tiếp trên phân hệ Quản lý Lớp học của hệ thống LMS trong vòng 10 phút đầu tiên của mỗi ca học."
+      ],
+      "source_docs": [
+        "14_quy_dinh_diem_danh_qr_chuyen_can_va_di_muon.md"
+      ]
+    },
+    {
+      "id": "GT-051",
+      "category": "business",
+      "topic_group": "classroom_rules_attendance",
+      "query_type": "fact_retrieval",
+      "question": "Học viên đi học muộn quá bao nhiêu phút sẽ không được phép vào lớp và bị tính là vắng học không phép?",
+      "ground_truth": "Học viên đi học muộn quá 15 phút (mà không có lý do bất khả kháng báo trước) sẽ không được phép vào lớp học trực tiếp và bị tính là vắng học không phép (ABSENT_UNEXCUSED).",
+      "contexts": [
+        "Đi muộn quá 15 phút (> 15 phút) mà không có lý do bất khả kháng báo trước: Học viên sẽ không được phép vào lớp học trực tiếp của ca học đó nhằm đảm bảo sự tập trung cho giáo viên và các học viên khác. Hệ thống tự động ghi nhận buổi học đó là Vắng học không phép (ABSENT_UNEXCUSED)."
+      ],
+      "source_docs": [
+        "14_quy_dinh_diem_danh_qr_chuyen_can_va_di_muon.md"
+      ]
+    },
+    {
+      "id": "GT-052",
+      "category": "business",
+      "topic_group": "classroom_rules_attendance",
+      "query_type": "fact_retrieval",
+      "question": "Để được tính là nghỉ học có phép (ABSENT_EXCUSED), học viên phải gửi đơn xin nghỉ trên LMS trước giờ vào học tối thiểu bao lâu?",
+      "ground_truth": "Học viên phải gửi đơn xin nghỉ trên cổng LMS hoặc nhắn xác nhận với Trợ giảng trước tối thiểu 04 tiếng (4 giờ) so với giờ bắt đầu buổi học.",
+      "contexts": [
+        "Học viên muốn xin nghỉ có phép bắt buộc phải gửi đơn xin nghỉ trên cổng LMS hoặc nhắn tin xác nhận với Trợ giảng phụ trách lớp tối thiểu 04 tiếng (4 giờ) trước thời điểm buổi học bắt đầu."
+      ],
+      "source_docs": [
+        "14_quy_dinh_diem_danh_qr_chuyen_can_va_di_muon.md"
+      ]
+    },
+    {
+      "id": "GT-053",
+      "category": "business",
+      "topic_group": "classroom_rules_attendance",
+      "query_type": "fact_retrieval",
+      "question": "Hạn chót bắt buộc để học viên nộp bài tập về nhà trên hệ thống LMS là khi nào?",
+      "ground_truth": "Toàn bộ bài tập về nhà của buổi học trước phải được nộp trên hệ thống LMS trước 23h59 ngày hôm trước của buổi học kế tiếp.",
+      "contexts": [
+        "Thời hạn nộp bài bắt buộc: Toàn bộ bài tập về nhà của buổi học trước phải được hoàn thành và bấm nộp (Submit) trên hệ thống LMS trước 23h59 ngày hôm trước của buổi học kế tiếp."
+      ],
+      "source_docs": [
+        "15_quy_dinh_bai_tap_lms_va_ky_luat_nop_muon.md"
+      ]
+    },
+    {
+      "id": "GT-054",
+      "category": "business",
+      "topic_group": "classroom_rules_attendance",
+      "query_type": "fact_retrieval",
+      "question": "Nếu học viên nộp bài tập trên LMS muộn dưới 24 giờ sau hạn chót thì bị trừ bao nhiêu phần trăm điểm?",
+      "ground_truth": "Nếu nộp bài tập muộn dưới 24 giờ sau hạn chót, hệ thống vẫn cho nộp nhưng tự động trừ 20% tổng số điểm đạt được của bài tập đó.",
+      "contexts": [
+        "Nộp muộn dưới 24 giờ sau hạn chót (< 24 giờ): Hệ thống vẫn cho phép nộp bài nhưng tự động trừ 20% tổng số điểm đạt được của bài tập đó."
+      ],
+      "source_docs": [
+        "15_quy_dinh_bai_tap_lms_va_ky_luat_nop_muon.md"
+      ]
+    },
+    {
+      "id": "GT-055",
+      "category": "business",
+      "topic_group": "classroom_rules_attendance",
+      "query_type": "fact_retrieval",
+      "question": "Hệ thống AI Recommendation của TungTung tự động chạy Cron Job để cập nhật danh sách Nhiệm vụ học tập hôm nay cho học viên vào lúc mấy giờ?",
+      "ground_truth": "Hệ thống Cron Job tự động chạy vào lúc 06:00 sáng mỗi ngày để cập nhật danh sách Nhiệm vụ học tập hôm nay và lưu vào Redis Cache với thời gian sống (TTL) 24 giờ.",
+      "contexts": [
+        "Lịch cập nhật tự động: Vào lúc 06:00 sáng mỗi ngày, hệ thống Cron Job tự động phân tích kết quả 3 bài thi gần nhất của từng kỹ năng, tỷ lệ chuyên cần (attendance_rate) và mục tiêu đầu ra (target_band) để sinh danh sách Nhiệm vụ học tập hôm nay (lưu đệm trên Redis Cache với TTL 24 giờ)."
+      ],
+      "source_docs": [
+        "16_huong_dan_su_dung_he_thong_lms_flashcard_fsrs.md"
+      ]
+    },
+    {
+      "id": "GT-056",
+      "category": "business",
+      "topic_group": "classroom_rules_attendance",
+      "query_type": "fact_retrieval",
+      "question": "Khi ôn tập từ vựng với thuật toán Flashcard FSRS trên cổng Học viên, có mấy nút phản hồi mức độ nhớ và đó là những nút nào?",
+      "ground_truth": "Có 04 nút phản hồi mức độ nhớ trong hệ thống Flashcard FSRS, bao gồm: Again (Rating 1 - Quên hoàn toàn), Hard (Rating 2 - Nhớ mang máng), Good (Rating 3 - Nhớ đúng chuẩn) và Easy (Rating 4 - Nhớ ngay lập tức).",
+      "contexts": [
+        "Khi lật thẻ Flashcard xem nghĩa, phiên âm IPA và câu ví dụ ngữ cảnh IELTS, học viên tự đánh giá mức độ nhớ theo 04 nút phản hồi: Again (Quên hoàn toàn - Rating 1), Hard (Nhớ mang máng, mất nhiều thời gian - Rating 2), Good (Nhớ đúng chuẩn - Rating 3), Easy (Nhớ ngay lập tức, cực kỳ dễ - Rating 4)."
+      ],
+      "source_docs": [
+        "16_huong_dan_su_dung_he_thong_lms_flashcard_fsrs.md"
+      ]
+    },
+    {
+      "id": "GT-057",
+      "category": "business",
+      "topic_group": "classroom_rules_attendance",
+      "query_type": "multi_hop",
+      "question": "So sánh hậu quả kỷ luật giữa việc không nộp bài tập về nhà 3 buổi liên tiếp và việc vắng học không phép 3 buổi liên tiếp?",
+      "ground_truth": "Nếu không nộp bài tập về nhà 3 buổi liên tiếp, học viên sẽ bị đình chỉ vào lớp chính khóa 01 buổi và bắt buộc phải đến Phòng tự học (Self-study Lab) hoàn thành hết bài tập tồn đọng dưới sự giám sát của Trợ giảng. Nếu vắng học không phép 3 buổi liên tiếp, học viên bị xử lý kỷ luật Mức độ 2 (Cảnh cáo bằng văn bản & thông báo cho phụ huynh), đồng thời tự động mất quyền lợi Cam kết đầu ra.",
+      "contexts": [
+        "Học viên không hoàn thành bài tập về nhà trong 03 buổi học liên tục sẽ bị đình chỉ vào lớp chính khóa 01 buổi. Trong buổi bị đình chỉ đó, học viên bắt buộc phải có mặt tại Phòng tự học (Self-study Lab) của Trung tâm để hoàn thành toàn bộ số bài tập tồn đọng dưới sự giám sát trực tiếp của Trợ giảng (TA).",
+        "Mức độ 2 – Cảnh cáo bằng văn bản & Thông báo cho phụ huynh: Áp dụng khi tái phạm lỗi Mức độ 1 từ lần thứ 3 trở lên, có lời lẽ thiếu tôn trọng giáo viên/nhân viên, hoặc vắng học không phép 03 buổi liên tiếp. (Lưu ý: Bị kỷ luật từ Mức độ 2 trở lên sẽ mất quyền Cam kết đầu ra)."
+      ],
+      "source_docs": [
+        "13_noi_quy_tac_phong_va_ung_xu_hoc_vien.md",
+        "15_quy_dinh_bai_tap_lms_va_ky_luat_nop_muon.md"
+      ]
+    },
+    {
+      "id": "GT-058",
+      "category": "business",
+      "topic_group": "classroom_rules_attendance",
+      "query_type": "multi_hop",
+      "question": "Một học viên có ca học lúc 18h30 nhưng đến 16h00 cùng ngày mới nhắn tin xin nghỉ phép, trước đó học viên đã nghỉ có phép 2 buổi và đi muộn 20 phút ở 1 buổi khác. Hỏi học viên này hiện đã bị tính vắng tổng cộng mấy buổi và còn giữ được Cam kết đầu ra không?",
+      "ground_truth": "Học viên này đã bị tính vắng tổng cộng 04 buổi: gồm 2 buổi nghỉ có phép trước đó, 1 buổi đi muộn 20 phút (do trễ quá 15 phút bị tính là vắng không phép) và 1 buổi báo nghỉ lúc 16h00 cho ca 18h30 (báo trước chỉ 2.5 tiếng, muộn hơn quy định 4 tiếng nên bị tính vắng không phép). Vì đã vắng tới buổi thứ 4 trong khóa 24 buổi (vượt quá giới hạn tối đa 3 buổi), học viên lập tức mất quyền lợi Cam kết đầu ra.",
+      "contexts": [
+        "Đi muộn quá 15 phút (> 15 phút) mà không có lý do bất khả kháng báo trước: Học viên sẽ không được phép vào lớp học trực tiếp... Hệ thống tự động ghi nhận buổi học đó là Vắng học không phép.",
+        "Học viên muốn xin nghỉ có phép bắt buộc phải gửi đơn xin nghỉ trên cổng LMS... tối thiểu 04 tiếng (4 giờ) trước thời điểm buổi học bắt đầu. Nếu thông báo muộn hơn 04 tiếng trước giờ học, buổi nghỉ đó vẫn bị tính là Vắng không phép.",
+        "Số buổi vắng tối đa cho phép trong toàn khóa học 24 buổi là 03 buổi... Nếu học viên vắng từ buổi thứ 04 trở đi (bất kể có phép hay không phép), học viên sẽ lập tức mất quyền lợi Cam kết đầu ra."
+      ],
+      "source_docs": [
+        "14_quy_dinh_diem_danh_qr_chuyen_can_va_di_muon.md"
+      ]
+    },
+    {
+      "id": "GT-059",
+      "category": "business",
+      "topic_group": "classroom_rules_attendance",
+      "query_type": "multi_hop",
+      "question": "Phân biệt sự khác nhau về hành vi áp dụng và hình thức xử phạt giữa Kỷ luật Mức độ 3 và Kỷ luật Mức độ 4 đối với học viên?",
+      "ground_truth": "Kỷ luật Mức độ 3 áp dụng cho hành vi gây mất đoàn kết nội bộ nghiêm trọng hoặc cố tình gian lận trong kỳ thi định kỳ (Mid-term/Final Test), với hình thức phạt là đình chỉ học tập tạm thời từ 01 đến 02 tuần (và mất quyền Cam kết đầu ra). Kỷ luật Mức độ 4 áp dụng cho hành vi đặc biệt nghiêm trọng như đánh nhau gây thương tích, trộm cắp/phá hoại tài sản lớn, tung tin bịa đặt bôi nhọ Trung tâm hoặc mang chất cấm/vũ khí, với hình thức phạt là buộc thôi học ngay lập tức và không hoàn trả bất kỳ khoản học phí nào.",
+      "contexts": [
+        "Mức độ 3 – Đình chỉ học tập tạm thời (từ 01 đến 02 tuần): Áp dụng đối với hành vi gây mất đoàn kết nghiêm trọng hoặc cố tình gian lận trong kỳ thi định kỳ (Mid-term / Final Test). Mức độ 4 – Buộc thôi học ngay lập tức (Không hoàn trả học phí): Áp dụng cho các hành vi đặc biệt nghiêm trọng: Đánh nhau gây thương tích; trộm cắp hoặc cố ý phá hoại tài sản giá trị lớn; tung tin bịa đặt bôi nhọ uy tín Trung tâm trên mạng xã hội; mang chất cấm hoặc vũ khí vào cơ sở đào tạo."
+      ],
+      "source_docs": [
+        "13_noi_quy_tac_phong_va_ung_xu_hoc_vien.md"
+      ]
+    },
+    {
+      "id": "GT-060",
+      "category": "business",
+      "topic_group": "classroom_rules_attendance",
+      "query_type": "multi_hop",
+      "question": "Một học viên có buổi học tiếp theo vào ngày Thứ Tư, nhưng đến 10h00 sáng Thứ Tư mới bấm nộp bài tập về nhà của buổi trước và bài làm được chấm đạt 8.0 điểm. Hỏi điểm số thực tế được ghi nhận trên hệ thống của bài đó là bao nhiêu? Nếu đến 08h00 sáng Thứ Năm mới nộp thì sao?",
+      "ground_truth": "Hạn chót nộp bài của buổi học ngày Thứ Tư là 23h59 ngày Thứ Ba. Khi nộp lúc 10h00 sáng Thứ Tư (muộn khoảng 10 tiếng, tức dưới 24 giờ), học viên bị trừ 20% điểm nên điểm thực tế ghi nhận là 8.0 x 80% = 6.4 điểm. Nếu đến 08h00 sáng Thứ Năm mới nộp (muộn hơn 32 tiếng, tức từ 24 giờ trở lên), cổng tính điểm đã khóa nên bài tập đó bị ghi nhận 0 điểm.",
+      "contexts": [
+        "Thời hạn nộp bài bắt buộc: Toàn bộ bài tập về nhà của buổi học trước phải được hoàn thành và bấm nộp (Submit) trên hệ thống LMS trước 23h59 ngày hôm trước của buổi học kế tiếp.",
+        "Nộp muộn dưới 24 giờ sau hạn chót (< 24 giờ): Hệ thống vẫn cho phép nộp bài nhưng tự động trừ 20% tổng số điểm đạt được của bài tập đó. Nộp muộn từ 24 giờ trở lên sau hạn chót (>= 24 giờ): Hệ thống tự động khóa cổng tính điểm, ghi nhận 0 điểm cho bài tập đó."
+      ],
+      "source_docs": [
+        "15_quy_dinh_bai_tap_lms_va_ky_luat_nop_muon.md"
+      ]
+    },
+    {
+      "id": "GT-061",
+      "category": "business",
+      "topic_group": "classroom_rules_attendance",
+      "query_type": "multi_hop",
+      "question": "Hệ thống Lộ trình Học Cá nhân hóa (tungtung-recommendation) kết hợp những thuật toán/mô hình nào và mỗi thuật toán đảm nhận vai trò gì?",
+      "ground_truth": "Hệ thống kết hợp 3 mô hình: (1) XGBoost Regressor dùng để dự đoán điểm Band Score hiện tại (predicted_band) dựa trên điểm 3 bài thi gần nhất và tỷ lệ chuyên cần; (2) Thuật toán phân cụm K-Means dùng để phân tích lỗi sai và phát hiện dạng câu hỏi học viên yếu nhất; (3) Google Gemini Flash dùng để tổng hợp dữ liệu và sinh lời khuyên, lộ trình chặng cùng danh sách nhiệm vụ học tập hàng ngày.",
+      "contexts": [
+        "Hệ thống TungTung tích hợp dịch vụ trí tuệ nhân tạo tungtung-recommendation kết hợp mô hình học máy XGBoost Regressor (dự đoán điểm Band Score hiện tại predicted_band), thuật toán phân cụm K-Means (phát hiện dạng câu hỏi yếu nhất) và Google Gemini Flash."
+      ],
+      "source_docs": [
+        "16_huong_dan_su_dung_he_thong_lms_flashcard_fsrs.md"
+      ]
+    },
+    {
+      "id": "GT-062",
+      "category": "business",
+      "topic_group": "classroom_rules_attendance",
+      "query_type": "multi_hop",
+      "question": "Thuật toán Flashcard FSRS dựa trên hai biến số toán học nào của trí nhớ và sự khác biệt khi người học bấm nút 'Hard' so với nút 'Easy' là gì?",
+      "ground_truth": "Thuật toán FSRS dựa trên 2 biến số: Độ ổn định trí nhớ (Stability - S) và Độ khó của thẻ từ (Difficulty - D). Khi bấm 'Hard' (Rating 2 - nhớ mang máng), khoảng cách đến lần ôn tiếp theo chỉ tăng nhẹ và độ khó D của thẻ tăng lên. Ngược lại, khi bấm 'Easy' (Rating 4 - nhớ cực dễ), khoảng cách ôn tập được kéo dài vượt bậc và độ ổn định trí nhớ S tăng mạnh.",
+      "contexts": [
+        "Cổng Học viên TungTung tích hợp thuật toán lặp lại ngắt quãng hiện đại FSRS (Free Spaced Repetition Scheduler) giúp tối ưu hóa trí nhớ dài hạn dựa trên 2 biến số: Độ ổn định trí nhớ (Stability - S) và Độ khó của thẻ từ (Difficulty - D).",
+        "Hard (Nhớ mang máng, mất nhiều thời gian - Rating 2): Khoảng cách ôn tập tăng nhẹ, độ khó D tăng... Easy (Nhớ ngay lập tức, cực kỳ dễ - Rating 4): Khoảng cách ôn tập kéo dài vượt bậc, độ ổn định S tăng mạnh."
+      ],
+      "source_docs": [
+        "16_huong_dan_su_dung_he_thong_lms_flashcard_fsrs.md"
+      ]
+    },
+    {
+      "id": "GT-063",
+      "category": "business",
+      "topic_group": "classroom_rules_attendance",
+      "query_type": "multi_hop",
+      "question": "Nếu một học viên mặc áo ba lỗ và đi dép lê không quai hậu đến lớp học lần đầu tiên và tái phạm vào buổi học hôm sau thì bộ phận Giáo vụ sẽ xử lý như thế nào?",
+      "ground_truth": "Áo ba lỗ và dép lê không quai hậu thuộc danh mục trang phục bị nghiêm cấm. Ở lần vi phạm đầu tiên, học viên sẽ bị bộ phận Giáo vụ nhắc nhở trực tiếp (Mức độ 1). Khi tái phạm từ lần thứ 2 trở đi vào buổi học hôm sau, bộ phận Giáo vụ có quyền từ chối không cho học viên vào lớp học.",
+      "contexts": [
+        "Các trang phục bị nghiêm cấm: Áo ba lỗ, áo sát nách khoét sâu, trang phục xuyên thấu phản cảm, quần đùi ngắn trên đùi (quần shorts thể thao quá ngắn), dép lê không quai hậu. Chế tài: Nhắc nhở lần đầu; từ lần vi phạm thứ 2 trở đi, bộ phận Giáo vụ có quyền từ chối cho vào lớp học."
+      ],
+      "source_docs": [
+        "13_noi_quy_tac_phong_va_ung_xu_hoc_vien.md"
+      ]
+    },
+    {
+      "id": "GT-064",
+      "category": "business",
+      "topic_group": "classroom_rules_attendance",
+      "query_type": "multi_hop",
+      "question": "Bốn trạng thái điểm danh chuẩn trong bảng attendance_records trên hệ thống là gì và khi nào bộ phận Giáo vụ (OFFICE_ADMIN) phải liên hệ trực tiếp với phụ huynh?",
+      "ground_truth": "Bốn trạng thái điểm danh chuẩn trong bảng attendance_records là: PRESENT (Có mặt đúng giờ), LATE (Đi muộn hợp lệ <= 15 phút), ABSENT_EXCUSED (Vắng có phép báo trước >= 4 tiếng), và ABSENT_UNEXCUSED (Vắng không phép hoặc trễ > 15 phút). Bộ phận Giáo vụ sẽ liên hệ trực tiếp với học viên và phụ huynh khi học viên vắng không phép quá 02 buổi liên tiếp (hoặc khi bị cảnh cáo Mức độ 2 do vắng không phép 03 buổi liên tiếp).",
+      "contexts": [
+        "Trạng thái điểm danh trên hệ thống được ghi nhận vào bảng attendance_records với 4 trạng thái chuẩn: PRESENT (Có mặt đúng giờ), LATE (Đi muộn hợp lệ), ABSENT_EXCUSED (Vắng có phép), ABSENT_UNEXCUSED (Vắng không phép).",
+        "Nếu học viên vắng không phép quá 02 buổi liên tiếp, bộ phận Giáo vụ (OFFICE_ADMIN) sẽ lập tức liên hệ trực tiếp với học viên và phụ huynh để cảnh báo."
+      ],
+      "source_docs": [
+        "14_quy_dinh_diem_danh_qr_chuyen_can_va_di_muon.md"
+      ]
+    },
+    {
+      "id": "GT-065",
+      "category": "learning",
+      "topic_group": "ielts_strategy_handbook",
+      "query_type": "fact_retrieval",
+      "question": "Quy tắc phân bổ thời gian vàng 60 phút cho 3 bài đọc (Passage 1, Passage 2, Passage 3) trong IELTS Academic Reading là bao nhiêu phút mỗi bài?",
+      "ground_truth": "Quy tắc phân bổ thời gian vàng cho 3 bài đọc IELTS Reading (60 phút) là 15 – 20 – 25: tối đa 15 phút cho Passage 1, khoảng 20 phút cho Passage 2 và khoảng 25 phút cho Passage 3.",
+      "contexts": [
+        "Quy tắc phân bổ thời gian vàng (15 – 20 – 25): Passage 1 (Dễ nhất): Tối đa 15 phút (mục tiêu đúng 12–13/13 câu). Passage 2 (Trung bình): Khoảng 20 phút (mục tiêu đúng 10–12/13 câu). Passage 3 (Khó nhất, nhiều từ học thuật trừu tượng): Khoảng 25 phút."
+      ],
+      "source_docs": [
+        "17_chien_thuat_ielts_reading_skimming_scanning.md"
+      ]
+    },
+    {
+      "id": "GT-066",
+      "category": "learning",
+      "topic_group": "ielts_strategy_handbook",
+      "query_type": "fact_retrieval",
+      "question": "Trong kỹ thuật Scanning của IELTS Reading, 3 nhóm Từ khóa Độc nhất (Unique Keywords) được ưu tiên lựa chọn theo thứ tự nào?",
+      "ground_truth": "Thứ tự ưu tiên chọn Từ khóa Độc nhất khi Scanning là: (1) Con số, năm tháng, tỷ lệ phần trăm (1998, 75%); (2) Tên riêng viết hoa (Dr. Watson, UNESCO); (3) Thuật ngữ khoa học chuyên ngành khó bị paraphrase (photosynthesis, cardiovascular).",
+      "contexts": [
+        "Cách chọn Từ khóa Độc nhất (Unique Keywords) để Scan: Ưu tiên số 1: Con số, năm tháng, tỷ lệ phần trăm (1998, 75%, 2.5 billion). Ưu tiên số 2: Tên riêng viết hoa (Dr. Watson, UNESCO, Antarctica). Ưu tiên số 3: Thuật ngữ khoa học chuyên ngành không thể paraphrase (photosynthesis, cardiovascular)."
+      ],
+      "source_docs": [
+        "17_chien_thuat_ielts_reading_skimming_scanning.md"
+      ]
+    },
+    {
+      "id": "GT-067",
+      "category": "learning",
+      "topic_group": "ielts_strategy_handbook",
+      "query_type": "fact_retrieval",
+      "question": "Trong IELTS Listening, những cụm từ nối nào báo hiệu người nói sắp tự sửa lại thông tin đã nói trước đó (Self-Correction Trap)?",
+      "ground_truth": "Các cụm từ tín hiệu báo hiệu người nói tự sửa lỗi (Self-Correction Trap) bao gồm: Oh wait, Actually, Sorry I meant..., On second thought, No hold on.",
+      "contexts": [
+        "Bẫy 1 – Tự sửa lỗi thông tin (Self-Correction Trap): Người nói đưa ra một thông tin (giờ giấc, giá tiền, số điện thoại) nhưng ngay sau đó phủ định và sửa lại bằng các cụm từ: Oh wait, Actually, Sorry I meant..., On second thought, No hold on."
+      ],
+      "source_docs": [
+        "18_chien_thuat_ielts_listening_common_traps.md"
+      ]
+    },
+    {
+      "id": "GT-068",
+      "category": "learning",
+      "topic_group": "ielts_strategy_handbook",
+      "query_type": "fact_retrieval",
+      "question": "Trong phương pháp PPF cho IELTS Speaking Part 2 (2 phút độc thoại), thời gian gợi ý cho từng phần Mở bài, Past, Present và Future là bao nhiêu giây?",
+      "ground_truth": "Thời gian phân bổ chuẩn trong 2 phút Speaking Part 2 theo phương pháp PPF là: Mở bài 10–15 giây, mốc Quá khứ (PAST) 40 giây, mốc Hiện tại (PRESENT) 40 giây, và mốc Tương lai (FUTURE) 25–30 giây.",
+      "contexts": [
+        "Mở bài (10–15 giây): Giới thiệu đối tượng trong Cue Card... Mốc Quá khứ – PAST (40 giây): Kể lại bối cảnh bắt đầu... Mốc Hiện tại – PRESENT (40 giây): Mô tả chi tiết đặc điểm, vai trò... Mốc Tương lai – FUTURE (25–30 giây): Nêu dự định, mong muốn hoặc bài học rút ra."
+      ],
+      "source_docs": [
+        "19_chien_thuat_ielts_speaking_part2_ppf_part3_areal.md"
+      ]
+    },
+    {
+      "id": "GT-069",
+      "category": "learning",
+      "topic_group": "ielts_strategy_handbook",
+      "query_type": "fact_retrieval",
+      "question": "Viết tắt của công thức A.R.E.A dùng để trả lời câu hỏi thảo luận trong IELTS Speaking Part 3 gồm những bước nào?",
+      "ground_truth": "Công thức A.R.E.A gồm 4 bước: A – Answer (Trả lời trực tiếp quan điểm), R – Reason (Giải thích nguyên nhân), E – Example (Đưa ra ví dụ thực tế mang tính xã hội), và A – Alternative / Opposite (Mở rộng góc nhìn phản biện hoặc chiều ngược lại).",
+      "contexts": [
+        "A – Answer: Trả lời trực tiếp quan điểm vào trọng tâm câu hỏi. R – Reason: Giải thích nguyên nhân tại sao lại như vậy. E – Example: Đưa ra một ví dụ thực tế mang tính xã hội hoặc xu hướng chung. A – Alternative / Opposite: Mở rộng góc nhìn phản biện hoặc giả định chiều ngược lại."
+      ],
+      "source_docs": [
+        "19_chien_thuat_ielts_speaking_part2_ppf_part3_areal.md"
+      ]
+    },
+    {
+      "id": "GT-070",
+      "category": "learning",
+      "topic_group": "ielts_strategy_handbook",
+      "query_type": "fact_retrieval",
+      "question": "Nếu bài viết IELTS Writing Task 1 bị thiếu đoạn Tổng quan (Overview) thì điểm tiêu chí Task Achievement (TA) bị giới hạn như thế nào?",
+      "ground_truth": "Nếu bài viết IELTS Writing Task 1 không có đoạn Overview (Tổng quan), điểm tiêu chí Task Achievement (TA) sẽ không thể vượt quá band 5.0.",
+      "contexts": [
+        "Ở Task 1: Phải có đoạn Overview (Tổng quan) nêu bật xu hướng chính và cực trị (cao nhất/thấp nhất) mà không đưa số liệu cụ thể vào Overview; phần Body phải có số liệu dẫn chứng và so sánh đối chiếu. (Nếu thiếu Overview, điểm TA không thể vượt quá 5.0)."
+      ],
+      "source_docs": [
+        "20_chien_thuat_ielts_writing_task1_task2_rubric.md"
+      ]
+    },
+    {
+      "id": "GT-071",
+      "category": "learning",
+      "topic_group": "ielts_strategy_handbook",
+      "query_type": "fact_retrieval",
+      "question": "Trong chủ đề Technology & Digital Era của IELTS Writing Task 2, cụm collocation học thuật nào mang ý nghĩa 'thu hẹp khoảng cách công nghệ/khoảng cách số'?",
+      "ground_truth": "Cụm collocation học thuật mang ý nghĩa 'thu hẹp khoảng cách số / khoảng cách công nghệ' (giữa thành thị và nông thôn, giàu và nghèo) là 'bridge the digital divide'.",
+      "contexts": [
+        "Bridge the digital divide: Thu hẹp khoảng cách số (giữa thành thị và nông thôn, giàu và nghèo)."
+      ],
+      "source_docs": [
+        "21_cam_nang_collocations_academic_vocabulary_ielts.md"
+      ]
+    },
+    {
+      "id": "GT-072",
+      "category": "learning",
+      "topic_group": "ielts_strategy_handbook",
+      "query_type": "fact_retrieval",
+      "question": "Quy tắc bắt buộc về vị trí của từ phủ định 'not' khi viết câu đảo ngữ điều kiện trong tiếng Anh là gì?",
+      "ground_truth": "Trong câu đảo ngữ điều kiện, tuyệt đối không dùng dạng viết tắt (Shouldn't, Weren't, Hadn't) ở đầu câu; từ phủ định 'not' bắt buộc phải đứng ngay sau chủ ngữ (ví dụ: Had I not helped you...).",
+      "contexts": [
+        "Tuyệt đối không dùng dạng viết tắt phủ định (Shouldn't, Weren't, Hadn't) đứng đầu câu. Quy tắc chuẩn: Từ phủ định 'not' bắt buộc phải đứng ngay sau chủ ngữ. Sai: Hadn't I helped you, you would have failed. Đúng: Had I not helped you, you would have failed."
+      ],
+      "source_docs": [
+        "22_cam_nang_ngu_phap_dao_ngu_va_cau_truc_nang_cao.md"
+      ]
+    },
+    {
+      "id": "GT-073",
+      "category": "learning",
+      "topic_group": "ielts_strategy_handbook",
+      "query_type": "multi_hop",
+      "question": "Phân biệt sự khác nhau về mục đích, cách thực hiện và dạng bài áp dụng giữa kỹ thuật Skimming và kỹ thuật Scanning trong IELTS Reading?",
+      "ground_truth": "Skimming là đọc lướt nhanh (tiêu đề, câu đầu và câu cuối mỗi đoạn, từ nối chuyển hướng) trong 2–3 phút để nắm ý chính toàn đoạn, áp dụng chủ đạo cho dạng bài Matching Headings. Ngược lại, Scanning là quét mắt tìm từ khóa độc nhất (con số, tên riêng viết hoa, thuật ngữ khoa học) trong dưới 5 giây mà không cần đọc toàn bài, sau đó đọc kỹ 1 câu trước và 1 câu sau để giải dạng bài True/False/Not Given hoặc Matching Information.",
+      "contexts": [
+        "Kỹ thuật Skimming (Đọc lướt lấy ý chính): Mục đích: Nắm bắt chủ đề tổng quát, bố cục đoạn văn và thái độ của tác giả... Đọc câu đầu tiên (Topic Sentence) và câu cuối cùng (Concluding Sentence) của mỗi đoạn văn... Ứng dụng: Là kỹ năng chủ đạo để giải quyết dạng bài Matching Headings.",
+        "Kỹ thuật Scanning (Đọc quét tìm thông tin chi tiết): Mục đích: Định vị chính xác câu văn chứa thông tin trả lời trong vòng dưới 5 giây/từ khóa... Ứng dụng: Kết hợp Scanning và đọc kỹ ngữ cảnh (Close Reading 1 câu trước + 1 câu sau) để giải dạng True / False / Not Given."
+      ],
+      "source_docs": [
+        "17_chien_thuat_ielts_reading_skimming_scanning.md"
+      ]
+    },
+    {
+      "id": "GT-074",
+      "category": "learning",
+      "topic_group": "ielts_strategy_handbook",
+      "query_type": "multi_hop",
+      "question": "So sánh yêu cầu độ dài tối thiểu, thời gian khuyến nghị, trọng số điểm và tiêu chí chấm thứ nhất giữa IELTS Writing Task 1 và IELTS Writing Task 2?",
+      "ground_truth": "Writing Task 1 yêu cầu viết tối thiểu 150 từ trong 20 phút, chiếm 1/3 tổng điểm Writing và chấm tiêu chí thứ nhất là Task Achievement (TA - yêu cầu có đoạn Overview nêu xu hướng chính và dẫn chứng số liệu). Trong khi đó, Writing Task 2 yêu cầu viết tối thiểu 250 từ trong 40 phút, chiếm 2/3 tổng điểm Writing và chấm tiêu chí thứ nhất là Task Response (TR - yêu cầu trả lời đủ mọi vế đề bài và giữ lập trường nhất quán trong cấu trúc 4 đoạn chuẩn).",
+      "contexts": [
+        "Writing Task 1 (Chiếm 1/3 tổng điểm Writing): Viết báo cáo mô tả biểu đồ với độ dài tối thiểu 150 từ trong thời gian khuyến nghị 20 phút. Writing Task 2 (Chiếm 2/3 tổng điểm Writing): Viết bài luận nghị luận học thuật với độ dài tối thiểu 250 từ trong thời gian khuyến nghị 40 phút.",
+        "Task Achievement (TA - cho Task 1) / Task Response (TR - cho Task 2): Ở Task 1: Phải có đoạn Overview (Tổng quan)... Ở Task 2: Trả lời trọn vẹn mọi vế của đề bài, giữ lập trường (Position) nhất quán xuyên suốt bài viết."
+      ],
+      "source_docs": [
+        "20_chien_thuat_ielts_writing_task1_task2_rubric.md"
+      ]
+    },
+    {
+      "id": "GT-075",
+      "category": "learning",
+      "topic_group": "ielts_strategy_handbook",
+      "query_type": "multi_hop",
+      "question": "Làm thế nào để chuyển 3 câu điều kiện loại 1, loại 2 (động từ thường) và loại 3 sang cấu trúc đảo ngữ nâng cao cho bài thi IELTS Writing?",
+      "ground_truth": "Nguyên tắc chung là bỏ 'If' và đưa trợ động từ lên trước chủ ngữ: (1) Loại 1 dùng 'Should + S + V-bare' (động từ luôn nguyên thể kể cả ngôi thứ 3 số ít, ví dụ: Should she call...); (2) Loại 2 với động từ thường dùng 'Were + S + to + V-bare, S + would/could + V-bare' (ví dụ: Were the government to invest...); (3) Loại 3 dùng 'Had + S + V3/ed, S + would/could + have + V3/ed' (ví dụ: Had the authorities taken action...).",
+      "contexts": [
+        "Đảo ngữ Câu điều kiện Loại 1: Công thức đảo ngữ: Should + S + V-bare, S + will/can/should + V-bare. Đảo ngữ Câu điều kiện Loại 2: Trường hợp động từ thường: Were + S + to + V-bare, S + would/could + V-bare. Đảo ngữ Câu điều kiện Loại 3: Công thức đảo ngữ: Had + S + V3/ed, S + would/could + have + V3/ed."
+      ],
+      "source_docs": [
+        "22_cam_nang_ngu_phap_dao_ngu_va_cau_truc_nang_cao.md"
+      ]
+    },
+    {
+      "id": "GT-076",
+      "category": "learning",
+      "topic_group": "ielts_strategy_handbook",
+      "query_type": "multi_hop",
+      "question": "Khi viết một bài luận IELTS Writing Task 2 về chủ đề Chính phủ cần đầu tư cho môi trường và giáo dục, thí sinh có thể kết hợp những cụm Academic Collocations nào từ cẩm nang của TungTung?",
+      "ground_truth": "Thí sinh có thể kết hợp các cụm collocations: Chính phủ nên 'allocate financial resources to' (phân bổ nguồn lực tài chính) hoặc cung cấp 'public subsidies' (trợ cấp công cộng) cho 'eco-friendly alternatives' (giải pháp thay thế thân thiện môi trường) và 'impose a green tax on' (đánh thuế môi trường) để tránh 'irreversible damage' (thiệt hại không thể đảo ngược). Trong giáo dục, cần cải tổ 'core curriculum' (chương trình chính khóa) để 'foster critical thinking' (nuôi dưỡng tư duy phản biện) thay vì 'rote learning' (học vẹt).",
+      "contexts": [
+        "Chủ đề 1: Environment & Climate Change: Minimize/Offset one's carbon footprint; Impose a green tax on; Irreversible damage; Eco-friendly alternatives. Chủ đề 2: Education & Learning: Rote learning; Core curriculum; Tertiary education; Foster critical thinking.",
+        "Chủ đề 4: Government & Society: Allocate financial resources to; Alleviate poverty; Social cohesion; Public subsidies."
+      ],
+      "source_docs": [
+        "21_cam_nang_collocations_academic_vocabulary_ielts.md"
+      ]
+    },
+    {
+      "id": "GT-077",
+      "category": "learning",
+      "topic_group": "ielts_strategy_handbook",
+      "query_type": "multi_hop",
+      "question": "So sánh bản chất và dấu hiệu nhận biết của Bẫy 1 (Self-Correction Trap) và Bẫy 3 (All Options Mentioned Trap) trong IELTS Listening?",
+      "ground_truth": "Bẫy 1 (Self-Correction Trap) thường xuất hiện ở dạng điền từ/số (Section 1), nơi người nói đưa ra thông tin rồi tự phủ định/sửa lại ngay bằng các từ nối 'Oh wait, Actually, Sorry I meant'. Trong khi đó, Bẫy 3 (All Options Mentioned Trap) xuất hiện phổ biến ở dạng Multiple Choice hoặc Matching (Section 3), nơi băng nghe nhắc đến tất cả các lựa chọn A, B, C nhưng gán các từ chỉ quá khứ bị loại bỏ ('At first, Initially, used to') cho đáp án nhiễu và dùng các cụm chốt quyết định ('In the end, Finally, settled on') cho đáp án đúng.",
+      "contexts": [
+        "Bẫy 1 – Tự sửa lỗi thông tin (Self-Correction Trap): Người nói đưa ra một thông tin (giờ giấc, giá tiền, số điện thoại) nhưng ngay sau đó phủ định và sửa lại bằng các cụm từ: Oh wait, Actually, Sorry I meant..., On second thought, No hold on.",
+        "Bẫy 3 – Nhắc đến tất cả các lựa chọn (All Options Mentioned Trap): Ở dạng bài Multiple Choice, người nói sẽ lần lượt nhắc tới cả 3 phương án A, B, C nhưng dùng từ chỉ quá khứ/bác bỏ (At first, Initially, used to) cho 2 phương án nhiễu, và dùng từ chốt quyết định (In the end, Finally, settled on) cho đáp án đúng."
+      ],
+      "source_docs": [
+        "18_chien_thuat_ielts_listening_common_traps.md"
+      ]
+    },
+    {
+      "id": "GT-078",
+      "category": "learning",
+      "topic_group": "ielts_strategy_handbook",
+      "query_type": "multi_hop",
+      "question": "Những tiêu chí chấm điểm nào là điểm chung giữa hai kỹ năng sản sinh ngôn ngữ (IELTS Speaking và IELTS Writing) và những tiêu chí nào là đặc thù riêng của từng kỹ năng?",
+      "ground_truth": "Cả IELTS Speaking và IELTS Writing đều được chấm theo 4 tiêu chí (mỗi tiêu chí 25%) và có chung 2 tiêu chí: Lexical Resource (LR - Vốn từ vựng, collocations) và Grammatical Range and Accuracy (GRA - Độ đa dạng và chính xác ngữ pháp). Hai tiêu chí đặc thù của Speaking là Fluency and Coherence (FC - Độ trôi chảy và mạch lạc khi nói) và Pronunciation (P - Phát âm IPA, trọng âm, ngữ điệu). Hai tiêu chí đặc thù của Writing là Task Achievement/Task Response (TA/TR - Mức độ hoàn thành yêu cầu đề bài) và Coherence and Cohesion (CC - Mạch lạc và liên kết đoạn văn viết).",
+      "contexts": [
+        "Bốn (04) Tiêu chí Chấm điểm IELTS Speaking (Mỗi tiêu chí chiếm 25%): 1. Fluency and Coherence (FC)... 2. Lexical Resource (LR)... 3. Grammatical Range and Accuracy (GRA)... 4. Pronunciation (P).",
+        "Bốn (04) Tiêu chí Chấm điểm IELTS Writing (Mỗi tiêu chí 25%): 1. Task Achievement (TA - cho Task 1) / Task Response (TR - cho Task 2)... 2. Coherence and Cohesion (CC)... 3. Lexical Resource (LR)... 4. Grammatical Range and Accuracy (GRA)."
+      ],
+      "source_docs": [
+        "19_chien_thuat_ielts_speaking_part2_ppf_part3_areal.md",
+        "20_chien_thuat_ielts_writing_task1_task2_rubric.md"
+      ]
+    },
+    {
+      "id": "GT-079",
+      "category": "learning",
+      "topic_group": "ielts_strategy_handbook",
+      "query_type": "multi_hop",
+      "question": "Trong dạng bài True / False / Not Given của IELTS Reading, thí sinh cần căn cứ vào đâu để phân biệt chính xác giữa đáp án FALSE và đáp án NOT GIVEN?",
+      "ground_truth": "Sau khi dùng kỹ thuật Scanning để định vị vùng thông tin và đọc kỹ ngữ cảnh, thí sinh chọn FALSE khi thông tin trong câu hỏi mâu thuẫn hoặc trái ngược trực tiếp với nội dung được viết trong bài đọc. Ngược lại, thí sinh chọn NOT GIVEN khi bài đọc hoàn toàn không đề cập hoặc không cung cấp đủ dữ kiện để kết luận câu hỏi đó đúng hay sai (thí sinh tuyệt đối không được tự suy diễn bằng kiến thức cá nhân).",
+      "contexts": [
+        "Chọn TRUE: Khi câu hỏi diễn đạt lại (paraphrase) hoàn toàn trùng khớp ý với bài đọc. Chọn FALSE: Khi thông tin trong câu hỏi mâu thuẫn hoặc trái ngược trực tiếp với bài đọc. Chọn NOT GIVEN: Khi bài đọc không đề cập hoặc không có đủ cơ sở dữ liệu để khẳng định đúng hay sai (tuyệt đối không tự suy diễn bằng kiến thức bên ngoài)."
+      ],
+      "source_docs": [
+        "17_chien_thuat_ielts_reading_skimming_scanning.md"
+      ]
+    },
+    {
+      "id": "GT-080",
+      "category": "learning",
+      "topic_group": "ielts_strategy_handbook",
+      "query_type": "multi_hop",
+      "question": "Làm thế nào để kết hợp cấu trúc đảo ngữ điều kiện loại 2 và các Academic Collocations chủ đề Môi trường vào bước 'Alternative / Opposite' (chữ A cuối trong công thức A.R.E.A) khi trả lời IELTS Speaking Part 3?",
+      "ground_truth": "Ở bước Alternative/Opposite trong công thức A.R.E.A của Speaking Part 3, thí sinh cần đưa ra giả định chiều ngược lại. Thí sinh có thể dùng đảo ngữ điều kiện loại 2 ('Were + S + to + V-bare' hoặc 'Were it not for + Noun') kết hợp với các collocations chủ đề Môi trường như 'impose a green tax on', 'eco-friendly alternatives', 'irreversible damage'. Ví dụ: 'Conversely, were governments not to impose green taxes on fossil fuel companies or promote eco-friendly alternatives, we would inflict irreversible damage on ecosystems.'",
+      "contexts": [
+        "A – Alternative / Opposite: Mở rộng góc nhìn phản biện hoặc giả định chiều ngược lại (Conversely, without such policies, society would face...).",
+        "Impose a green tax on: Đánh thuế bảo vệ môi trường lên các doanh nghiệp gây ô nhiễm... Irreversible damage: Thiệt hại nghiêm trọng không thể đảo ngược hoặc phục hồi... Eco-friendly alternatives: Các giải pháp thay thế thân thiện với môi trường.",
+        "Đảo ngữ Câu điều kiện Loại 2: Trường hợp động từ thường: Were + S + to + V-bare, S + would/could + V-bare... Từ phủ định 'not' bắt buộc phải đứng ngay sau chủ ngữ."
+      ],
+      "source_docs": [
+        "19_chien_thuat_ielts_speaking_part2_ppf_part3_areal.md",
+        "21_cam_nang_collocations_academic_vocabulary_ielts.md",
+        "22_cam_nang_ngu_phap_dao_ngu_va_cau_truc_nang_cao.md"
+      ]
+    }
+  ]
+}

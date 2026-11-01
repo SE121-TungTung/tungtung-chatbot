@@ -5,6 +5,9 @@ pydantic
 google-generativeai
 faiss-cpu
 sentence-transformers
+rank-bm25
+ragas
+datasets
 python-dotenv
 pypdf
 python-docx

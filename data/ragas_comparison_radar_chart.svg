@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 450" width="580" height="450">
+<rect width="100%" height="100%" fill="#ffffff" rx="12" />
+<text x="290" y="30" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" font-weight="700" fill="#0f172a">Biểu đồ Radar Đối sánh 4 Trục Chỉ số RAGAs</text>
+<circle cx="290" cy="220" r="22.5" fill="none" stroke="#e2e8f0" stroke-width="1" />
+<circle cx="290" cy="220" r="45.0" fill="none" stroke="#e2e8f0" stroke-width="1" />
+<circle cx="290" cy="220" r="67.5" fill="none" stroke="#e2e8f0" stroke-width="1" />
+<circle cx="290" cy="220" r="90.0" fill="none" stroke="#e2e8f0" stroke-width="1" />
+<circle cx="290" cy="220" r="112.5" fill="none" stroke="#e2e8f0" stroke-width="1" />
+<circle cx="290" cy="220" r="135.0" fill="none" stroke="#e2e8f0" stroke-width="1" />
+<line x1="290" y1="220" x2="290.0" y2="85.0" stroke="#cbd5e1" stroke-width="1" />
+<text x="290.0" y="61.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1e293b">Faithfulness</text>
+<line x1="290" y1="220" x2="425.0" y2="220.0" stroke="#cbd5e1" stroke-width="1" />
+<text x="461.0" y="220.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1e293b">Answer Relevance</text>
+<line x1="290" y1="220" x2="290.0" y2="355.0" stroke="#cbd5e1" stroke-width="1" />
+<text x="290.0" y="379.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1e293b">Context Precision</text>
+<line x1="290" y1="220" x2="155.0" y2="220.0" stroke="#cbd5e1" stroke-width="1" />
+<text x="119.0" y="220.0" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1e293b">Context Recall</text>
+<polygon points="290.0,119.9 371.1,220.0 290.0,259.8 219.9,220.0" fill="#94a3b8" fill-opacity="0.15" stroke="#94a3b8" stroke-width="2.2" />
+<polygon points="290.0,112.5 379.9,220.0 290.0,298.0 191.7,220.0" fill="#4ba3c3" fill-opacity="0.15" stroke="#4ba3c3" stroke-width="2.2" />
+<polygon points="290.0,109.3 379.4,220.0 290.0,331.8 187.3,220.0" fill="#d62839" fill-opacity="0.15" stroke="#d62839" stroke-width="2.2" />
+<polygon points="290.0,109.9 376.5,220.0 290.0,323.2 186.9,220.0" fill="#175676" fill-opacity="0.15" stroke="#175676" stroke-width="2.2" />
+</svg>

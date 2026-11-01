@@ -1,10 +1,10 @@
 venv/
 .env
 __pycache__/
-data/
+data/qdrant/
+data/vectors/
 *.faiss
 *.pkl
-
 
 test_documents/
 test_*.py

@@ -1,143 +1,245 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from app.llm.gemini import GeminiProvider
-from app.rag.retriever import retrieve_documents
+from app.rag.retriever import retrieve_with_sources, RetrievalMode
 from typing import List, Optional
 import json
 import asyncio
+import unicodedata
 
 router = APIRouter()
 
 llm_provider = GeminiProvider()
 
+
+class SourceCitation(BaseModel):
+    filename: str
+    title: str
+    doc_id: str
+    doc_category: str = "business"
+    score: float = 0.0
+    snippet: str
+
+
 class ChatRequest(BaseModel):
     message: str
     history: Optional[List[dict]] = []
     user_role: str = "general"
+    retrieval_mode: RetrievalMode = "hybrid_rerank"
+    top_k: int = 4
+
 
 class ChatResponse(BaseModel):
     reply: str
+    sources: List[SourceCitation] = []
+    retrieval_mode: str = "hybrid_rerank"
+
+
+DOC_TITLE_MAP = {
+    "01_quy_che_dao_tao_va_kiem_tra_dinh_ky.md": "Quy chế Đào tạo, Kiểm tra Định kỳ & Xét Tốt nghiệp",
+    "02_chinh_sach_cam_ket_dau_ra_assured_band.md": "Chính sách Cam kết Đầu ra & Học bổng Bright Stars",
+    "03_quy_che_nhan_su_kpi_va_luong_thuong.md": "Quy chế Nhân sự, Đánh giá KPI & Lương thưởng",
+    "04_quy_dinh_xep_lich_hoc_va_day_thay.md": "Quy định Xếp Thời khóa biểu, Sĩ số & Dạy thay",
+    "05_bieu_phi_khoa_hoc_va_phuong_thuc_thanh_toan.md": "Biểu phí Khóa học IELTS 2026 & Thanh toán",
+    "06_chinh_sach_bao_luu_chuyen_lop_hoan_phi.md": "Chính sách Bảo lưu, Chuyển lớp & Hoàn trả Học phí",
+    "07_chinh_sach_hoc_bong_uu_dai_va_vi_noi_bo.md": "Chính sách Ưu đãi Combo, Giới thiệu & Ví Nội bộ",
+    "08_chinh_sach_tai_khoan_guest_va_freemium.md": "Chính sách Tài khoản Trải nghiệm (Guest & Freemium)",
+    "09_lo_trinh_khoa_ielts_foundation_0_35.md": "Lộ trình Khóa IELTS Foundation (0.0 – 3.5+)",
+    "10_lo_trinh_khoa_pre_ielts_35_45.md": "Lộ trình Khóa Pre-IELTS Chuẩn hóa (3.5 – 4.5+)",
+    "11_lo_trinh_khoa_ielts_intensive_45_65.md": "Lộ trình Khóa IELTS Intensive & Fighter (4.5 – 6.5+)",
+    "12_lo_trinh_khoa_ielts_master_65_75_plus.md": "Lộ trình Khóa IELTS Master VIP (6.5 – 7.5+) & 1-1",
+    "13_noi_quy_tac_phong_va_ung_xu_hoc_vien.md": "Nội quy Tác phong Học viên & 4 Mức Kỷ luật",
+    "14_quy_dinh_diem_danh_qr_chuyen_can_va_di_muon.md": "Quy định Điểm danh QR, Đi muộn & Xin nghỉ phép",
+    "15_quy_dinh_bai_tap_lms_va_ky_luat_nop_muon.md": "Quy định Nộp Bài tập LMS & Chế tài Nộp muộn",
+    "16_huong_dan_su_dung_he_thong_lms_flashcard_fsrs.md": "Hướng dẫn Lộ trình AI & Học Từ vựng Flashcard FSRS",
+    "17_chien_thuat_ielts_reading_skimming_scanning.md": "Cẩm nang IELTS Reading: Skimming, Scanning & T/F/NG",
+    "18_chien_thuat_ielts_listening_common_traps.md": "Cẩm nang IELTS Listening: 5 Bẫy Kinh điển",
+    "19_chien_thuat_ielts_speaking_part2_ppf_part3_areal.md": "Cẩm nang IELTS Speaking: Phương pháp PPF & A.R.E.A",
+    "20_chien_thuat_ielts_writing_task1_task2_rubric.md": "Cẩm nang IELTS Writing Task 1 & Task 2 Chuẩn Cambridge",
+    "21_cam_nang_collocations_academic_vocabulary_ielts.md": "Bộ Sưu tập Academic Collocations Band 7.0+",
+    "22_cam_nang_ngu_phap_dao_ngu_va_cau_truc_nang_cao.md": "Cẩm nang Ngữ pháp Nâng cao: Đảo ngữ Câu điều kiện",
+}
+
+
+def _format_citations(retrieved_items: list[dict]) -> list[dict]:
+    citations = []
+    seen_files = set()
+    for item in retrieved_items:
+        fname = item.get("filename", "unknown")
+        content = (item.get("content") or "").strip()
+        if not content:
+            continue
+        clean_snippet = " ".join(content.splitlines())
+        if len(clean_snippet) > 220:
+            clean_snippet = clean_snippet[:217] + "..."
+        title = DOC_TITLE_MAP.get(fname, fname.replace("_", " ").replace(".md", "").title())
+        key = (fname, clean_snippet[:60])
+        if key in seen_files:
+            continue
+        seen_files.add(key)
+        citations.append({
+            "filename": fname,
+            "title": title,
+            "doc_id": item.get("doc_id", "unknown"),
+            "doc_category": item.get("doc_category", "business"),
+            "score": round(float(item.get("score", 0.0)), 4),
+            "snippet": clean_snippet,
+        })
+    return citations
+
+
+def _check_quick_chitchat(message: str) -> Optional[str]:
+    q = unicodedata.normalize("NFC", message.strip()).lower()
+    for char in [".", ",", "?", "!", "\"", "'"]:
+        q = q.replace(char, "")
+
+    greetings = {
+        "xin chào", "hello", "hi", "chào", "chào bạn", "chào ad", "chào chatbot",
+        "hey", "alo", "ê", "hello ad", "hello chatbot", "hi ad", "chào buổi sáng",
+        "chào buổi chiều", "chào buổi tối", "good morning", "good afternoon", "good evening"
+    }
+    thanks = {
+        "cảm ơn", "cám ơn", "thank you", "thanks", "tks", "cảm ơn bạn", "cảm ơn ad"
+    }
+    goodbyes = {
+        "tạm biệt", "bye", "goodbye", "tạm biệt ad", "tạm biệt chatbot"
+    }
+
+    if q in greetings:
+        return "Xin chào! Tôi là trợ lý ảo TungTung AI. Tôi có thể giúp gì cho bạn hôm nay? Bạn có thể hỏi tôi các thông tin về lộ trình khóa học, quy chế, học phí hoặc nhờ tôi hướng dẫn chiến thuật IELTS nhé!"
+    if q in thanks:
+        return "Dạ, không có gì ạ! Rất vui được hỗ trợ bạn. Chúc bạn học tập tốt và gặt hái kết quả IELTS thật cao nhé!"
+    if q in goodbyes:
+        return "Tạm biệt bạn nhé! Chúc bạn một ngày học tập hiệu quả và hẹn gặp lại bạn!"
+    return None
+
 
 @router.post("/message", response_model=ChatResponse)
+@router.post("/api/v1/chat/message", response_model=ChatResponse)
 async def chat(request: ChatRequest):
     try:
-        # Fast path for greetings/chitchat (local rule-based detection to bypass LLM latency)
-        q = request.message.strip().lower()
-        for char in [".", ",", "?", "!", "\"", "'"]:
-            q = q.replace(char, "")
-        
-        greetings = {
-            "xin chào", "hello", "hi", "chào", "chào bạn", "chào ad", "chào chatbot",
-            "hey", "alo", "ê", "hello ad", "hello chatbot", "hi ad", "chào buổi sáng",
-            "chào buổi chiều", "chào buổi tối", "good morning", "good afternoon", "good evening"
-        }
-        thanks = {
-            "cảm ơn", "cám ơn", "thank you", "thanks", "tks", "cảm ơn bạn", "cảm ơn ad"
-        }
-        goodbyes = {
-            "tạm biệt", "bye", "goodbye", "tạm biệt ad", "tạm biệt chatbot"
-        }
-        
-        if q in greetings:
-            return ChatResponse(reply="Xin chào! Tôi là trợ lý ảo TungTung AI. Tôi có thể giúp gì cho bạn hôm nay? Bạn có thể hỏi tôi các thông tin về lớp học, học phí hoặc nhờ tôi giải thích kiến thức tiếng Anh nhé!")
-        elif q in thanks:
-            return ChatResponse(reply="Dạ, không có gì ạ! Rất vui được hỗ trợ bạn. Chúc bạn học tập tốt và gặt hái nhiều kết quả cao nhé!")
-        elif q in goodbyes:
-            return ChatResponse(reply="Tạm biệt bạn nhé! Chúc bạn một ngày vui vẻ và hẹn gặp lại bạn trong những buổi học tới!")
+        quick_reply = _check_quick_chitchat(request.message)
+        if quick_reply:
+            return ChatResponse(reply=quick_reply, sources=[], retrieval_mode=request.retrieval_mode)
 
         # 1. Phân loại câu hỏi (Query Routing)
         category = llm_provider.classify_query(request.message)
-        print(f"Query Classify: '{request.message}' -> Category: '{category}'")
 
-        # 2. Truy xuất tài liệu dựa trên phân loại (chỉ lấy khi là business hoặc learning)
+        # 2. Truy xuất tài liệu với Hybrid Search (Dense + BM25 RRF) + Cross-Encoder Reranking
         if category in ["business", "learning"]:
-            context_docs = retrieve_documents(
+            retrieved_items = retrieve_with_sources(
                 query=request.message,
-                top_k=3,
-                filter_category=category
+                top_k=request.top_k,
+                filter_category=category,
+                retrieval_mode=request.retrieval_mode,
             )
-            context_data = context_docs if context_docs else []
+            context_data = [item["content"] for item in retrieved_items]
+            sources = _format_citations(retrieved_items)
         else:
             context_data = []
-        
+            sources = []
+
         reply_text = llm_provider.generate_response(
-            context=context_data, 
-            question=request.message, 
+            context=context_data,
+            question=request.message,
             history=request.history,
             user_role=request.user_role
         )
 
-        return ChatResponse(reply=reply_text)
+        return ChatResponse(
+            reply=reply_text,
+            sources=sources,
+            retrieval_mode=request.retrieval_mode
+        )
 
     except Exception as e:
         print(f"Error processing chat: {str(e)}")
         raise HTTPException(status_code=500, detail="Lỗi hệ thống khi xử lý tin nhắn")
 
+
+async def _build_sse_response(
+    message: str,
+    history: list,
+    user_role: str,
+    retrieval_mode: RetrievalMode = "hybrid_rerank",
+    top_k: int = 4,
+) -> StreamingResponse:
+    quick_reply = _check_quick_chitchat(message)
+    if quick_reply:
+        async def quick_generator():
+            yield f"data: {json.dumps({'text': quick_reply, 'sources': []}, ensure_ascii=False)}\n\n"
+        return StreamingResponse(quick_generator(), media_type="text/event-stream")
+
+    category = llm_provider.classify_query(message)
+    if category in ["business", "learning"]:
+        retrieved_items = retrieve_with_sources(
+            query=message,
+            top_k=top_k,
+            filter_category=category,
+            retrieval_mode=retrieval_mode,
+        )
+        context_data = [item["content"] for item in retrieved_items]
+        sources = _format_citations(retrieved_items)
+    else:
+        context_data = []
+        sources = []
+
+    async def event_generator():
+        try:
+            # Gửi gói metadata nguồn trích dẫn (Source Citations) đầu tiên
+            if sources:
+                yield f"data: {json.dumps({'sources': sources, 'retrieval_mode': retrieval_mode}, ensure_ascii=False)}\n\n"
+            for text_chunk in llm_provider.generate_response_stream(
+                context=context_data,
+                question=message,
+                history=history,
+                user_role=user_role
+            ):
+                yield f"data: {json.dumps({'text': text_chunk}, ensure_ascii=False)}\n\n"
+                await asyncio.sleep(0.005)
+        except Exception as stream_err:
+            print(f"Stream generation error: {str(stream_err)}")
+            yield f"data: {json.dumps({'error': 'Lỗi sinh chuỗi phản hồi'}, ensure_ascii=False)}\n\n"
+
+    return StreamingResponse(event_generator(), media_type="text/event-stream")
+
+
 @router.post("/message/stream")
 async def chat_stream(request: ChatRequest):
     try:
-        # Fast path for greetings/chitchat (local rule-based detection to bypass LLM latency)
-        q = request.message.strip().lower()
-        for char in [".", ",", "?", "!", "\"", "'"]:
-            q = q.replace(char, "")
-        
-        greetings = {
-            "xin chào", "hello", "hi", "chào", "chào bạn", "chào ad", "chào chatbot",
-            "hey", "alo", "ê", "hello ad", "hello chatbot", "hi ad", "chào buổi sáng",
-            "chào buổi chiều", "chào buổi tối", "good morning", "good afternoon", "good evening"
-        }
-        thanks = {
-            "cảm ơn", "cám ơn", "thank you", "thanks", "tks", "cảm ơn bạn", "cảm ơn ad"
-        }
-        goodbyes = {
-            "tạm biệt", "bye", "goodbye", "tạm biệt ad", "tạm biệt chatbot"
-        }
-        
-        quick_reply = None
-        if q in greetings:
-            quick_reply = "Xin chào! Tôi là trợ lý ảo TungTung AI. Tôi có thể giúp gì cho bạn hôm nay? Bạn có thể hỏi tôi các thông tin về lớp học, học phí hoặc nhờ tôi giải thích kiến thức tiếng Anh nhé!"
-        elif q in thanks:
-            quick_reply = "Dạ, không có gì ạ! Rất vui được hỗ trợ bạn. Chúc bạn học tập tốt và gặt hái nhiều kết quả cao nhé!"
-        elif q in goodbyes:
-            quick_reply = "Tạm biệt bạn nhé! Chúc bạn một ngày vui vẻ và hẹn gặp lại bạn trong những buổi học tới!"
-
-        if quick_reply:
-            async def quick_generator():
-                yield f"data: {json.dumps({'text': quick_reply}, ensure_ascii=False)}\n\n"
-            return StreamingResponse(quick_generator(), media_type="text/event-stream")
-
-        # 1. Phân loại câu hỏi (Query Routing)
-        category = llm_provider.classify_query(request.message)
-        print(f"Query Classify: '{request.message}' -> Category: '{category}'")
-
-        # 2. Truy xuất tài liệu dựa trên phân loại (chỉ lấy khi là business hoặc learning)
-        if category in ["business", "learning"]:
-            context_docs = retrieve_documents(
-                query=request.message,
-                top_k=3,
-                filter_category=category
-            )
-            context_data = context_docs if context_docs else []
-        else:
-            context_data = []
-
-        async def event_generator():
-            try:
-                for text_chunk in llm_provider.generate_response_stream(
-                    context=context_data, 
-                    question=request.message, 
-                    history=request.history,
-                    user_role=request.user_role
-                ):
-                    yield f"data: {json.dumps({'text': text_chunk}, ensure_ascii=False)}\n\n"
-                    await asyncio.sleep(0.01)
-            except Exception as stream_err:
-                print(f"Stream generation error: {str(stream_err)}")
-                yield f"data: {json.dumps({'error': 'Lỗi sinh chuỗi phản hồi'}, ensure_ascii=False)}\n\n"
-
-        return StreamingResponse(event_generator(), media_type="text/event-stream")
-
+        return await _build_sse_response(
+            message=request.message,
+            history=request.history or [],
+            user_role=request.user_role,
+            retrieval_mode=request.retrieval_mode,
+            top_k=request.top_k,
+        )
     except Exception as e:
         print(f"Error processing chat stream: {str(e)}")
+        raise HTTPException(status_code=500, detail="Lỗi hệ thống khi xử lý tin nhắn stream")
+
+
+@router.get("/api/v1/chat/stream")
+@router.get("/message/stream")
+async def chat_stream_get(
+    message: str = Query(..., description="Nội dung câu hỏi"),
+    user_role: str = Query("student", description="Vai trò người dùng"),
+    retrieval_mode: RetrievalMode = Query("hybrid_rerank", description="Chế độ truy xuất: standard | hybrid | hybrid_rerank"),
+    top_k: int = Query(4, description="Số đoạn ngữ cảnh lấy sau Rerank"),
+):
+    """
+    Endpoint GET /api/v1/chat/stream theo chuẩn Server-Sent Events (SSE),
+    truyền từng token câu trả lời kèm metadata tài liệu tham khảo (Source Citations).
+    """
+    try:
+        return await _build_sse_response(
+            message=message,
+            history=[],
+            user_role=user_role,
+            retrieval_mode=retrieval_mode,
+            top_k=top_k,
+        )
+    except Exception as e:
+        print(f"Error processing GET chat stream: {str(e)}")
         raise HTTPException(status_code=500, detail="Lỗi hệ thống khi xử lý tin nhắn stream")

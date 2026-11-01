@@ -1,0 +1,178 @@
+{
+  "benchmark_name": "KLTN-0006 Neural RAG Evaluation (80 Ground-Truth Q&A)",
+  "evaluated_at": "2026-11-01T18:23:15.820824",
+  "dataset_size": 80,
+  "runtime_components": {
+    "dense_embedder_primary": "SentenceTransformer (sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2, 384-d)",
+    "dense_embedder_secondary": "SentenceTransformer (vinai/phobert-base-v2, 768-d)",
+    "reranker_actual": "CachedCrossEncoder -> BAAI/bge-reranker-base (Neural XLM-RoBERTa CrossEncoder)"
+  },
+  "measured_metrics": [
+    "context_precision",
+    "context_recall",
+    "faithfulness",
+    "answer_relevance"
+  ],
+  "acceptance_criteria_verification": {
+    "faithfulness_proposed": 0.8922,
+    "faithfulness_target": 0.9,
+    "faithfulness_passed": false,
+    "context_precision_baseline": 0.5767,
+    "context_precision_proposed": 0.8969,
+    "context_precision_improvement_pct": 55.52,
+    "target_cp_improvement_pct": 15.0,
+    "cp_improvement_passed": true
+  },
+  "configurations": [
+    {
+      "config_id": "config_1_baseline",
+      "name": "Config 1 (Baseline: Standard Dense RAG - Multilingual MiniLM-L12)",
+      "retrieval_mode": "standard",
+      "reranker": "None",
+      "embedding_model": "paraphrase-multilingual-MiniLM-L12-v2",
+      "evaluated_questions": 80,
+      "metrics": {
+        "context_precision": 0.5767,
+        "context_recall": 0.7116,
+        "faithfulness": 0.8448,
+        "answer_relevance": 0.7605
+      },
+      "breakdown_by_query_type": {
+        "fact_retrieval": {
+          "count": 40,
+          "context_precision": 0.591,
+          "context_recall": 0.7837,
+          "faithfulness": 0.8635,
+          "answer_relevance": 0.7988
+        },
+        "multi_hop": {
+          "count": 40,
+          "context_precision": 0.5625,
+          "context_recall": 0.6396,
+          "faithfulness": 0.8261,
+          "answer_relevance": 0.7221
+        }
+      }
+    },
+    {
+      "config_id": "config_2_hybrid",
+      "name": "Config 2 (Hybrid Search: Dense + BM25 RRF - Multilingual MiniLM-L12)",
+      "retrieval_mode": "hybrid",
+      "reranker": "None",
+      "embedding_model": "paraphrase-multilingual-MiniLM-L12-v2",
+      "evaluated_questions": 80,
+      "metrics": {
+        "context_precision": 0.7465,
+        "context_recall": 0.8371,
+        "faithfulness": 0.8777,
+        "answer_relevance": 0.7994
+      },
+      "breakdown_by_query_type": {
+        "fact_retrieval": {
+          "count": 40,
+          "context_precision": 0.7646,
+          "context_recall": 0.9035,
+          "faithfulness": 0.888,
+          "answer_relevance": 0.8356
+        },
+        "multi_hop": {
+          "count": 40,
+          "context_precision": 0.7285,
+          "context_recall": 0.7707,
+          "faithfulness": 0.8673,
+          "answer_relevance": 0.7633
+        }
+      }
+    },
+    {
+      "config_id": "config_3_proposed",
+      "name": "Config 3 (Proposed: Hybrid + Neural BGE-Reranker - Multilingual MiniLM-L12)",
+      "retrieval_mode": "hybrid_rerank",
+      "reranker": "BAAI/bge-reranker-base",
+      "embedding_model": "paraphrase-multilingual-MiniLM-L12-v2",
+      "evaluated_questions": 80,
+      "metrics": {
+        "context_precision": 0.8969,
+        "context_recall": 0.8563,
+        "faithfulness": 0.8922,
+        "answer_relevance": 0.7975
+      },
+      "breakdown_by_query_type": {
+        "fact_retrieval": {
+          "count": 40,
+          "context_precision": 0.9604,
+          "context_recall": 0.9235,
+          "faithfulness": 0.9088,
+          "answer_relevance": 0.8263
+        },
+        "multi_hop": {
+          "count": 40,
+          "context_precision": 0.8333,
+          "context_recall": 0.7891,
+          "faithfulness": 0.8756,
+          "answer_relevance": 0.7687
+        }
+      }
+    },
+    {
+      "config_id": "config_4_phobert",
+      "name": "Config 4 (Hybrid + Neural BGE-Reranker - VinAI PhoBERT-base-v2 768d)",
+      "retrieval_mode": "hybrid_rerank",
+      "reranker": "BAAI/bge-reranker-base",
+      "embedding_model": "vinai/phobert-base-v2",
+      "evaluated_questions": 80,
+      "metrics": {
+        "context_precision": 0.8587,
+        "context_recall": 0.858,
+        "faithfulness": 0.8894,
+        "answer_relevance": 0.7845
+      },
+      "breakdown_by_query_type": {
+        "fact_retrieval": {
+          "count": 40,
+          "context_precision": 0.9167,
+          "context_recall": 0.9288,
+          "faithfulness": 0.9056,
+          "answer_relevance": 0.8226
+        },
+        "multi_hop": {
+          "count": 40,
+          "context_precision": 0.8007,
+          "context_recall": 0.7872,
+          "faithfulness": 0.8731,
+          "answer_relevance": 0.7464
+        }
+      }
+    },
+    {
+      "config_id": "config_5_lexical_proj",
+      "name": "Config 5 (Ablation: Hybrid + Neural BGE-Reranker - Lexical N-Gram 384d)",
+      "retrieval_mode": "hybrid_rerank",
+      "reranker": "BAAI/bge-reranker-base",
+      "embedding_model": "offline-ngram-384",
+      "evaluated_questions": 80,
+      "metrics": {
+        "context_precision": 0.9017,
+        "context_recall": 0.8738,
+        "faithfulness": 0.8941,
+        "answer_relevance": 0.7962
+      },
+      "breakdown_by_query_type": {
+        "fact_retrieval": {
+          "count": 40,
+          "context_precision": 0.9701,
+          "context_recall": 0.9412,
+          "faithfulness": 0.9117,
+          "answer_relevance": 0.8342
+        },
+        "multi_hop": {
+          "count": 40,
+          "context_precision": 0.8333,
+          "context_recall": 0.8065,
+          "faithfulness": 0.8764,
+          "answer_relevance": 0.7583
+        }
+      }
+    }
+  ]
+}
