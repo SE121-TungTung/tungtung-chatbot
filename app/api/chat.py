@@ -124,7 +124,7 @@ def _check_quick_chitchat(message: str) -> Optional[str]:
         "cảm ơn", "cám ơn", "thank you", "thanks", "tks", "cảm ơn bạn", "cảm ơn ad"
     }
     goodbyes = {
-        "tạm biệt", "bye", "goodbye", "tạm biệt ad", "tạm biệt chatbot"
+        "tạm biệt", "bye", "goodbye", "tạm biệt ad", "tạm biệt chatbot", "tạm biệt nhé", "tạm biệt bạn"
     }
 
     if q in greetings:

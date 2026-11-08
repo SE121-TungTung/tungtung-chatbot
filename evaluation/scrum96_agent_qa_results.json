@@ -1,6 +1,6 @@
 {
   "benchmark_name": "KLTN-0007 Sprint 6 Agent QA Benchmark (SCRUM-96)",
-  "evaluated_at": "2026-11-08T06:16:24.079009+00:00",
+  "evaluated_at": "2026-11-08T07:20:12.691304+00:00",
   "intent_evaluation": {
     "total_samples": 35,
     "intent_correct": 35,
