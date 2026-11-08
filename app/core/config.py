@@ -33,3 +33,13 @@ RELEVANCE_SCORE_THRESHOLD = float(os.getenv("RELEVANCE_SCORE_THRESHOLD", "-2.5")
 QDRANT_URL = os.getenv("QDRANT_URL")  # Trống nếu chạy local SQLite/Disk
 QDRANT_API_KEY = os.getenv("QDRANT_API_KEY")
 QDRANT_COLLECTION = os.getenv("QDRANT_COLLECTION", "tungtung_docs")
+
+# Agent Core Configuration (KLTN-0007 / SCRUM-93)
+AGENT_ENABLED = os.getenv("AGENT_ENABLED", "true").strip().lower() in ("1", "true", "yes", "on")
+AGENT_MODEL = os.getenv("AGENT_MODEL", "gemini-3.8-flash")
+MAX_AGENT_STEPS = int(os.getenv("MAX_AGENT_STEPS", "3"))
+AGENT_MAX_LLM_CALLS = int(os.getenv("AGENT_MAX_LLM_CALLS", "4"))
+AGENT_MAX_OUTPUT_TOKENS = int(os.getenv("AGENT_MAX_OUTPUT_TOKENS", "1024"))
+AGENT_USER_RPM_LIMIT = int(os.getenv("AGENT_USER_RPM_LIMIT", "10"))
+AGENT_USER_DAILY_LIMIT = int(os.getenv("AGENT_USER_DAILY_LIMIT", "60"))
+BACKEND_GATEWAY_URL = os.getenv("BACKEND_GATEWAY_URL", "http://localhost:8000/api/v1")

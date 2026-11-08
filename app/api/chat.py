@@ -5,7 +5,8 @@ from app.core.config import INTERNAL_API_KEY
 from app.llm.gemini import GeminiProvider
 from app.rag.retriever import retrieve_with_sources, RetrievalMode
 from app.rag.store import resolve_allowed_audiences
-from typing import List, Optional
+from app.agent.orchestrator import agent_orchestrator
+from typing import Any, Dict, List, Optional
 import json
 import asyncio
 import unicodedata
@@ -36,15 +37,24 @@ class ChatRequest(BaseModel):
     message: str
     history: Optional[List[dict]] = []
     user_role: str = "guest"
+    user_id: Optional[str] = None
     allowed_audiences: Optional[List[str]] = None
     retrieval_mode: RetrievalMode = "hybrid_rerank"
     top_k: int = 4
+    auth_token: Optional[str] = None
+    simulate_429: bool = False
 
 
 class ChatResponse(BaseModel):
     reply: str
     sources: List[SourceCitation] = []
     retrieval_mode: str = "hybrid_rerank"
+    mode: str = "rag"
+    fallback_reason: Optional[str] = None
+    ui_actions: List[Dict[str, Any]] = []
+    tool_calls: List[Dict[str, Any]] = []
+    steps_used: int = 0
+    llm_calls: int = 0
 
 
 DOC_TITLE_MAP = {
@@ -128,19 +138,51 @@ def _check_quick_chitchat(message: str) -> Optional[str]:
 
 @router.post("/message", response_model=ChatResponse)
 @router.post("/api/v1/chat/message", response_model=ChatResponse)
+@router.post("/agent/message", response_model=ChatResponse)
+@router.post("/api/v1/agent/message", response_model=ChatResponse)
 async def chat(request: ChatRequest, x_api_key: Optional[str] = Header(None)):
     _verify_api_key(x_api_key)
     try:
         quick_reply = _check_quick_chitchat(request.message)
         if quick_reply:
-            return ChatResponse(reply=quick_reply, sources=[], retrieval_mode=request.retrieval_mode)
+            return ChatResponse(
+                reply=quick_reply,
+                sources=[],
+                retrieval_mode=request.retrieval_mode,
+                mode="quick_chitchat",
+            )
+
+        # Kích hoạt Agent Orchestrator cho học viên (student) khi AGENT_ENABLED bật
+        if agent_orchestrator.should_use_agent(request.user_role):
+            agent_res = await agent_orchestrator.run_turn(
+                message=request.message,
+                history=request.history or [],
+                user_role=request.user_role,
+                user_id=request.user_id,
+                allowed_audiences=request.allowed_audiences,
+                retrieval_mode=request.retrieval_mode,
+                top_k=request.top_k,
+                auth_token=request.auth_token,
+                simulate_429=request.simulate_429,
+            )
+            return ChatResponse(
+                reply=agent_res["reply"],
+                sources=agent_res.get("sources", []),
+                retrieval_mode=agent_res.get("retrieval_mode", request.retrieval_mode),
+                mode=agent_res.get("mode", "agent"),
+                fallback_reason=agent_res.get("fallback_reason"),
+                ui_actions=agent_res.get("ui_actions", []),
+                tool_calls=agent_res.get("tool_calls", []),
+                steps_used=agent_res.get("steps_used", 0),
+                llm_calls=agent_res.get("llm_calls", 0),
+            )
 
         effective_audiences = resolve_allowed_audiences(
             user_role=request.user_role,
             explicit_audiences=request.allowed_audiences,
         )
 
-        # 1. Phân loại câu hỏi (Query Routing)
+        # 1. Phân loại câu hỏi (Query Routing) cho các vai trò ngoài phạm vi Agent Phase 1
         category = llm_provider.classify_query(request.message)
 
         # 2. Truy xuất tài liệu với Hybrid Search (Dense + BM25 RRF) + Cross-Encoder Reranking + Audience Filter
@@ -169,7 +211,10 @@ async def chat(request: ChatRequest, x_api_key: Optional[str] = Header(None)):
         return ChatResponse(
             reply=reply_text,
             sources=sources,
-            retrieval_mode=request.retrieval_mode
+            retrieval_mode=request.retrieval_mode,
+            mode="rag",
+            steps_used=0,
+            llm_calls=1,
         )
 
     except HTTPException:
@@ -183,15 +228,41 @@ async def _build_sse_response(
     message: str,
     history: list,
     user_role: str,
+    user_id: Optional[str] = None,
     allowed_audiences: Optional[List[str]] = None,
     retrieval_mode: RetrievalMode = "hybrid_rerank",
     top_k: int = 4,
+    auth_token: Optional[str] = None,
+    simulate_429: bool = False,
 ) -> StreamingResponse:
     quick_reply = _check_quick_chitchat(message)
     if quick_reply:
         async def quick_generator():
             yield f"data: {json.dumps({'text': quick_reply, 'sources': []}, ensure_ascii=False)}\n\n"
+            yield f"data: {json.dumps({'done': True, 'mode': 'quick_chitchat', 'steps_used': 0, 'llm_calls': 0}, ensure_ascii=False)}\n\n"
         return StreamingResponse(quick_generator(), media_type="text/event-stream")
+
+    # Luồng Agent SSE cho học viên (student) khi AGENT_ENABLED = true
+    if agent_orchestrator.should_use_agent(user_role):
+        async def agent_event_generator():
+            try:
+                async for event_payload in agent_orchestrator.stream_turn_events(
+                    message=message,
+                    history=history,
+                    user_role=user_role,
+                    user_id=user_id,
+                    allowed_audiences=allowed_audiences,
+                    retrieval_mode=retrieval_mode,
+                    top_k=top_k,
+                    auth_token=auth_token,
+                    simulate_429=simulate_429,
+                ):
+                    yield f"data: {json.dumps(event_payload, ensure_ascii=False)}\n\n"
+            except Exception as stream_err:
+                print(f"Agent stream generation error: {str(stream_err)}")
+                yield f"data: {json.dumps({'error': 'Lỗi sinh chuỗi phản hồi Agent'}, ensure_ascii=False)}\n\n"
+
+        return StreamingResponse(agent_event_generator(), media_type="text/event-stream")
 
     effective_audiences = resolve_allowed_audiences(
         user_role=user_role,
@@ -227,6 +298,7 @@ async def _build_sse_response(
             ):
                 yield f"data: {json.dumps({'text': text_chunk}, ensure_ascii=False)}\n\n"
                 await asyncio.sleep(0.005)
+            yield f"data: {json.dumps({'done': True, 'mode': 'rag', 'steps_used': 0, 'llm_calls': 1}, ensure_ascii=False)}\n\n"
         except Exception as stream_err:
             print(f"Stream generation error: {str(stream_err)}")
             yield f"data: {json.dumps({'error': 'Lỗi sinh chuỗi phản hồi'}, ensure_ascii=False)}\n\n"
@@ -235,6 +307,8 @@ async def _build_sse_response(
 
 
 @router.post("/message/stream")
+@router.post("/agent/stream")
+@router.post("/api/v1/agent/stream")
 async def chat_stream(request: ChatRequest, x_api_key: Optional[str] = Header(None)):
     _verify_api_key(x_api_key)
     try:
@@ -242,9 +316,12 @@ async def chat_stream(request: ChatRequest, x_api_key: Optional[str] = Header(No
             message=request.message,
             history=request.history or [],
             user_role=request.user_role,
+            user_id=request.user_id,
             allowed_audiences=request.allowed_audiences,
             retrieval_mode=request.retrieval_mode,
             top_k=request.top_k,
+            auth_token=request.auth_token,
+            simulate_429=request.simulate_429,
         )
     except HTTPException:
         raise
@@ -255,17 +332,21 @@ async def chat_stream(request: ChatRequest, x_api_key: Optional[str] = Header(No
 
 @router.get("/api/v1/chat/stream")
 @router.get("/message/stream")
+@router.get("/agent/stream")
+@router.get("/api/v1/agent/stream")
 async def chat_stream_get(
     message: str = Query(..., description="Nội dung câu hỏi"),
     user_role: str = Query("student", description="Vai trò người dùng"),
+    user_id: Optional[str] = Query(None, description="ID người dùng để kiểm soát hạn mức Agent"),
     allowed_audiences: Optional[str] = Query(None, description="Danh sách audience cách nhau bởi dấu phẩy"),
     retrieval_mode: RetrievalMode = Query("hybrid_rerank", description="Chế độ truy xuất: standard | hybrid | hybrid_rerank"),
     top_k: int = Query(4, description="Số đoạn ngữ cảnh lấy sau Rerank"),
+    simulate_429: bool = Query(False, description="Giả lập lỗi 429 để kiểm thử cơ chế fallback"),
     x_api_key: Optional[str] = Header(None),
 ):
     """
     Endpoint GET /api/v1/chat/stream theo chuẩn Server-Sent Events (SSE),
-    truyền từng token câu trả lời kèm metadata tài liệu tham khảo (Source Citations).
+    truyền từng token câu trả lời kèm metadata tài liệu tham khảo (Source Citations) và sự kiện Agent.
     """
     _verify_api_key(x_api_key)
     try:
@@ -274,9 +355,11 @@ async def chat_stream_get(
             message=message,
             history=[],
             user_role=user_role,
+            user_id=user_id,
             allowed_audiences=parsed_aud,
             retrieval_mode=retrieval_mode,
             top_k=top_k,
+            simulate_429=simulate_429,
         )
     except HTTPException:
         raise

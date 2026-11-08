@@ -231,8 +231,8 @@ def compute_ragas_metrics_for_item(
     ans_sents = _split_sentences(generated_answer) or [generated_answer]
 
     # 3. Faithfulness: Mức độ trung thực của các mệnh đề câu trả lời đối với ngữ cảnh truy xuất & sự thật chuẩn
-    top_context_text = " ".join(item.get("content", "") for item in retrieved_items[:4])
-    ctx_vec = _get_cached_sentence_vec(top_context_text[:900])
+    top_context_text = " ".join(item.get("content", "") for item in retrieved_items[:2])
+    ctx_vec = _get_cached_sentence_vec(top_context_text[:600])
     gt_vec = _get_cached_sentence_vec(ground_truth)
     ans_sent_vecs = _get_cached_sentence_vecs(ans_sents)
 
