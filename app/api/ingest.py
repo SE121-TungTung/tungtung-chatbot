@@ -1,29 +1,35 @@
 from fastapi import APIRouter, UploadFile, File, Header, HTTPException, Query
+from pydantic import BaseModel
+from typing import List, Optional
 from app.core.config import INTERNAL_API_KEY
 from app.rag.chunker import chunk_text
 from app.rag.store import (
-    add_to_vector_store, remove_document_chunks,
-    register_document, unregister_document,
-    get_active_documents, get_total_chunk_count
+    add_to_vector_store,
+    remove_document_chunks,
+    register_document,
+    unregister_document,
+    get_active_documents,
+    get_total_chunk_count,
+    normalize_audience,
+    update_document_audience,
+    ensure_audience_metadata_migrated,
 )
 from app.rag.retriever import retrieve_with_sources
 import io
 import json
 from datetime import datetime
 
-try:
-    # pyrefly: ignore [missing-import]
-    from pypdf import PdfReader
-    from docx import Document
-except ImportError:
-    print("CRITICAL WARNING: Thiếu thư viện 'pypdf' hoặc 'python-docx'. Chức năng đọc file sẽ lỗi.")
-
 router = APIRouter()
 
 
-def _verify_api_key(x_api_key: str):
+class AudienceUpdatePayload(BaseModel):
+    audience: List[str]
+    audience_reviewed: bool = True
+
+
+def _verify_api_key(x_api_key: Optional[str]):
     """Verify internal API key"""
-    if x_api_key != INTERNAL_API_KEY:
+    if not x_api_key or x_api_key != INTERNAL_API_KEY:
         raise HTTPException(status_code=403, detail="Sai mã bảo mật (API Key).")
 
 
@@ -32,13 +38,22 @@ async def upload_document(
     file: UploadFile = File(...),
     doc_category: str = Query("business", description="Phân loại: business (nghiệp vụ) hoặc learning (học tập)"),
     uploaded_by: str = Query("system", description="ID hoặc tên người upload"),
-    x_api_key: str = Header(...)
+    audience: str = Query("student,teacher,staff,admin", description="Danh sách audience cách nhau bởi dấu phẩy hoặc JSON"),
+    audience_reviewed: bool = Query(True, description="Trạng thái đã rà soát quyền truy cập audience"),
+    x_api_key: Optional[str] = Header(None)
 ):
     """
-    Upload và index tài liệu mới.
+    Upload và index tài liệu mới kèm thông tin phân quyền audience.
     Incremental: KHÔNG ghi đè data cũ, APPEND thêm vào vector store.
     """
     _verify_api_key(x_api_key)
+
+    normalized_aud = normalize_audience(audience, fallback=[])
+    if not normalized_aud:
+        raise HTTPException(
+            status_code=400,
+            detail="Trường audience bắt buộc phải chứa ít nhất 1 giá trị hợp lệ (public, student, teacher, staff, admin)."
+        )
 
     filename = file.filename.lower()
     content_bytes = await file.read()
@@ -46,6 +61,7 @@ async def upload_document(
 
     try:
         if filename.endswith(".pdf"):
+            from pypdf import PdfReader
             reader = PdfReader(io.BytesIO(content_bytes))
             for page in reader.pages:
                 extracted = page.extract_text()
@@ -53,6 +69,7 @@ async def upload_document(
                     text_content += extracted + "\n"
         
         elif filename.endswith(".docx"):
+            from docx import Document
             doc = Document(io.BytesIO(content_bytes))
             text_content = "\n".join([para.text for para in doc.paragraphs if para.text.strip()])
             
@@ -76,7 +93,9 @@ async def upload_document(
             filename=file.filename,
             chunk_count=len(chunks),
             doc_category=doc_category,
-            uploaded_by=uploaded_by
+            uploaded_by=uploaded_by,
+            audience=normalized_aud,
+            audience_reviewed=audience_reviewed,
         )
 
         # 2. Add chunks to vector store with metadata
@@ -85,7 +104,9 @@ async def upload_document(
             "filename": file.filename,
             "uploaded_by": uploaded_by,
             "uploaded_at": datetime.now().isoformat(),
-            "doc_category": doc_category
+            "doc_category": doc_category,
+            "audience": normalized_aud,
+            "audience_reviewed": audience_reviewed,
         }
         add_to_vector_store(chunks, doc_metadata)
 
@@ -94,20 +115,58 @@ async def upload_document(
             "doc_id": doc_id,
             "filename": file.filename,
             "doc_category": doc_category,
+            "audience": normalized_aud,
+            "audience_reviewed": audience_reviewed,
             "chunks_created": len(chunks),
             "total_chunks": get_total_chunk_count(),
             "message": "Đã học xong tài liệu mới! (Dữ liệu cũ được giữ nguyên)"
         }
 
+    except HTTPException:
+        raise
     except Exception as e:
         print(f"Ingest Error: {e}")
         raise HTTPException(status_code=500, detail=f"Lỗi xử lý file: {str(e)}")
 
 
+@router.patch("/documents/{doc_id}/audience")
+async def patch_document_audience(
+    doc_id: str,
+    payload: AudienceUpdatePayload,
+    x_api_key: Optional[str] = Header(None),
+):
+    """
+    Cập nhật audience cho tài liệu đã tồn tại bằng set_payload trên Qdrant (không cần embedding lại).
+    """
+    _verify_api_key(x_api_key)
+    ensure_audience_metadata_migrated()
+
+    try:
+        updated = update_document_audience(
+            doc_id=doc_id,
+            audience=payload.audience,
+            audience_reviewed=payload.audience_reviewed,
+        )
+    except ValueError as ve:
+        raise HTTPException(status_code=400, detail=str(ve))
+
+    if not updated:
+        raise HTTPException(status_code=404, detail=f"Document {doc_id} không tồn tại trong hệ thống.")
+
+    return {
+        "status": "success",
+        "doc_id": doc_id,
+        "audience": updated.get("audience"),
+        "audience_reviewed": updated.get("audience_reviewed", True),
+        "message": "Đã cập nhật quyền truy cập audience cho tài liệu thành công.",
+    }
+
+
 @router.get("/documents")
-async def list_documents(x_api_key: str = Header(...)):
+async def list_documents(x_api_key: Optional[str] = Header(None)):
     """Liệt kê tất cả documents đã upload (active)"""
     _verify_api_key(x_api_key)
+    ensure_audience_metadata_migrated()
     
     documents = get_active_documents()
     return {
@@ -119,7 +178,7 @@ async def list_documents(x_api_key: str = Header(...)):
 
 
 @router.delete("/documents/{doc_id}")
-async def delete_document(doc_id: str, x_api_key: str = Header(...)):
+async def delete_document(doc_id: str, x_api_key: Optional[str] = Header(None)):
     """
     Xóa 1 document cụ thể và tất cả chunks liên quan.
     Document vẫn được giữ lại trong registry (status=archived) để audit.
@@ -148,14 +207,15 @@ async def delete_document(doc_id: str, x_api_key: str = Header(...)):
 async def search_materials(
     query: str = Query(..., description="Từ khóa tìm kiếm"),
     top_k: int = Query(3, description="Số lượng kết quả"),
-    x_api_key: str = Header(...)
+    user_role: str = Query("student", description="Vai trò người dùng"),
+    x_api_key: Optional[str] = Header(None)
 ):
     """
     Tìm kiếm tài liệu học tập (RAG) cho recommendation service.
     """
     _verify_api_key(x_api_key)
     
-    results = retrieve_with_sources(query, top_k)
+    results = retrieve_with_sources(query, top_k=top_k, user_role=user_role)
     return {
         "status": "success",
         "results": results

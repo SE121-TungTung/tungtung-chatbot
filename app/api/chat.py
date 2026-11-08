@@ -1,8 +1,10 @@
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Header
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
+from app.core.config import INTERNAL_API_KEY
 from app.llm.gemini import GeminiProvider
 from app.rag.retriever import retrieve_with_sources, RetrievalMode
+from app.rag.store import resolve_allowed_audiences
 from typing import List, Optional
 import json
 import asyncio
@@ -11,6 +13,14 @@ import unicodedata
 router = APIRouter()
 
 llm_provider = GeminiProvider()
+
+
+def _verify_api_key(x_api_key: Optional[str]):
+    if not x_api_key or x_api_key != INTERNAL_API_KEY:
+        raise HTTPException(
+            status_code=403,
+            detail="Truy cập trực tiếp bị từ chối: Thiếu hoặc sai khóa bảo mật nội bộ (x-api-key).",
+        )
 
 
 class SourceCitation(BaseModel):
@@ -25,7 +35,8 @@ class SourceCitation(BaseModel):
 class ChatRequest(BaseModel):
     message: str
     history: Optional[List[dict]] = []
-    user_role: str = "general"
+    user_role: str = "guest"
+    allowed_audiences: Optional[List[str]] = None
     retrieval_mode: RetrievalMode = "hybrid_rerank"
     top_k: int = 4
 
@@ -117,22 +128,30 @@ def _check_quick_chitchat(message: str) -> Optional[str]:
 
 @router.post("/message", response_model=ChatResponse)
 @router.post("/api/v1/chat/message", response_model=ChatResponse)
-async def chat(request: ChatRequest):
+async def chat(request: ChatRequest, x_api_key: Optional[str] = Header(None)):
+    _verify_api_key(x_api_key)
     try:
         quick_reply = _check_quick_chitchat(request.message)
         if quick_reply:
             return ChatResponse(reply=quick_reply, sources=[], retrieval_mode=request.retrieval_mode)
 
+        effective_audiences = resolve_allowed_audiences(
+            user_role=request.user_role,
+            explicit_audiences=request.allowed_audiences,
+        )
+
         # 1. Phân loại câu hỏi (Query Routing)
         category = llm_provider.classify_query(request.message)
 
-        # 2. Truy xuất tài liệu với Hybrid Search (Dense + BM25 RRF) + Cross-Encoder Reranking
+        # 2. Truy xuất tài liệu với Hybrid Search (Dense + BM25 RRF) + Cross-Encoder Reranking + Audience Filter
         if category in ["business", "learning"]:
             retrieved_items = retrieve_with_sources(
                 query=request.message,
                 top_k=request.top_k,
                 filter_category=category,
                 retrieval_mode=request.retrieval_mode,
+                user_role=request.user_role,
+                allowed_audiences=effective_audiences,
             )
             context_data = [item["content"] for item in retrieved_items]
             sources = _format_citations(retrieved_items)
@@ -153,6 +172,8 @@ async def chat(request: ChatRequest):
             retrieval_mode=request.retrieval_mode
         )
 
+    except HTTPException:
+        raise
     except Exception as e:
         print(f"Error processing chat: {str(e)}")
         raise HTTPException(status_code=500, detail="Lỗi hệ thống khi xử lý tin nhắn")
@@ -162,6 +183,7 @@ async def _build_sse_response(
     message: str,
     history: list,
     user_role: str,
+    allowed_audiences: Optional[List[str]] = None,
     retrieval_mode: RetrievalMode = "hybrid_rerank",
     top_k: int = 4,
 ) -> StreamingResponse:
@@ -171,6 +193,11 @@ async def _build_sse_response(
             yield f"data: {json.dumps({'text': quick_reply, 'sources': []}, ensure_ascii=False)}\n\n"
         return StreamingResponse(quick_generator(), media_type="text/event-stream")
 
+    effective_audiences = resolve_allowed_audiences(
+        user_role=user_role,
+        explicit_audiences=allowed_audiences,
+    )
+
     category = llm_provider.classify_query(message)
     if category in ["business", "learning"]:
         retrieved_items = retrieve_with_sources(
@@ -178,6 +205,8 @@ async def _build_sse_response(
             top_k=top_k,
             filter_category=category,
             retrieval_mode=retrieval_mode,
+            user_role=user_role,
+            allowed_audiences=effective_audiences,
         )
         context_data = [item["content"] for item in retrieved_items]
         sources = _format_citations(retrieved_items)
@@ -206,15 +235,19 @@ async def _build_sse_response(
 
 
 @router.post("/message/stream")
-async def chat_stream(request: ChatRequest):
+async def chat_stream(request: ChatRequest, x_api_key: Optional[str] = Header(None)):
+    _verify_api_key(x_api_key)
     try:
         return await _build_sse_response(
             message=request.message,
             history=request.history or [],
             user_role=request.user_role,
+            allowed_audiences=request.allowed_audiences,
             retrieval_mode=request.retrieval_mode,
             top_k=request.top_k,
         )
+    except HTTPException:
+        raise
     except Exception as e:
         print(f"Error processing chat stream: {str(e)}")
         raise HTTPException(status_code=500, detail="Lỗi hệ thống khi xử lý tin nhắn stream")
@@ -225,21 +258,28 @@ async def chat_stream(request: ChatRequest):
 async def chat_stream_get(
     message: str = Query(..., description="Nội dung câu hỏi"),
     user_role: str = Query("student", description="Vai trò người dùng"),
+    allowed_audiences: Optional[str] = Query(None, description="Danh sách audience cách nhau bởi dấu phẩy"),
     retrieval_mode: RetrievalMode = Query("hybrid_rerank", description="Chế độ truy xuất: standard | hybrid | hybrid_rerank"),
     top_k: int = Query(4, description="Số đoạn ngữ cảnh lấy sau Rerank"),
+    x_api_key: Optional[str] = Header(None),
 ):
     """
     Endpoint GET /api/v1/chat/stream theo chuẩn Server-Sent Events (SSE),
     truyền từng token câu trả lời kèm metadata tài liệu tham khảo (Source Citations).
     """
+    _verify_api_key(x_api_key)
     try:
+        parsed_aud = [a.strip() for a in allowed_audiences.split(",") if a.strip()] if allowed_audiences else None
         return await _build_sse_response(
             message=message,
             history=[],
             user_role=user_role,
+            allowed_audiences=parsed_aud,
             retrieval_mode=retrieval_mode,
             top_k=top_k,
         )
+    except HTTPException:
+        raise
     except Exception as e:
         print(f"Error processing GET chat stream: {str(e)}")
         raise HTTPException(status_code=500, detail="Lỗi hệ thống khi xử lý tin nhắn stream")

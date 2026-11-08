@@ -4,7 +4,7 @@ import re
 import unicodedata
 from collections import Counter
 from typing import Literal
-from qdrant_client.models import Filter, FieldCondition, MatchValue
+from qdrant_client.models import Filter, FieldCondition, MatchValue, MatchAny
 from app.rag.store import (
     client as qdrant_client,
     get_embedding,
@@ -12,6 +12,8 @@ from app.rag.store import (
     get_bm25_cache_version,
     ensure_knowledge_base_indexed,
     ensure_model_collection_indexed,
+    normalize_audience,
+    resolve_allowed_audiences,
 )
 from app.core.config import (
     QDRANT_COLLECTION,
@@ -210,11 +212,19 @@ class CachedCrossEncoder:
 def get_reranker():
     """
     Tải mô hình neural Cross-Encoder Reranker (BAAI/bge-reranker-base) trên CPU/GPU.
-    Chỉ fallback sang OfflineCrossEncoder nếu không tìm thấy trọng số mô hình cục bộ.
+    Chỉ fallback sang OfflineCrossEncoder nếu không tìm thấy trọng số mô hình cục bộ hoặc bật cờ fast test.
     """
+    import os
     global _reranker, _reranker_loaded, _reranker_name_used
     if not _reranker_loaded:
+        if os.getenv("USE_FAST_OFFLINE_EMBEDDER", "0") == "1" or os.getenv("USE_FAST_OFFLINE_RERANKER", "0") == "1":
+            _reranker = OfflineCrossEncoder()
+            _reranker_name_used = f"{RERANKER_MODEL} (Fast Security Test Mode)"
+            _reranker_loaded = True
+            return _reranker
         try:
+            import torch
+            torch.set_num_threads(1)
             from sentence_transformers import CrossEncoder
             neural_ce = CrossEncoder(RERANKER_MODEL, max_length=256, local_files_only=True)
             _reranker = CachedCrossEncoder(neural_ce, RERANKER_MODEL)
@@ -258,15 +268,24 @@ def _qdrant_search(client, collection_name, query_vector, limit, query_filter=No
         )
 
 
-def _get_bm25_index(filter_category: str | None = None, filter_doc_id: str | None = None):
+def _get_bm25_index(
+    filter_category: str | None = None,
+    filter_doc_id: str | None = None,
+    filter_audiences: list[str] | None = None,
+):
     """
-    Khởi tạo hoặc lấy từ cache bộ chỉ mục BM25Okapi trên toàn bộ tập chunk hiện hành.
+    Khởi tạo hoặc lấy từ cache bộ chỉ mục BM25Okapi trên tập chunk đã được lọc theo audience.
     """
-    cache_key = (get_bm25_cache_version(), filter_category or "*", filter_doc_id or "*")
+    aud_key = ",".join(sorted(filter_audiences)) if filter_audiences else "*"
+    cache_key = (get_bm25_cache_version(), filter_category or "*", filter_doc_id or "*", aud_key)
     if cache_key in _bm25_cache:
         return _bm25_cache[cache_key]
 
-    chunks_data = get_all_stored_chunks(filter_category=filter_category, filter_doc_id=filter_doc_id)
+    chunks_data = get_all_stored_chunks(
+        filter_category=filter_category,
+        filter_doc_id=filter_doc_id,
+        filter_audiences=filter_audiences,
+    )
     if not chunks_data:
         return None, []
 
@@ -286,11 +305,16 @@ def bm25_sparse_search(
     limit: int = INITIAL_CANDIDATE_K,
     filter_category: str | None = None,
     filter_doc_id: str | None = None,
+    filter_audiences: list[str] | None = None,
 ) -> list[dict]:
     """
-    Tìm kiếm từ khóa thưa (Sparse Search) sử dụng thuật toán BM25Okapi.
+    Tìm kiếm từ khóa thưa (Sparse Search) sử dụng thuật toán BM25Okapi có lọc bắt buộc theo audience.
     """
-    bm25, chunks_data = _get_bm25_index(filter_category=filter_category, filter_doc_id=filter_doc_id)
+    bm25, chunks_data = _get_bm25_index(
+        filter_category=filter_category,
+        filter_doc_id=filter_doc_id,
+        filter_audiences=filter_audiences,
+    )
     if not bm25 or not chunks_data:
         return []
 
@@ -319,15 +343,19 @@ def dense_vector_search(
     filter_category: str | None = None,
     filter_doc_id: str | None = None,
     embedding_model: str | None = None,
+    filter_audiences: list[str] | None = None,
 ) -> list[dict]:
     """
-    Tìm kiếm ngữ nghĩa vector đặc (Dense Vector Search) trên collection tương ứng với mô hình embedding.
+    Tìm kiếm ngữ nghĩa vector đặc (Dense Vector Search) trên collection tương ứng với mô hình embedding,
+    áp dụng bộ lọc bắt buộc theo audience.
     """
     must_conditions = []
     if filter_doc_id:
         must_conditions.append(FieldCondition(key="doc_id", match=MatchValue(value=filter_doc_id)))
     if filter_category:
         must_conditions.append(FieldCondition(key="doc_category", match=MatchValue(value=filter_category)))
+    if filter_audiences:
+        must_conditions.append(FieldCondition(key="audience", match=MatchAny(any=list(filter_audiences))))
 
     qdrant_filter = Filter(must=must_conditions) if must_conditions else None
     target_collection = ensure_model_collection_indexed(embedding_model)
@@ -344,17 +372,22 @@ def dense_vector_search(
         limit=limit,
     )
 
+    allowed_set = set(filter_audiences) if filter_audiences else None
     results = []
     for rank_idx, hit in enumerate(hits, start=1):
         if not hit.payload:
             continue
         payload = hit.payload
+        doc_audiences = normalize_audience(payload.get("audience"))
+        if allowed_set is not None and not (allowed_set & set(doc_audiences)):
+            continue
         results.append({
             "point_id": str(hit.id),
             "content": payload.get("chunk", ""),
             "filename": payload.get("filename", "unknown"),
             "doc_id": payload.get("doc_id", "unknown"),
             "doc_category": payload.get("doc_category", "business"),
+            "audience": doc_audiences,
             "dense_score": float(hit.score),
             "dense_rank": rank_idx,
             "score": float(hit.score),
@@ -423,26 +456,37 @@ def retrieve_with_sources(
     retrieval_mode: RetrievalMode = "hybrid_rerank",
     embedding_model: str | None = None,
     initial_k: int = INITIAL_CANDIDATE_K,
+    user_role: str | None = None,
+    allowed_audiences: list[str] | None = None,
 ) -> list[dict]:
     """
-    Pipeline truy xuất đa chế độ phục vụ Chatbot RAG & Thực nghiệm đối sánh KLTN-0006:
+    Pipeline truy xuất đa chế độ phục vụ Chatbot RAG & Thực nghiệm đối sánh KLTN-0006/KLTN-0007:
       - 'standard':      Dense Vector Search thuần túy (Config 1 / Config A)
       - 'hybrid':        Hybrid Search (Dense + BM25 qua RRF k=60) không dùng Reranker (Config 2 / Config B)
       - 'hybrid_rerank': Hybrid Search (Dense + BM25 qua RRF Top-20) + Cross-Encoder Reranking Top-4 (Config 3, 4, 5 / Config C)
+    Áp dụng bộ lọc bắt buộc theo danh sách audience hợp lệ (từ allowed_audiences hoặc user_role) ở cả Dense và BM25.
     """
     try:
-        # Đảm bảo kho tri thức chuẩn đã được nạp vào Vector Store
+        # Đảm bảo kho tri thức chuẩn đã được nạp vào Vector Store kèm audience metadata
         ensure_knowledge_base_indexed()
+
+        effective_audiences: list[str] | None = None
+        if allowed_audiences is not None or user_role is not None:
+            effective_audiences = resolve_allowed_audiences(
+                user_role=user_role,
+                explicit_audiences=allowed_audiences,
+            )
 
         candidate_limit = max(initial_k, top_k * 5) if retrieval_mode in ("hybrid", "hybrid_rerank") else top_k
 
-        # Bước 1: Dense Vector Search
+        # Bước 1: Dense Vector Search (có lọc theo effective_audiences)
         dense_hits = dense_vector_search(
             query=query,
             limit=candidate_limit,
             filter_category=filter_category,
             filter_doc_id=filter_doc_id,
             embedding_model=embedding_model,
+            filter_audiences=effective_audiences,
         )
 
         if retrieval_mode == "standard":
@@ -450,12 +494,13 @@ def retrieve_with_sources(
                 item["retrieval_mode"] = "standard"
             return dense_hits[:top_k]
 
-        # Bước 2: Sparse BM25 Search + Reciprocal Rank Fusion (RRF k=60)
+        # Bước 2: Sparse BM25 Search + Reciprocal Rank Fusion (RRF k=60) (có lọc theo effective_audiences)
         bm25_hits = bm25_sparse_search(
             query=query,
             limit=candidate_limit,
             filter_category=filter_category,
             filter_doc_id=filter_doc_id,
+            filter_audiences=effective_audiences,
         )
 
         candidates = reciprocal_rank_fusion(
@@ -504,6 +549,8 @@ def retrieve_documents(
     filter_category: str | None = None,
     retrieval_mode: RetrievalMode = "hybrid_rerank",
     embedding_model: str | None = None,
+    user_role: str | None = None,
+    allowed_audiences: list[str] | None = None,
 ) -> list[str]:
     """
     Trả về danh sách các đoạn văn bản (chunks) sau khi chạy qua pipeline Hybrid Search + Reranker.
@@ -515,5 +562,7 @@ def retrieve_documents(
         filter_doc_id=filter_doc_id,
         retrieval_mode=retrieval_mode,
         embedding_model=embedding_model,
+        user_role=user_role,
+        allowed_audiences=allowed_audiences,
     )
     return [item["content"] for item in results if item.get("content")]

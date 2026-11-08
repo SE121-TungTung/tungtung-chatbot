@@ -1,8 +1,3 @@
-try:
-    from langchain_text_splitters import RecursiveCharacterTextSplitter
-except ImportError:
-    print("WARNING: langchain-text-splitters not installed. Please run: pip install langchain-text-splitters")
-
 def chunk_text(text: str, chunk_size: int = 800, overlap: int = 100) -> list[str]:
     """
     Cắt văn bản thông minh bằng RecursiveCharacterTextSplitter của Langchain.
@@ -12,22 +7,18 @@ def chunk_text(text: str, chunk_size: int = 800, overlap: int = 100) -> list[str
         return []
 
     try:
-        # Sử dụng Langchain Splitter
+        from langchain_text_splitters import RecursiveCharacterTextSplitter
         text_splitter = RecursiveCharacterTextSplitter(
-            # Các dấu hiệu ngắt câu/đoạn theo thứ tự ưu tiên
             separators=["\n\n", "\n", ". ", "? ", "! ", " ", ""],
             chunk_size=chunk_size,
             chunk_overlap=overlap,
             length_function=len,
             is_separator_regex=False,
         )
-        
         chunks = text_splitter.split_text(text)
         return chunks
-        
-    except Exception as e:
-        print(f"Error using Langchain splitter: {e}. Using fallback chunking.")
-        # Fallback cơ bản nếu thư viện lỗi
+    except Exception:
+        # Fallback cắt theo ranh giới đoạn/câu giữ nguyên ngữ cảnh
         chunks = []
         start = 0
         text_len = len(text)
