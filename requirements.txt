@@ -2,7 +2,8 @@ fastapi
 uvicorn
 python-multipart
 pydantic
-google-generativeai
+google-genai
+httpx
 faiss-cpu
 sentence-transformers
 rank-bm25

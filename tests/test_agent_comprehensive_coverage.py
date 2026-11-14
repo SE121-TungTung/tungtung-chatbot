@@ -576,6 +576,47 @@ def test_tc_api_01_chitchat_and_sse_endpoints():
     print("  -> PASS: Các endpoint REST & SSE (/message, /message/stream, GET /api/v1/chat/stream) hoạt động chính xác cho cả Student Agent và Teacher RAG.")
 
 
+def test_tc_llm_01_gemini_provider_sync_and_stream():
+    print("\n=== [TC-LLM-01] Kiểm thử GeminiProvider (google-genai SDK: classify_query, generate_response, generate_response_stream & fallback) ===")
+    from app.llm.gemini import GeminiProvider
+
+    @dataclass
+    class FakeChunk:
+        text: str
+
+    class FakeModelsClient:
+        def __init__(self):
+            self.stream_models_called: List[str] = []
+
+        def generate_content(self, model: str, contents: Any):
+            if "Phân loại" in str(contents):
+                return FakeChunk(text="learning")
+            return FakeChunk(text=f"Phản hồi đồng bộ từ {model}")
+
+        def generate_content_stream(self, model: str, contents: Any):
+            self.stream_models_called.append(model)
+            if len(self.stream_models_called) == 1:
+                raise RuntimeError("404 model not available on first attempt")
+            yield FakeChunk(text="Xin chào, ")
+            yield FakeChunk(text=f"đây là stream từ {model}!")
+
+    class FakeClientWrapper:
+        def __init__(self):
+            self.models = FakeModelsClient()
+
+    fake_client = FakeClientWrapper()
+    provider = GeminiProvider(genai_client=fake_client)
+
+    assert provider.classify_query("Giải thích thì hiện tại hoàn thành") == "learning"
+    sync_out = provider.generate_response(["Tài liệu A"], "Câu hỏi?", [{"role": "user", "content": "Hi"}], "student")
+    assert "Phản hồi đồng bộ" in sync_out
+
+    streamed_chunks = list(provider.generate_response_stream(["Tài liệu A"], "Câu hỏi stream?", [], "student"))
+    assert len(fake_client.models.stream_models_called) == 2
+    assert "".join(streamed_chunks).startswith("Xin chào, đây là stream từ ")
+    print(f"  -> PASS: GeminiProvider stream fallback {fake_client.models.stream_models_called} hoạt động chuẩn xác.")
+
+
 async def main():
     await test_tc_orch_01_quota_sliding_window_rpm_and_daily()
     await test_tc_orch_02_max_agent_steps_and_multi_tool_capping()
@@ -583,6 +624,7 @@ async def main():
     await test_tc_orch_04_empty_final_reply_default_synthesis_and_history()
     await test_tc_tools_01_all_tool_branches_and_http_errors()
     test_tc_api_01_chitchat_and_sse_endpoints()
+    test_tc_llm_01_gemini_provider_sync_and_stream()
     print("\n======================================================================")
     print("TẤT CẢ KIỂM THỬ COMPREHENSIVE COVERAGE (TUNGTUNG-CHATBOT) PASS 100%!")
     print("======================================================================")

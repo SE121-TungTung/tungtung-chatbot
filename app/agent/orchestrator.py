@@ -138,14 +138,22 @@ class AgentOrchestrator:
         self.llm_provider = llm_provider or GeminiProvider()
         self._genai_client = genai_client
         self._tool_executor = tool_executor or execute_agent_tool
-        self._fallback_models = [AGENT_MODEL, "gemini-2.5-flash", "gemini-2.0-flash"]
+        self._fallback_models = list(
+            dict.fromkeys([AGENT_MODEL, "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"])
+        )
 
     def _get_client(self) -> Any:
         if self._genai_client is not None:
             return self._genai_client
         if not GEMINI_API_KEY:
             raise RuntimeError("Missing GEMINI_API_KEY for AgentOrchestrator")
-        self._genai_client = genai.Client(api_key=GEMINI_API_KEY)
+        self._genai_client = genai.Client(
+            api_key=GEMINI_API_KEY,
+            http_options=types.HttpOptions(
+                timeout=15000,
+                retry_options=types.HttpRetryOptions(attempts=1),
+            ),
+        )
         return self._genai_client
 
     @staticmethod
@@ -197,7 +205,6 @@ class AgentOrchestrator:
         client = self._get_client()
         config_kwargs: Dict[str, Any] = {
             "system_instruction": AGENT_SYSTEM_INSTRUCTION,
-            "temperature": 0.2,
             "max_output_tokens": AGENT_MAX_OUTPUT_TOKENS,
         }
         if allow_tools and tools_decl:
