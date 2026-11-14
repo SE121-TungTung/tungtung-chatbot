@@ -20,9 +20,11 @@ RUN mkdir -p /app/.cache/huggingface && \
     python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2')" && \
     python -c "from sentence_transformers import CrossEncoder; CrossEncoder('BAAI/bge-reranker-base')"
 
-# 5. Copy source code & ensure writable runtime directories for UID 1000
+# 5. Copy source code, pre-index built-in corpus & ensure writable runtime directories for UID 1000
 COPY . .
-RUN mkdir -p /app/data/qdrant /app/data/vectors && chmod -R 777 /app/data /app/.cache
+RUN mkdir -p /app/data/qdrant /app/data/vectors && \
+    python -c "from app.rag.store import ensure_knowledge_base_indexed; ensure_knowledge_base_indexed()" && \
+    chmod -R 777 /app/data /app/.cache
 
 # 6. Expose port (HF dùng 7860)
 EXPOSE 7860
