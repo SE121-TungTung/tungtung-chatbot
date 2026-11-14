@@ -269,24 +269,25 @@ async def _build_sse_response(
         explicit_audiences=allowed_audiences,
     )
 
-    category = llm_provider.classify_query(message)
-    if category in ["business", "learning"]:
-        retrieved_items = retrieve_with_sources(
-            query=message,
-            top_k=top_k,
-            filter_category=category,
-            retrieval_mode=retrieval_mode,
-            user_role=user_role,
-            allowed_audiences=effective_audiences,
-        )
-        context_data = [item["content"] for item in retrieved_items]
-        sources = _format_citations(retrieved_items)
-    else:
-        context_data = []
-        sources = []
-
     async def event_generator():
         try:
+            category = await asyncio.to_thread(llm_provider.classify_query, message)
+            if category in ["business", "learning"]:
+                retrieved_items = await asyncio.to_thread(
+                    retrieve_with_sources,
+                    query=message,
+                    top_k=top_k,
+                    filter_category=category,
+                    retrieval_mode=retrieval_mode,
+                    user_role=user_role,
+                    allowed_audiences=effective_audiences,
+                )
+                context_data = [item["content"] for item in retrieved_items]
+                sources = _format_citations(retrieved_items)
+            else:
+                context_data = []
+                sources = []
+
             # Gửi gói metadata nguồn trích dẫn (Source Citations) đầu tiên
             if sources:
                 yield f"data: {json.dumps({'sources': sources, 'retrieval_mode': retrieval_mode}, ensure_ascii=False)}\n\n"

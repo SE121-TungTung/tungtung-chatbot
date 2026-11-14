@@ -141,6 +141,13 @@ class AgentOrchestrator:
         self._fallback_models = list(
             dict.fromkeys([AGENT_MODEL, "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"])
         )
+        self._model_cooldown_until: Dict[str, float] = {}
+
+    def _ordered_models(self) -> List[str]:
+        now = time.time()
+        ready = [m for m in self._fallback_models if self._model_cooldown_until.get(m, 0.0) <= now]
+        cooled = [m for m in self._fallback_models if self._model_cooldown_until.get(m, 0.0) > now]
+        return ready + cooled
 
     def _get_client(self) -> Any:
         if self._genai_client is not None:
@@ -150,7 +157,7 @@ class AgentOrchestrator:
         self._genai_client = genai.Client(
             api_key=GEMINI_API_KEY,
             http_options=types.HttpOptions(
-                timeout=15000,
+                timeout=11000,
                 retry_options=types.HttpRetryOptions(attempts=1),
             ),
         )
@@ -216,18 +223,21 @@ class AgentOrchestrator:
         gen_config = types.GenerateContentConfig(**config_kwargs)
 
         last_err: Optional[Exception] = None
-        for model_name in self._fallback_models:
+        for model_name in self._ordered_models():
             try:
-                return client.models.generate_content(
+                resp = client.models.generate_content(
                     model=model_name,
                     contents=contents,
                     config=gen_config,
                 )
+                self._model_cooldown_until.pop(model_name, None)
+                return resp
             except Exception as exc:
                 last_err = exc
                 # Nếu là lỗi 429 thì ném ngay để kích hoạt cơ chế fallback RAG
                 if _is_quota_or_rate_limit_error(exc):
                     raise
+                self._model_cooldown_until[model_name] = time.time() + 120.0
                 continue
         if last_err:
             raise last_err

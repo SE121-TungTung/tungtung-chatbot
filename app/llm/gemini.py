@@ -1,4 +1,5 @@
-from typing import Any, Iterator, Optional
+import time
+from typing import Any, Dict, Iterator, Optional
 from google import genai
 from google.genai import types
 from app.core.config import AGENT_MODEL, GEMINI_API_KEY
@@ -22,6 +23,16 @@ class GeminiProvider(LLMProvider):
         self._models = _dedupe_models(
             [AGENT_MODEL, "gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
         )
+        self._router_models = _dedupe_models(
+            ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite", AGENT_MODEL]
+        )
+        self._model_cooldown_until: Dict[str, float] = {}
+
+    def _ordered(self, model_list: list[str]) -> list[str]:
+        now = time.time()
+        ready = [m for m in model_list if self._model_cooldown_until.get(m, 0.0) <= now]
+        cooled = [m for m in model_list if self._model_cooldown_until.get(m, 0.0) > now]
+        return ready + cooled
 
     def _get_client(self) -> Any:
         if self._client is not None:
@@ -31,7 +42,7 @@ class GeminiProvider(LLMProvider):
         self._client = genai.Client(
             api_key=GEMINI_API_KEY,
             http_options=types.HttpOptions(
-                timeout=15000,
+                timeout=11000,
                 retry_options=types.HttpRetryOptions(attempts=1),
             ),
         )
@@ -124,12 +135,13 @@ class GeminiProvider(LLMProvider):
         try:
             client = self._get_client()
             last_err: Optional[Exception] = None
-            for model_name in self._models:
+            for model_name in self._ordered(self._router_models):
                 try:
                     response = client.models.generate_content(
                         model=model_name,
                         contents=prompt,
                     )
+                    self._model_cooldown_until.pop(model_name, None)
                     category = (getattr(response, "text", None) or "").strip().lower()
                     if "business" in category:
                         return "business"
@@ -140,6 +152,7 @@ class GeminiProvider(LLMProvider):
                     return "other"
                 except Exception as model_err:
                     last_err = model_err
+                    self._model_cooldown_until[model_name] = time.time() + 120.0
                     continue
             if last_err:
                 raise last_err
@@ -164,7 +177,7 @@ class GeminiProvider(LLMProvider):
         try:
             client = self._get_client()
             last_err: Optional[Exception] = None
-            for model_name in self._models:
+            for model_name in self._ordered(self._models):
                 try:
                     response = client.models.generate_content(
                         model=model_name,
@@ -172,9 +185,11 @@ class GeminiProvider(LLMProvider):
                     )
                     text_out = getattr(response, "text", None)
                     if text_out:
+                        self._model_cooldown_until.pop(model_name, None)
                         return text_out
                 except Exception as model_err:
                     last_err = model_err
+                    self._model_cooldown_until[model_name] = time.time() + 120.0
                     continue
             if last_err:
                 raise last_err
@@ -199,7 +214,7 @@ class GeminiProvider(LLMProvider):
         try:
             client = self._get_client()
             last_err: Optional[Exception] = None
-            for model_name in self._models:
+            for model_name in self._ordered(self._models):
                 yielded_any = False
                 try:
                     for chunk in client.models.generate_content_stream(
@@ -211,9 +226,11 @@ class GeminiProvider(LLMProvider):
                             yielded_any = True
                             yield chunk_text
                     if yielded_any:
+                        self._model_cooldown_until.pop(model_name, None)
                         return
                 except Exception as model_err:
                     last_err = model_err
+                    self._model_cooldown_until[model_name] = time.time() + 120.0
                     if yielded_any:
                         raise
                     continue
