@@ -20,11 +20,13 @@ def _dedupe_models(models: list[str]) -> list[str]:
 class GeminiProvider(LLMProvider):
     def __init__(self, genai_client: Optional[Any] = None):
         self._client = genai_client
+        # Ưu tiên gemini-3.5-flash-lite trước (phản hồi ~0.5s trên Free Tier)
+        # gemini-3.8-flash chuyển xuống cuối vì thường bị 503/504 trên Free Tier (timeout 11s)
         self._models = _dedupe_models(
-            [AGENT_MODEL, "gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
+            ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", AGENT_MODEL, "gemini-3.8-flash"]
         )
         self._router_models = _dedupe_models(
-            ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite", AGENT_MODEL]
+            ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
         )
         self._model_cooldown_until: Dict[str, float] = {}
 
@@ -182,6 +184,9 @@ class GeminiProvider(LLMProvider):
                     response = client.models.generate_content(
                         model=model_name,
                         contents=prompt_template,
+                        config=types.GenerateContentConfig(
+                            thinking_config=types.ThinkingConfig(thinking_budget=0),
+                        ),
                     )
                     text_out = getattr(response, "text", None)
                     if text_out:
@@ -220,6 +225,9 @@ class GeminiProvider(LLMProvider):
                     for chunk in client.models.generate_content_stream(
                         model=model_name,
                         contents=prompt_template,
+                        config=types.GenerateContentConfig(
+                            thinking_config=types.ThinkingConfig(thinking_budget=0),
+                        ),
                     ):
                         chunk_text = getattr(chunk, "text", None)
                         if chunk_text:

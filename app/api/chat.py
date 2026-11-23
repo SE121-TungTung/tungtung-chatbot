@@ -182,24 +182,18 @@ async def chat(request: ChatRequest, x_api_key: Optional[str] = Header(None)):
             explicit_audiences=request.allowed_audiences,
         )
 
-        # 1. Phân loại câu hỏi (Query Routing) cho các vai trò ngoài phạm vi Agent Phase 1
-        category = llm_provider.classify_query(request.message)
-
-        # 2. Truy xuất tài liệu với Hybrid Search (Dense + BM25 RRF) + Cross-Encoder Reranking + Audience Filter
-        if category in ["business", "learning"]:
-            retrieved_items = retrieve_with_sources(
-                query=request.message,
-                top_k=request.top_k,
-                filter_category=category,
-                retrieval_mode=request.retrieval_mode,
-                user_role=request.user_role,
-                allowed_audiences=effective_audiences,
-            )
-            context_data = [item["content"] for item in retrieved_items]
-            sources = _format_citations(retrieved_items)
-        else:
-            context_data = []
-            sources = []
+        # Truy xuất tài liệu với Hybrid Search (Dense + BM25 RRF) + Audience Filter
+        # Bỏ qua classify_query LLM riêng lẻ để giảm 2-4s độ trễ
+        retrieved_items = retrieve_with_sources(
+            query=request.message,
+            top_k=request.top_k,
+            filter_category=None,
+            retrieval_mode=request.retrieval_mode,
+            user_role=request.user_role,
+            allowed_audiences=effective_audiences,
+        )
+        context_data = [item["content"] for item in retrieved_items] if retrieved_items else []
+        sources = _format_citations(retrieved_items) if retrieved_items else []
 
         reply_text = llm_provider.generate_response(
             context=context_data,
@@ -271,22 +265,19 @@ async def _build_sse_response(
 
     async def event_generator():
         try:
-            category = await asyncio.to_thread(llm_provider.classify_query, message)
-            if category in ["business", "learning"]:
-                retrieved_items = await asyncio.to_thread(
-                    retrieve_with_sources,
-                    query=message,
-                    top_k=top_k,
-                    filter_category=category,
-                    retrieval_mode=retrieval_mode,
-                    user_role=user_role,
-                    allowed_audiences=effective_audiences,
-                )
-                context_data = [item["content"] for item in retrieved_items]
-                sources = _format_citations(retrieved_items)
-            else:
-                context_data = []
-                sources = []
+            # Truy xuất tài liệu với Hybrid Search (Dense + BM25 RRF) + Audience Filter
+            # Bỏ qua classify_query LLM riêng lẻ để giảm 2-4s độ trễ
+            retrieved_items = await asyncio.to_thread(
+                retrieve_with_sources,
+                query=message,
+                top_k=top_k,
+                filter_category=None,
+                retrieval_mode=retrieval_mode,
+                user_role=user_role,
+                allowed_audiences=effective_audiences,
+            )
+            context_data = [item["content"] for item in retrieved_items] if retrieved_items else []
+            sources = _format_citations(retrieved_items) if retrieved_items else []
 
             # Gửi gói metadata nguồn trích dẫn (Source Citations) đầu tiên
             if sources:

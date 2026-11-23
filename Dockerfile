@@ -3,6 +3,7 @@ FROM python:3.11-slim
 # 1. Set workdir & shared Hugging Face cache path for non-root HF Spaces runtime (UID 1000)
 WORKDIR /app
 ENV HF_HOME=/app/.cache/huggingface
+ENV USE_FAST_OFFLINE_RERANKER=1
 
 # 2. Install system deps (FAISS cần)
 RUN apt-get update && apt-get install -y \

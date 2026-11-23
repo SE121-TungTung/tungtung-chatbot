@@ -588,12 +588,12 @@ def test_tc_llm_01_gemini_provider_sync_and_stream():
         def __init__(self):
             self.stream_models_called: List[str] = []
 
-        def generate_content(self, model: str, contents: Any):
+        def generate_content(self, model: str, contents: Any, *args, **kwargs):
             if "Phân loại" in str(contents):
                 return FakeChunk(text="learning")
             return FakeChunk(text=f"Phản hồi đồng bộ từ {model}")
 
-        def generate_content_stream(self, model: str, contents: Any):
+        def generate_content_stream(self, model: str, contents: Any, *args, **kwargs):
             self.stream_models_called.append(model)
             if len(self.stream_models_called) == 1:
                 raise RuntimeError("404 model not available on first attempt")

@@ -139,7 +139,7 @@ class AgentOrchestrator:
         self._genai_client = genai_client
         self._tool_executor = tool_executor or execute_agent_tool
         self._fallback_models = list(
-            dict.fromkeys([AGENT_MODEL, "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"])
+            dict.fromkeys(["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", AGENT_MODEL])
         )
         self._model_cooldown_until: Dict[str, float] = {}
 
@@ -213,6 +213,7 @@ class AgentOrchestrator:
         config_kwargs: Dict[str, Any] = {
             "system_instruction": AGENT_SYSTEM_INSTRUCTION,
             "max_output_tokens": AGENT_MAX_OUTPUT_TOKENS,
+            "thinking_config": types.ThinkingConfig(thinking_budget=0),
         }
         if allow_tools and tools_decl:
             config_kwargs["tools"] = [types.Tool(function_declarations=tools_decl)]
@@ -260,30 +261,18 @@ class AgentOrchestrator:
             user_role=user_role,
             explicit_audiences=allowed_audiences,
         )
-        category = self.llm_provider.classify_query(message)
-        if category in ("business", "learning"):
-            retrieved_items = retrieve_with_sources(
-                query=message,
-                top_k=top_k,
-                filter_category=category,
-                retrieval_mode=retrieval_mode,
-                user_role=user_role,
-                allowed_audiences=effective_audiences,
-            )
-            if not retrieved_items:
-                retrieved_items = retrieve_with_sources(
-                    query=message,
-                    top_k=top_k,
-                    filter_category=None,
-                    retrieval_mode=retrieval_mode,
-                    user_role=user_role,
-                    allowed_audiences=effective_audiences,
-                )
-            context_data = [item["content"] for item in retrieved_items]
-            sources = format_rag_citations(retrieved_items)
-        else:
-            context_data = []
-            sources = []
+        # Tối ưu hóa: Bỏ qua bước gọi LLM classify_query (tiết kiệm 2-4s).
+        # Hybrid Search Dense + BM25 RRF trên corpus 117 chunks hoạt động rất tốt mà không cần lọc category trước.
+        retrieved_items = retrieve_with_sources(
+            query=message,
+            top_k=top_k,
+            filter_category=None,
+            retrieval_mode=retrieval_mode,
+            user_role=user_role,
+            allowed_audiences=effective_audiences,
+        )
+        context_data = [item["content"] for item in retrieved_items] if retrieved_items else []
+        sources = format_rag_citations(retrieved_items) if retrieved_items else []
 
         reply_text = self.llm_provider.generate_response(
             context=context_data,
@@ -723,30 +712,18 @@ class AgentOrchestrator:
             user_role=user_role,
             explicit_audiences=allowed_audiences,
         )
-        category = self.llm_provider.classify_query(message)
-        if category in ("business", "learning"):
-            retrieved_items = retrieve_with_sources(
-                query=message,
-                top_k=top_k,
-                filter_category=category,
-                retrieval_mode=retrieval_mode,
-                user_role=user_role,
-                allowed_audiences=effective_audiences,
-            )
-            if not retrieved_items:
-                retrieved_items = retrieve_with_sources(
-                    query=message,
-                    top_k=top_k,
-                    filter_category=None,
-                    retrieval_mode=retrieval_mode,
-                    user_role=user_role,
-                    allowed_audiences=effective_audiences,
-                )
-            context_data = [item["content"] for item in retrieved_items]
-            sources = format_rag_citations(retrieved_items)
-        else:
-            context_data = []
-            sources = []
+        # Tối ưu hóa: Bỏ qua bước gọi LLM classify_query (tiết kiệm 2-4s).
+        # Hybrid Search Dense + BM25 RRF trên corpus 117 chunks hoạt động rất tốt mà không cần lọc category trước.
+        retrieved_items = retrieve_with_sources(
+            query=message,
+            top_k=top_k,
+            filter_category=None,
+            retrieval_mode=retrieval_mode,
+            user_role=user_role,
+            allowed_audiences=effective_audiences,
+        )
+        context_data = [item["content"] for item in retrieved_items] if retrieved_items else []
+        sources = format_rag_citations(retrieved_items) if retrieved_items else []
 
         if sources:
             yield {"sources": sources, "retrieval_mode": retrieval_mode}
