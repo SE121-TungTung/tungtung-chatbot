@@ -34,7 +34,7 @@ from app.agent.tools import (
     format_rag_citations,
     get_allowed_tools_for_role,
 )
-from app.llm.gemini import GeminiProvider
+from app.llm.gemini import GeminiProvider, build_thinking_config_for_model
 from app.rag.retriever import RetrievalMode, retrieve_with_sources
 from app.rag.store import resolve_allowed_audiences
 
@@ -139,9 +139,10 @@ class AgentOrchestrator:
         self._genai_client = genai_client
         self._tool_executor = tool_executor or execute_agent_tool
         self._fallback_models = list(
-            dict.fromkeys(["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", AGENT_MODEL])
+            dict.fromkeys(["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash", AGENT_MODEL])
         )
-        self._model_cooldown_until: Dict[str, float] = {}
+        shared_cooldown = getattr(self.llm_provider, "_model_cooldown_until", None)
+        self._model_cooldown_until: Dict[str, float] = shared_cooldown if isinstance(shared_cooldown, dict) else {}
 
     def _ordered_models(self) -> List[str]:
         now = time.time()
@@ -210,22 +211,25 @@ class AgentOrchestrator:
             raise RuntimeError("429 RESOURCE_EXHAUSTED: simulated_429 for testing fallback")
 
         client = self._get_client()
-        config_kwargs: Dict[str, Any] = {
+        base_config_kwargs: Dict[str, Any] = {
             "system_instruction": AGENT_SYSTEM_INSTRUCTION,
             "max_output_tokens": AGENT_MAX_OUTPUT_TOKENS,
-            "thinking_config": types.ThinkingConfig(thinking_budget=0),
         }
         if allow_tools and tools_decl:
-            config_kwargs["tools"] = [types.Tool(function_declarations=tools_decl)]
-            config_kwargs["automatic_function_calling"] = types.AutomaticFunctionCallingConfig(
+            base_config_kwargs["tools"] = [types.Tool(function_declarations=tools_decl)]
+            base_config_kwargs["automatic_function_calling"] = types.AutomaticFunctionCallingConfig(
                 disable=True
             )
-
-        gen_config = types.GenerateContentConfig(**config_kwargs)
 
         last_err: Optional[Exception] = None
         for model_name in self._ordered_models():
             try:
+                config_kwargs = dict(base_config_kwargs)
+                thinking_cfg = build_thinking_config_for_model(model_name)
+                if thinking_cfg is not None:
+                    config_kwargs["thinking_config"] = thinking_cfg
+                gen_config = types.GenerateContentConfig(**config_kwargs)
+
                 resp = client.models.generate_content(
                     model=model_name,
                     contents=contents,
@@ -235,10 +239,8 @@ class AgentOrchestrator:
                 return resp
             except Exception as exc:
                 last_err = exc
-                # Nếu là lỗi 429 thì ném ngay để kích hoạt cơ chế fallback RAG
-                if _is_quota_or_rate_limit_error(exc):
-                    raise
-                self._model_cooldown_until[model_name] = time.time() + 120.0
+                cooldown_sec = 30.0 if _is_quota_or_rate_limit_error(exc) else 120.0
+                self._model_cooldown_until[model_name] = time.time() + cooldown_sec
                 continue
         if last_err:
             raise last_err
@@ -346,7 +348,8 @@ class AgentOrchestrator:
         try:
             while steps_used < MAX_AGENT_STEPS and llm_calls < AGENT_MAX_LLM_CALLS:
                 llm_calls += 1
-                response = self._call_gemini_generate(
+                response = await asyncio.to_thread(
+                    self._call_gemini_generate,
                     contents=contents,
                     tools_decl=tools_decl,
                     allow_tools=True,
@@ -424,7 +427,7 @@ class AgentOrchestrator:
                 if function_response_parts:
                     contents.append(
                         types.Content(
-                            role="tool",
+                            role="user",
                             parts=function_response_parts,
                         )
                     )
@@ -433,7 +436,8 @@ class AgentOrchestrator:
                     # Bước tổng hợp cuối cùng (không cho gọi thêm tool) nếu vẫn còn ngân sách LLM call
                     if llm_calls < AGENT_MAX_LLM_CALLS:
                         llm_calls += 1
-                        synth_response = self._call_gemini_generate(
+                        synth_response = await asyncio.to_thread(
+                            self._call_gemini_generate,
                             contents=contents,
                             tools_decl=tools_decl,
                             allow_tools=False,
@@ -549,7 +553,8 @@ class AgentOrchestrator:
         try:
             while steps_used < MAX_AGENT_STEPS and llm_calls < AGENT_MAX_LLM_CALLS:
                 llm_calls += 1
-                response = self._call_gemini_generate(
+                response = await asyncio.to_thread(
+                    self._call_gemini_generate,
                     contents=contents,
                     tools_decl=tools_decl,
                     allow_tools=True,
@@ -643,7 +648,7 @@ class AgentOrchestrator:
                 if function_response_parts:
                     contents.append(
                         types.Content(
-                            role="tool",
+                            role="user",
                             parts=function_response_parts,
                         )
                     )
@@ -651,7 +656,8 @@ class AgentOrchestrator:
                 if duplicate_detected or steps_used >= MAX_AGENT_STEPS:
                     if llm_calls < AGENT_MAX_LLM_CALLS:
                         llm_calls += 1
-                        synth_response = self._call_gemini_generate(
+                        synth_response = await asyncio.to_thread(
+                            self._call_gemini_generate,
                             contents=contents,
                             tools_decl=tools_decl,
                             allow_tools=False,
@@ -714,7 +720,8 @@ class AgentOrchestrator:
         )
         # Tối ưu hóa: Bỏ qua bước gọi LLM classify_query (tiết kiệm 2-4s).
         # Hybrid Search Dense + BM25 RRF trên corpus 117 chunks hoạt động rất tốt mà không cần lọc category trước.
-        retrieved_items = retrieve_with_sources(
+        retrieved_items = await asyncio.to_thread(
+            retrieve_with_sources,
             query=message,
             top_k=top_k,
             filter_category=None,

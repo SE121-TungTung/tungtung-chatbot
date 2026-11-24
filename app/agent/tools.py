@@ -10,6 +10,7 @@ Agent Tool Definitions & Executors (KLTN-0007 / SCRUM-93 & SCRUM-94).
   7. summarize_class_posts: Lấy các bài đăng / thông báo lớp gần đây để tóm tắt.
 """
 
+import asyncio
 from typing import Any, Dict, List, Optional, Tuple
 import httpx
 from google.genai import types
@@ -389,7 +390,8 @@ async def execute_agent_tool(
             user_role=user_role,
             explicit_audiences=allowed_audiences,
         )
-        retrieved_items = retrieve_with_sources(
+        retrieved_items = await asyncio.to_thread(
+            retrieve_with_sources,
             query=query,
             top_k=top_k,
             filter_category=filter_cat,
@@ -399,7 +401,8 @@ async def execute_agent_tool(
         )
         # Nếu lọc cứng category không ra kết quả, tự động mở rộng sang toàn bộ tài liệu được phép
         if not retrieved_items and filter_cat is not None:
-            retrieved_items = retrieve_with_sources(
+            retrieved_items = await asyncio.to_thread(
+                retrieve_with_sources,
                 query=query,
                 top_k=top_k,
                 filter_category=None,

@@ -2,7 +2,6 @@ from fastapi import APIRouter, HTTPException, Query, Header
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from app.core.config import INTERNAL_API_KEY
-from app.llm.gemini import GeminiProvider
 from app.rag.retriever import retrieve_with_sources, RetrievalMode
 from app.rag.store import resolve_allowed_audiences
 from app.agent.orchestrator import agent_orchestrator
@@ -13,7 +12,7 @@ import unicodedata
 
 router = APIRouter()
 
-llm_provider = GeminiProvider()
+llm_provider = agent_orchestrator.llm_provider
 
 
 def _verify_api_key(x_api_key: Optional[str]):

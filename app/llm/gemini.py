@@ -2,7 +2,7 @@ import time
 from typing import Any, Dict, Iterator, Optional
 from google import genai
 from google.genai import types
-from app.core.config import AGENT_MODEL, GEMINI_API_KEY
+from app.core.config import AGENT_MAX_OUTPUT_TOKENS, AGENT_MODEL, GEMINI_API_KEY
 from app.llm.base import LLMProvider
 
 
@@ -17,18 +17,45 @@ def _dedupe_models(models: list[str]) -> list[str]:
     return ordered
 
 
+def build_thinking_config_for_model(model_name: str) -> Optional[types.ThinkingConfig]:
+    """Cấu hình thinking tối thiểu phù hợp từng thế hệ mô hình Gemini để giảm độ trễ."""
+    m = (model_name or "").strip().lower()
+    if m.startswith(("gemini-3.5-", "gemini-3.1-", "gemini-3.6-", "gemini-3-flash")):
+        return types.ThinkingConfig(thinking_level="MINIMAL")
+    if m.startswith("gemini-2.5-"):
+        return types.ThinkingConfig(thinking_budget=0)
+    return None
+
+
+def _cooldown_seconds_for_error(exc: Exception) -> float:
+    msg = str(exc).lower()
+    if any(
+        k in msg
+        for k in ("429", "resource_exhausted", "quota", "rate limit", "ratelimit", "too many requests")
+    ):
+        return 30.0
+    return 120.0
+
+
 class GeminiProvider(LLMProvider):
     def __init__(self, genai_client: Optional[Any] = None):
         self._client = genai_client
-        # Ưu tiên gemini-3.5-flash-lite trước (phản hồi ~0.5s trên Free Tier)
-        # gemini-3.8-flash chuyển xuống cuối vì thường bị 503/504 trên Free Tier (timeout 11s)
+        # Ưu tiên gemini-3.5-flash-lite -> gemini-3.1-flash-lite -> gemini-2.5-flash
+        # (các model ổn định, độ trễ thấp trên Free Tier; gemini-3.8-flash đưa xuống cuối)
         self._models = _dedupe_models(
-            ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", AGENT_MODEL, "gemini-3.8-flash"]
+            ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash", AGENT_MODEL, "gemini-3.8-flash"]
         )
         self._router_models = _dedupe_models(
-            ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
+            ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash"]
         )
         self._model_cooldown_until: Dict[str, float] = {}
+
+    def _make_gen_config(self, model_name: str, max_tokens: int = AGENT_MAX_OUTPUT_TOKENS) -> types.GenerateContentConfig:
+        kwargs: Dict[str, Any] = {"max_output_tokens": max_tokens}
+        thinking_cfg = build_thinking_config_for_model(model_name)
+        if thinking_cfg is not None:
+            kwargs["thinking_config"] = thinking_cfg
+        return types.GenerateContentConfig(**kwargs)
 
     def _ordered(self, model_list: list[str]) -> list[str]:
         now = time.time()
@@ -142,6 +169,7 @@ class GeminiProvider(LLMProvider):
                     response = client.models.generate_content(
                         model=model_name,
                         contents=prompt,
+                        config=self._make_gen_config(model_name, max_tokens=32),
                     )
                     self._model_cooldown_until.pop(model_name, None)
                     category = (getattr(response, "text", None) or "").strip().lower()
@@ -154,7 +182,7 @@ class GeminiProvider(LLMProvider):
                     return "other"
                 except Exception as model_err:
                     last_err = model_err
-                    self._model_cooldown_until[model_name] = time.time() + 120.0
+                    self._model_cooldown_until[model_name] = time.time() + _cooldown_seconds_for_error(model_err)
                     continue
             if last_err:
                 raise last_err
@@ -184,9 +212,7 @@ class GeminiProvider(LLMProvider):
                     response = client.models.generate_content(
                         model=model_name,
                         contents=prompt_template,
-                        config=types.GenerateContentConfig(
-                            thinking_config=types.ThinkingConfig(thinking_budget=0),
-                        ),
+                        config=self._make_gen_config(model_name),
                     )
                     text_out = getattr(response, "text", None)
                     if text_out:
@@ -194,7 +220,7 @@ class GeminiProvider(LLMProvider):
                         return text_out
                 except Exception as model_err:
                     last_err = model_err
-                    self._model_cooldown_until[model_name] = time.time() + 120.0
+                    self._model_cooldown_until[model_name] = time.time() + _cooldown_seconds_for_error(model_err)
                     continue
             if last_err:
                 raise last_err
@@ -225,9 +251,7 @@ class GeminiProvider(LLMProvider):
                     for chunk in client.models.generate_content_stream(
                         model=model_name,
                         contents=prompt_template,
-                        config=types.GenerateContentConfig(
-                            thinking_config=types.ThinkingConfig(thinking_budget=0),
-                        ),
+                        config=self._make_gen_config(model_name),
                     ):
                         chunk_text = getattr(chunk, "text", None)
                         if chunk_text:
@@ -238,7 +262,7 @@ class GeminiProvider(LLMProvider):
                         return
                 except Exception as model_err:
                     last_err = model_err
-                    self._model_cooldown_until[model_name] = time.time() + 120.0
+                    self._model_cooldown_until[model_name] = time.time() + _cooldown_seconds_for_error(model_err)
                     if yielded_any:
                         raise
                     continue

@@ -65,8 +65,14 @@ class IntentRouterSimulatorModels:
     """
 
     def generate_content(self, model: str, contents: Any, config: Any = None) -> Any:
-        # Nếu đã có kết quả tool ở lượt trước (role == 'tool'), tổng hợp câu trả lời cuối cùng
-        if len(contents) > 1 and getattr(contents[-1], "role", "") == "tool":
+        # Nếu đã có kết quả tool ở lượt trước (role == 'tool' hoặc chứa function_response), tổng hợp câu trả lời cuối cùng
+        if len(contents) > 1 and (
+            getattr(contents[-1], "role", "") == "tool"
+            or any(
+                getattr(p, "function_response", None) is not None
+                for p in (getattr(contents[-1], "parts", None) or [])
+            )
+        ):
             return FakeGenAIResponse(text="Đã xử lý yêu cầu dựa trên kết quả công cụ.")
 
         user_msg = ""

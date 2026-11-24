@@ -16,10 +16,9 @@ COPY requirements.txt .
 # 4. Install python deps
 RUN pip install --no-cache-dir -r requirements.txt
 
-# 4b. Pre-download embedding & reranker models to avoid Hugging Face startup timeouts
+# 4b. Pre-download embedding model to avoid Hugging Face startup timeouts (OfflineCrossEncoder used for fast rerank)
 RUN mkdir -p /app/.cache/huggingface && \
-    python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2')" && \
-    python -c "from sentence_transformers import CrossEncoder; CrossEncoder('BAAI/bge-reranker-base')"
+    python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2')"
 
 # 5. Copy source code, pre-index built-in corpus & ensure writable runtime directories for UID 1000
 COPY . .

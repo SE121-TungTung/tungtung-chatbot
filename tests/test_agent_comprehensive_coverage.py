@@ -578,7 +578,13 @@ def test_tc_api_01_chitchat_and_sse_endpoints():
 
 def test_tc_llm_01_gemini_provider_sync_and_stream():
     print("\n=== [TC-LLM-01] Kiểm thử GeminiProvider (google-genai SDK: classify_query, generate_response, generate_response_stream & fallback) ===")
-    from app.llm.gemini import GeminiProvider
+    from app.llm.gemini import GeminiProvider, build_thinking_config_for_model
+
+    cfg_35 = build_thinking_config_for_model("gemini-3.5-flash-lite")
+    assert cfg_35 is not None and str(cfg_35.thinking_level).upper().endswith("MINIMAL")
+    cfg_25 = build_thinking_config_for_model("gemini-2.5-flash")
+    assert cfg_25 is not None and cfg_25.thinking_budget == 0
+    assert build_thinking_config_for_model("gemini-3.8-flash") is None
 
     @dataclass
     class FakeChunk:
