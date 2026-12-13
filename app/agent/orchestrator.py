@@ -120,7 +120,8 @@ Nguyên tắc hoạt động bắt buộc:
 3. Khi học viên yêu cầu mở hoặc chuyển tới một trang trên hệ thống (ví dụ: mở trang flashcard, xem lộ trình, mở trang bài kiểm tra, xem hóa đơn, mở thông báo, mở lớp học, mở tin nhắn), hãy gọi công cụ `navigate` với `route_key` tương ứng.
 4. Khi học viên hỏi dữ liệu cá nhân (lớp đang học, lịch học tuần này, bài tập hiện tại/chưa nộp, thông báo chưa đọc, tóm tắt bài đăng trong lớp), hãy gọi công cụ đọc dữ liệu tương ứng (`get_my_classes`, `get_schedule`, `get_current_homework`, `get_unread_notifications`, `summarize_class_posts`).
 5. Với câu chào hỏi, cảm ơn hoặc trò chuyện xã giao thông thường không cần tra cứu tài liệu hay dữ liệu cá nhân, hãy trả lời trực tiếp ngay trong 1 bước mà không gọi công cụ.
-6. Tuyệt đối KHÔNG gọi lặp lại cùng một công cụ với cùng tham số trong một lượt. Không bịa đặt số liệu hoặc thông tin ngoài kết quả công cụ trả về.
+6. Tuyệt đối KHÔNG gọi lặp lại cùng một công cụ với cùng tham số trong một lượt. Không bịa đặt số liệu hoặc thông tin nội bộ ngoài kết quả công cụ trả về.
+7. Với câu hỏi kiến thức tiếng Anh hoặc dạng đề/chiến thuật IELTS tổng quát mà kho tài liệu không đề cập chi tiết, hãy chủ động trả lời bằng chuyên môn giảng viên IELTS 8.5+ kèm ví dụ song ngữ, không từ chối máy móc. Khi viết công thức ngữ pháp, dùng backtick (`S + have/has + V3/ed`), KHÔNG dùng ký hiệu LaTeX `$...$`.
 """
 
 

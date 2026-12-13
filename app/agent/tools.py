@@ -11,6 +11,7 @@ Agent Tool Definitions & Executors (KLTN-0007 / SCRUM-93 & SCRUM-94).
 """
 
 import asyncio
+import re
 from typing import Any, Dict, List, Optional, Tuple
 import httpx
 from google.genai import types
@@ -103,6 +104,24 @@ DOC_TITLE_MAP: Dict[str, str] = {
 }
 
 
+def clean_markdown_snippet(content: str) -> str:
+    """Làm sạch cú pháp Markdown/bảng/LaTeX để snippet trích dẫn hiển thị gọn gàng dạng plain text."""
+    text = (content or "").strip()
+    if not text:
+        return ""
+    text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
+    text = re.sub(r"\$\$?([^$\n]+?)\$\$?", r"\1", text)
+    text = re.sub(r"\|[\s:\-]+(?:\|[\s:\-]+)+\|?", " ", text)
+    text = re.sub(r"(?:^|\s)#{1,6}\s+", " ", text)
+    text = re.sub(r"(?:^|\s)>\s+", " ", text)
+    text = text.replace("**", "").replace("__", "").replace("~~", "").replace("`", "")
+    text = re.sub(r"(^|\s)\*+(?=\S)", r"\1", text)
+    text = re.sub(r"(\S)\*+(?=\s|$)", r"\1", text)
+    text = re.sub(r"\s*\|\s*", " · ", text)
+    text = re.sub(r"(?:^·\s*|\s*·$)", "", text)
+    return " ".join(text.split())
+
+
 def format_rag_citations(retrieved_items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     citations: List[Dict[str, Any]] = []
     seen_files = set()
@@ -111,7 +130,9 @@ def format_rag_citations(retrieved_items: List[Dict[str, Any]]) -> List[Dict[str
         content = (item.get("content") or "").strip()
         if not content:
             continue
-        clean_snippet = " ".join(content.splitlines())
+        clean_snippet = clean_markdown_snippet(content)
+        if not clean_snippet:
+            continue
         if len(clean_snippet) > 220:
             clean_snippet = clean_snippet[:217] + "..."
         title = DOC_TITLE_MAP.get(fname, fname.replace("_", " ").replace(".md", "").title())

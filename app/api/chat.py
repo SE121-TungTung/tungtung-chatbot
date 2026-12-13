@@ -5,6 +5,7 @@ from app.core.config import INTERNAL_API_KEY
 from app.rag.retriever import retrieve_with_sources, RetrievalMode
 from app.rag.store import resolve_allowed_audiences
 from app.agent.orchestrator import agent_orchestrator
+from app.agent.tools import format_rag_citations
 from typing import Any, Dict, List, Optional
 import json
 import asyncio
@@ -83,30 +84,7 @@ DOC_TITLE_MAP = {
 
 
 def _format_citations(retrieved_items: list[dict]) -> list[dict]:
-    citations = []
-    seen_files = set()
-    for item in retrieved_items:
-        fname = item.get("filename", "unknown")
-        content = (item.get("content") or "").strip()
-        if not content:
-            continue
-        clean_snippet = " ".join(content.splitlines())
-        if len(clean_snippet) > 220:
-            clean_snippet = clean_snippet[:217] + "..."
-        title = DOC_TITLE_MAP.get(fname, fname.replace("_", " ").replace(".md", "").title())
-        key = (fname, clean_snippet[:60])
-        if key in seen_files:
-            continue
-        seen_files.add(key)
-        citations.append({
-            "filename": fname,
-            "title": title,
-            "doc_id": item.get("doc_id", "unknown"),
-            "doc_category": item.get("doc_category", "business"),
-            "score": round(float(item.get("score", 0.0)), 4),
-            "snippet": clean_snippet,
-        })
-    return citations
+    return format_rag_citations(retrieved_items)
 
 
 def _check_quick_chitchat(message: str) -> Optional[str]:
