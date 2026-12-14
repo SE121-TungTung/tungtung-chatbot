@@ -43,6 +43,8 @@ class ChatRequest(BaseModel):
     top_k: int = 4
     auth_token: Optional[str] = None
     simulate_429: bool = False
+    client_key: Optional[str] = None
+    catalog_snapshot: Optional[Dict[str, Any]] = None
 
 
 class ChatResponse(BaseModel):
@@ -129,7 +131,7 @@ async def chat(request: ChatRequest, x_api_key: Optional[str] = Header(None)):
                 mode="quick_chitchat",
             )
 
-        # Kích hoạt Agent Orchestrator cho học viên (student) khi AGENT_ENABLED bật
+        # Kích hoạt Agent Orchestrator khi AGENT_ENABLED bật và vai trò có công cụ hợp lệ
         if agent_orchestrator.should_use_agent(request.user_role):
             agent_res = await agent_orchestrator.run_turn(
                 message=request.message,
@@ -141,6 +143,8 @@ async def chat(request: ChatRequest, x_api_key: Optional[str] = Header(None)):
                 top_k=request.top_k,
                 auth_token=request.auth_token,
                 simulate_429=request.simulate_429,
+                client_key=request.client_key,
+                catalog_snapshot=request.catalog_snapshot,
             )
             return ChatResponse(
                 reply=agent_res["reply"],
@@ -205,6 +209,8 @@ async def _build_sse_response(
     top_k: int = 4,
     auth_token: Optional[str] = None,
     simulate_429: bool = False,
+    client_key: Optional[str] = None,
+    catalog_snapshot: Optional[Dict[str, Any]] = None,
 ) -> StreamingResponse:
     quick_reply = _check_quick_chitchat(message)
     if quick_reply:
@@ -213,7 +219,7 @@ async def _build_sse_response(
             yield f"data: {json.dumps({'done': True, 'mode': 'quick_chitchat', 'steps_used': 0, 'llm_calls': 0}, ensure_ascii=False)}\n\n"
         return StreamingResponse(quick_generator(), media_type="text/event-stream")
 
-    # Luồng Agent SSE cho học viên (student) khi AGENT_ENABLED = true
+    # Luồng Agent SSE khi AGENT_ENABLED = true và vai trò có công cụ hợp lệ
     if agent_orchestrator.should_use_agent(user_role):
         async def agent_event_generator():
             try:
@@ -227,6 +233,8 @@ async def _build_sse_response(
                     top_k=top_k,
                     auth_token=auth_token,
                     simulate_429=simulate_429,
+                    client_key=client_key,
+                    catalog_snapshot=catalog_snapshot,
                 ):
                     yield f"data: {json.dumps(event_payload, ensure_ascii=False)}\n\n"
             except Exception as stream_err:
@@ -291,6 +299,8 @@ async def chat_stream(request: ChatRequest, x_api_key: Optional[str] = Header(No
             top_k=request.top_k,
             auth_token=request.auth_token,
             simulate_429=request.simulate_429,
+            client_key=request.client_key,
+            catalog_snapshot=request.catalog_snapshot,
         )
     except HTTPException:
         raise

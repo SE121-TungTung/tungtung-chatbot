@@ -96,9 +96,9 @@ class GeminiProvider(LLMProvider):
             formatted_context = context
 
         role_map = {
-            "student": "Học viên",
-            "guest_student": "Học viên trải nghiệm",
-            "guest": "Khách tham quan",
+            "student": "Học viên chính thức",
+            "guest_student": "Người dùng tài khoản miễn phí đã đăng ký",
+            "guest": "Khách tham quan chưa đăng nhập",
             "teacher": "Giáo viên",
             "ta": "Trợ giảng",
             "office_admin": "Nhân viên Văn phòng",
@@ -135,6 +135,7 @@ class GeminiProvider(LLMProvider):
         1. NỘI QUY / HỌC PHÍ / LỊCH KHAI GIẢNG / CHÍNH SÁCH TRUNG TÂM: Chỉ sử dụng thông tin trong NGUỒN DỮ LIỆU áp dụng cho đối tượng là "{vietnamese_role}".
             - [BERAG] Nếu có nhiều đoạn [TÀI LIỆU], hãy phân tích độc lập từng đoạn xem có chứa thông tin trả lời không.
             - Nếu thông tin mâu thuẫn, ưu tiên tài liệu ghi cụ thể, chi tiết nhất.
+            - LƯU Ý CHÍNH XÁC HẠN MỨC MIỄN PHÍ (QUOTA): Khách tham quan chưa đăng nhập chỉ có tối đa 05 câu hỏi AI Chatbot/ngày (theo IP). Sau khi đăng ký tài khoản miễn phí mới được nâng lên tối đa 10 câu hỏi AI Chatbot/ngày (kèm lưu kết quả thi thử, học Flashcard FSRS cơ bản tối đa 2 bộ thẻ & 30 lượt ôn/ngày, luyện phát âm giới hạn). Tuyệt đối KHÔNG trả lời nhầm rằng khách tham quan chưa đăng nhập có 10 câu hỏi/ngày, và KHÔNG để lộ mã role kỹ thuật như guest hay guest_student ra câu trả lời.
         2. KIẾN THỨC TIẾNG ANH & LUYỆN THI IELTS (FALLBACK GEMINI): Khi người dùng hỏi về ngữ pháp, từ vựng, phát âm, bài tập, cấu trúc/dạng đề thi IELTS (Reading, Listening, Writing, Speaking), xu hướng ôn tập IELTS hoặc chiến thuật làm bài:
             - Nếu NGUỒN DỮ LIỆU có tài liệu liên quan thì kết hợp tự nhiên; nếu NGUỒN DỮ LIỆU không đề cập chi tiết đó, hãy chủ động sử dụng kiến thức chuyên môn của một Giảng viên IELTS 8.5+ để trả lời trực tiếp, chi tiết kèm ví dụ song ngữ Anh–Việt.
             - KHÔNG mở đầu bằng câu từ chối kiểu "với tư cách Khách tham quan, cơ sở dữ liệu chưa ghi nhận..." cho các câu hỏi học thuật hoặc luyện thi IELTS tổng quát.

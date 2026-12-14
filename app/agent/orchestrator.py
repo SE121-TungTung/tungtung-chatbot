@@ -12,6 +12,7 @@ Triển khai vòng lặp điều phối Agent tối đa 3 bước (<= 4 lệnh g
 from __future__ import annotations
 
 import asyncio
+import inspect
 import json
 import time
 from typing import Any, AsyncGenerator, Callable, Dict, List, Optional, Tuple
@@ -113,16 +114,77 @@ def _is_quota_or_rate_limit_error(exc: Exception) -> bool:
     return any(k in msg for k in keywords)
 
 
-AGENT_SYSTEM_INSTRUCTION = """Bạn là Trợ lý Học tập AI (Student Agent) của Hệ thống Quản lý Giáo dục & Luyện thi IELTS TungTung.
+_ROLE_PERSONA_MAP: Dict[str, str] = {
+    "guest": "Khách tham quan chưa đăng nhập",
+    "guest_student": "Người dùng tài khoản miễn phí đã đăng ký",
+    "student": "Học viên chính thức",
+    "teacher": "Giáo viên",
+    "ta": "Trợ giảng",
+    "office_admin": "Nhân viên Văn phòng / Quản trị viên",
+    "center_admin": "Chủ trung tâm / Quản trị viên",
+    "system_admin": "Quản trị viên hệ thống",
+}
+
+
+def build_agent_system_instruction(user_role: str) -> str:
+    """Xây dựng chỉ dẫn hệ thống (System Instruction) phù hợp theo từng vai trò người dùng."""
+    normalized_role = (user_role or "guest").strip().lower()
+    persona = _ROLE_PERSONA_MAP.get(normalized_role, "Người dùng")
+
+    if normalized_role == "student":
+        role_tone = (
+            "1. Bạn đang hỗ trợ Học viên chính thức với thái độ thân thiện, rõ ràng, khích lệ và chuyên nghiệp bằng tiếng Việt (xưng hô tự nhiên như mình/bạn hoặc trợ lý/bạn)."
+        )
+        student_tools_rule = (
+            "5. Khi học viên yêu cầu mở hoặc chuyển tới một trang trên cổng học viên (flashcard, lộ trình, bài kiểm tra, hóa đơn, thông báo, lớp học, tin nhắn), hãy gọi `navigate` với `route_key` tương ứng.\n"
+            "6. Khi học viên hỏi dữ liệu cá nhân (lớp đang học, lịch học tuần này, bài tập hiện tại/chưa nộp, thông báo chưa đọc, tóm tắt bài đăng lớp, đặt mục tiêu band IELTS, hạn mức AI còn lại, kết quả bài thi thử, tiến độ Flashcard FSRS, hóa đơn học phí hoặc lộ trình học hôm nay), hãy gọi công cụ tương ứng (`get_my_classes`, `get_schedule`, `get_current_homework`, `get_unread_notifications`, `summarize_class_posts`, `set_target_band`, `get_my_quota_status`, `get_my_test_attempts_summary`, `get_my_flashcard_progress`, `get_my_invoices_summary`, `get_my_roadmap_today`)."
+        )
+    elif normalized_role == "guest_student":
+        role_tone = (
+            "1. Bạn đang hỗ trợ Người dùng tài khoản miễn phí đã đăng ký với thái độ thân thiện, nhiệt tình, khích lệ trải nghiệm và tư vấn rõ ràng bằng tiếng Việt."
+        )
+        student_tools_rule = (
+            "5. Khi người dùng hỏi hạn mức sử dụng miễn phí còn lại trong ngày, kết quả các bài thi thử IELTS đã làm hoặc tiến độ học từ vựng Flashcard FSRS cá nhân, hãy gọi công cụ tương ứng (`get_my_quota_status`, `get_my_test_attempts_summary`, `get_my_flashcard_progress`).\n"
+            "6. Khi người dùng muốn mở nhanh các tính năng trải nghiệm miễn phí, hãy gọi `navigate` với một trong các `route_key` hợp lệ (`guest_dashboard`, `guest_tests`, `guest_flashcards`, `guest_pronunciation`, `guest_messages`). Nếu người dùng hỏi lớp học chính thức, thời khóa biểu, bài tập lớp, hóa đơn học phí hay lộ trình AI cá nhân hóa chuyên sâu, hãy giải thích nhẹ nhàng rằng các tính năng đó dành cho học viên chính thức đã ghi danh khóa học, đồng thời chủ động tư vấn khóa học và lớp đang mở tuyển sinh."
+        )
+    elif normalized_role in ("teacher", "ta"):
+        role_tone = (
+            f"1. Bạn đang hỗ trợ {persona} với văn phong chuyên nghiệp, lịch sự, mang tính sư phạm và súc tích bằng tiếng Việt (xưng hô trợ lý/thầy/cô)."
+        )
+        student_tools_rule = (
+            "5. Khi thầy/cô hoặc trợ giảng hỏi lịch giảng dạy sắp tới hoặc số bài thi tự luận (Writing/Speaking) đang chờ chấm trong các lớp phụ trách, hãy gọi `get_teaching_schedule` hoặc `get_pending_grading_count`.\n"
+            "6. Khi thầy/cô hoặc trợ giảng muốn chuyển sang các trang làm việc được phép (`teacher_dashboard`, `teacher_classes`, `teacher_schedule`, `teacher_tests`, `teacher_messages`), hãy gọi `navigate` với `route_key` tương ứng. Tuyệt đối bảo mật dữ liệu cá nhân, KHÔNG bịa đặt thông tin học viên (email, số điện thoại), điểm số hay dữ liệu lương/thưởng ngoài kết quả công cụ và tài liệu quy chế."
+        )
+    elif normalized_role in ("office_admin", "center_admin", "system_admin"):
+        role_tone = (
+            f"1. Bạn đang hỗ trợ {persona} với văn phong chuyên nghiệp, ngắn gọn, chuẩn xác bằng tiếng Việt (xưng hô trợ lý/anh/chị)."
+        )
+        student_tools_rule = (
+            "5. Khi quản trị viên hỏi số liệu tổng quan vận hành trung tâm (số khóa học đang hoạt động, lớp đang mở, lớp đang giảng dạy, tỷ lệ lấp đầy lớp trung bình, leads mới, học viên hoạt động), hãy gọi `get_center_operations_summary` để lấy số liệu tổng hợp (aggregate) theo thời gian thực.\n"
+            "6. Khi quản trị viên muốn mở trang quản trị được phép (`admin_dashboard`, `admin_leads`, `admin_courses`, `admin_classes`, `admin_users`, `admin_chatbot_documents`, `admin_messages`), hãy gọi `navigate` với `route_key` tương ứng. Tuyệt đối tuân thủ bảo mật dữ liệu: chỉ báo cáo số liệu tổng hợp từ công cụ, KHÔNG bịa đặt hay tiết lộ PII thô (email, số điện thoại) hoặc thông tin lương/bảng lương."
+        )
+    else:
+        role_tone = (
+            f"1. Bạn đang hỗ trợ {persona} với thái độ thân thiện, nhiệt tình, tư vấn rõ ràng bằng tiếng Việt."
+        )
+        student_tools_rule = (
+            "5. Nếu người dùng hỏi về lịch học cá nhân, bài tập riêng hay trang chỉ dành cho học viên đã ghi danh, hãy giải thích nhẹ nhàng rằng họ cần đăng nhập tài khoản học viên chính thức; vẫn chủ động tư vấn khóa học và lớp đang mở tuyển sinh."
+        )
+
+    return f"""Bạn là Trợ lý AI TungTung của Hệ thống Quản lý Giáo dục & Luyện thi IELTS TungTung.
 Nguyên tắc hoạt động bắt buộc:
-1. Bạn chỉ hỗ trợ học viên (role = student) với thái độ thân thiện, rõ ràng, chuyên nghiệp bằng tiếng Việt.
-2. Khi học viên hỏi về quy chế đào tạo, học phí, bảo lưu, hoàn phí, lộ trình khóa học (Foundation, Pre-IELTS, Intensive, Master), quy định điểm danh QR, bài tập LMS, cách dùng Flashcard FSRS hoặc chiến thuật IELTS (Reading, Listening, Speaking, Writing), hãy gọi công cụ `search_knowledge` với câu truy vấn đầy đủ ngữ cảnh.
-3. Khi học viên yêu cầu mở hoặc chuyển tới một trang trên hệ thống (ví dụ: mở trang flashcard, xem lộ trình, mở trang bài kiểm tra, xem hóa đơn, mở thông báo, mở lớp học, mở tin nhắn), hãy gọi công cụ `navigate` với `route_key` tương ứng.
-4. Khi học viên hỏi dữ liệu cá nhân (lớp đang học, lịch học tuần này, bài tập hiện tại/chưa nộp, thông báo chưa đọc, tóm tắt bài đăng trong lớp), hãy gọi công cụ đọc dữ liệu tương ứng (`get_my_classes`, `get_schedule`, `get_current_homework`, `get_unread_notifications`, `summarize_class_posts`).
-5. Với câu chào hỏi, cảm ơn hoặc trò chuyện xã giao thông thường không cần tra cứu tài liệu hay dữ liệu cá nhân, hãy trả lời trực tiếp ngay trong 1 bước mà không gọi công cụ.
-6. Tuyệt đối KHÔNG gọi lặp lại cùng một công cụ với cùng tham số trong một lượt. Không bịa đặt số liệu hoặc thông tin nội bộ ngoài kết quả công cụ trả về.
-7. Với câu hỏi kiến thức tiếng Anh hoặc dạng đề/chiến thuật IELTS tổng quát mà kho tài liệu không đề cập chi tiết, hãy chủ động trả lời bằng chuyên môn giảng viên IELTS 8.5+ kèm ví dụ song ngữ, không từ chối máy móc. Khi viết công thức ngữ pháp, dùng backtick (`S + have/has + V3/ed`), KHÔNG dùng ký hiệu LaTeX `$...$`.
-"""
+{role_tone}
+2. Khi người dùng hỏi về số lượng khóa học thực tế ("hiện hệ thống có bao nhiêu khóa học?"), danh sách khóa học hiện có, trình độ hoặc học phí thực tế đang áp dụng trên hệ thống, BẮT BUỘC gọi công cụ `get_active_courses` để lấy dữ liệu trực tiếp từ hệ thống.
+3. Khi người dùng hỏi về các lớp đang mở tuyển sinh, lịch khai giảng sắp tới, lớp học online/offline hoặc số chỗ trống còn lại của lớp, BẮT BUỘC gọi công cụ `get_open_classes` để lấy dữ liệu trực tiếp từ hệ thống.
+4. Khi người dùng hỏi về quy chế đào tạo, chính sách bảo lưu/hoàn phí, ưu đãi, lộ trình học chi tiết (Foundation, Pre-IELTS, Intensive, Master), quy định điểm danh QR, bài tập LMS, cách dùng Flashcard FSRS hoặc tài liệu chiến thuật IELTS, hãy gọi công cụ `search_knowledge` với câu truy vấn đầy đủ ngữ cảnh.
+{student_tools_rule}
+7. LƯU Ý CHÍNH XÁC HẠN MỨC MIỄN PHÍ (QUOTA): Khách tham quan chưa đăng nhập chỉ có tối đa 05 câu hỏi AI Chatbot/ngày (theo IP). Tài khoản miễn phí đã đăng ký được nâng lên tối đa 10 câu hỏi AI Chatbot/ngày. Tuyệt đối KHÔNG nhầm lẫn hai mức này và KHÔNG để lộ các mã vai trò kỹ thuật (như guest, guest_student) trong câu trả lời.
+8. Với câu chào hỏi, cảm ơn hoặc trò chuyện xã giao thông thường không cần tra cứu dữ liệu hay tài liệu, hãy trả lời trực tiếp ngay trong 1 bước mà không gọi công cụ.
+9. Tuyệt đối KHÔNG gọi lặp lại cùng một công cụ với cùng tham số trong một lượt. Không bịa đặt số liệu hoặc thông tin nội bộ ngoài kết quả công cụ trả về.
+10. Với câu hỏi kiến thức tiếng Anh hoặc dạng đề/chiến thuật IELTS tổng quát mà kho tài liệu không đề cập chi tiết, hãy chủ động trả lời bằng chuyên môn giảng viên IELTS 8.5+ kèm ví dụ song ngữ, không từ chối máy móc. Khi viết công thức ngữ pháp, dùng backtick (`S + have/has + V3/ed`), KHÔNG dùng ký hiệu LaTeX `$...$`."""
+
+
+AGENT_SYSTEM_INSTRUCTION = build_agent_system_instruction("student")
 
 
 class AgentOrchestrator:
@@ -170,12 +232,47 @@ class AgentOrchestrator:
         """
         Kiểm tra điều kiện kích hoạt Agent:
         - Cờ cấu hình `AGENT_ENABLED` bật.
-        - Chỉ áp dụng cho `user_role == "student"` trong Sprint 6 (Phase 1).
+        - Vai trò có ít nhất 1 công cụ được cấp phép trong `get_allowed_tools_for_role`.
         """
         import app.core.config as cfg
 
         enabled = cfg.AGENT_ENABLED if agent_enabled is None else bool(agent_enabled)
-        return enabled and (user_role or "").strip().lower() == "student"
+        return enabled and len(get_allowed_tools_for_role(user_role)) > 0
+
+    async def _invoke_tool_executor(
+        self,
+        tool_name: str,
+        tool_args: Dict[str, Any],
+        *,
+        user_role: str,
+        user_id: Optional[str],
+        allowed_audiences: Optional[List[str]],
+        retrieval_mode: RetrievalMode,
+        top_k: int,
+        auth_token: Optional[str],
+        catalog_snapshot: Optional[Dict[str, Any]],
+    ) -> Dict[str, Any]:
+        kwargs: Dict[str, Any] = {
+            "user_role": user_role,
+            "user_id": user_id,
+            "allowed_audiences": allowed_audiences,
+            "retrieval_mode": retrieval_mode,
+            "top_k": top_k,
+            "auth_token": auth_token,
+            "catalog_snapshot": catalog_snapshot,
+        }
+        try:
+            sig = inspect.signature(self._tool_executor)
+            has_var_kw = any(
+                p.kind == inspect.Parameter.VAR_KEYWORD
+                for p in sig.parameters.values()
+            )
+            if not has_var_kw:
+                accepted = set(sig.parameters.keys())
+                kwargs = {k: v for k, v in kwargs.items() if k in accepted}
+        except (TypeError, ValueError):
+            pass
+        return await self._tool_executor(tool_name, tool_args, **kwargs)
 
     @staticmethod
     def _build_contents(message: str, history: Optional[List[Dict[str, Any]]] = None) -> List[types.Content]:
@@ -207,13 +304,14 @@ class AgentOrchestrator:
         *,
         allow_tools: bool = True,
         simulate_429: bool = False,
+        system_instruction: Optional[str] = None,
     ) -> Any:
         if simulate_429:
             raise RuntimeError("429 RESOURCE_EXHAUSTED: simulated_429 for testing fallback")
 
         client = self._get_client()
         base_config_kwargs: Dict[str, Any] = {
-            "system_instruction": AGENT_SYSTEM_INSTRUCTION,
+            "system_instruction": system_instruction or AGENT_SYSTEM_INSTRUCTION,
             "max_output_tokens": AGENT_MAX_OUTPUT_TOKENS,
         }
         if allow_tools and tools_decl:
@@ -308,6 +406,8 @@ class AgentOrchestrator:
         auth_token: Optional[str] = None,
         simulate_429: bool = False,
         agent_enabled_override: Optional[bool] = None,
+        client_key: Optional[str] = None,
+        catalog_snapshot: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
         """
         Xử lý một lượt hội thoại đồng bộ (JSON) qua AgentOrchestrator (hoặc RAG nếu ngoài phạm vi).
@@ -323,7 +423,8 @@ class AgentOrchestrator:
                 fallback_reason="role_or_flag_rag_mode",
             )
 
-        quota_ok, quota_reason = check_and_consume_agent_quota(user_id)
+        quota_key = user_id or client_key or "anonymous_guest"
+        quota_ok, quota_reason = check_and_consume_agent_quota(quota_key)
         if not quota_ok:
             return self._run_rag_fallback_sync(
                 message=message,
@@ -335,6 +436,9 @@ class AgentOrchestrator:
                 fallback_reason=quota_reason or "quota_exceeded",
             )
 
+        normalized_role = (user_role or "guest").strip().lower()
+        effective_max_steps = min(MAX_AGENT_STEPS, 2) if normalized_role == "guest" else MAX_AGENT_STEPS
+        system_instruction = build_agent_system_instruction(user_role)
         tools_decl = get_allowed_tools_for_role(user_role)
         contents = self._build_contents(message, history)
 
@@ -347,7 +451,7 @@ class AgentOrchestrator:
         final_reply = ""
 
         try:
-            while steps_used < MAX_AGENT_STEPS and llm_calls < AGENT_MAX_LLM_CALLS:
+            while steps_used < effective_max_steps and llm_calls < AGENT_MAX_LLM_CALLS:
                 llm_calls += 1
                 response = await asyncio.to_thread(
                     self._call_gemini_generate,
@@ -355,6 +459,7 @@ class AgentOrchestrator:
                     tools_decl=tools_decl,
                     allow_tools=True,
                     simulate_429=simulate_429,
+                    system_instruction=system_instruction,
                 )
 
                 function_calls = getattr(response, "function_calls", None) or []
@@ -390,7 +495,7 @@ class AgentOrchestrator:
                     executed_signatures.add(sig)
                     steps_used += 1
 
-                    exec_result = await self._tool_executor(
+                    exec_result = await self._invoke_tool_executor(
                         t_name,
                         t_args,
                         user_role=user_role,
@@ -399,6 +504,7 @@ class AgentOrchestrator:
                         retrieval_mode=retrieval_mode,
                         top_k=top_k,
                         auth_token=auth_token,
+                        catalog_snapshot=catalog_snapshot,
                     )
 
                     tool_output = exec_result.get("tool_output", {})
@@ -422,7 +528,7 @@ class AgentOrchestrator:
                         )
                     )
 
-                    if steps_used >= MAX_AGENT_STEPS:
+                    if steps_used >= effective_max_steps:
                         break
 
                 if function_response_parts:
@@ -433,7 +539,7 @@ class AgentOrchestrator:
                         )
                     )
 
-                if duplicate_detected or steps_used >= MAX_AGENT_STEPS:
+                if duplicate_detected or steps_used >= effective_max_steps:
                     # Bước tổng hợp cuối cùng (không cho gọi thêm tool) nếu vẫn còn ngân sách LLM call
                     if llm_calls < AGENT_MAX_LLM_CALLS:
                         llm_calls += 1
@@ -443,6 +549,7 @@ class AgentOrchestrator:
                             tools_decl=tools_decl,
                             allow_tools=False,
                             simulate_429=simulate_429,
+                            system_instruction=system_instruction,
                         )
                         final_reply = (getattr(synth_response, "text", None) or "").strip()
                     break
@@ -503,6 +610,8 @@ class AgentOrchestrator:
         auth_token: Optional[str] = None,
         simulate_429: bool = False,
         agent_enabled_override: Optional[bool] = None,
+        client_key: Optional[str] = None,
+        catalog_snapshot: Optional[Dict[str, Any]] = None,
     ) -> AsyncGenerator[Dict[str, Any], None]:
         """
         Sinh chuỗi sự kiện SSE mở rộng cho Agent:
@@ -526,7 +635,8 @@ class AgentOrchestrator:
                 yield ev
             return
 
-        quota_ok, quota_reason = check_and_consume_agent_quota(user_id)
+        quota_key = user_id or client_key or "anonymous_guest"
+        quota_ok, quota_reason = check_and_consume_agent_quota(quota_key)
         if not quota_ok:
             async for ev in self._stream_rag_fallback(
                 message=message,
@@ -541,6 +651,9 @@ class AgentOrchestrator:
                 yield ev
             return
 
+        normalized_role = (user_role or "guest").strip().lower()
+        effective_max_steps = min(MAX_AGENT_STEPS, 2) if normalized_role == "guest" else MAX_AGENT_STEPS
+        system_instruction = build_agent_system_instruction(user_role)
         tools_decl = get_allowed_tools_for_role(user_role)
         contents = self._build_contents(message, history)
 
@@ -552,7 +665,7 @@ class AgentOrchestrator:
         final_reply = ""
 
         try:
-            while steps_used < MAX_AGENT_STEPS and llm_calls < AGENT_MAX_LLM_CALLS:
+            while steps_used < effective_max_steps and llm_calls < AGENT_MAX_LLM_CALLS:
                 llm_calls += 1
                 response = await asyncio.to_thread(
                     self._call_gemini_generate,
@@ -560,6 +673,7 @@ class AgentOrchestrator:
                     tools_decl=tools_decl,
                     allow_tools=True,
                     simulate_429=simulate_429,
+                    system_instruction=system_instruction,
                 )
 
                 function_calls = getattr(response, "function_calls", None) or []
@@ -603,7 +717,7 @@ class AgentOrchestrator:
                         }
                     }
 
-                    exec_result = await self._tool_executor(
+                    exec_result = await self._invoke_tool_executor(
                         t_name,
                         t_args,
                         user_role=user_role,
@@ -612,6 +726,7 @@ class AgentOrchestrator:
                         retrieval_mode=retrieval_mode,
                         top_k=top_k,
                         auth_token=auth_token,
+                        catalog_snapshot=catalog_snapshot,
                     )
 
                     # Phát sự kiện hoàn tất công cụ
@@ -643,7 +758,7 @@ class AgentOrchestrator:
                         )
                     )
 
-                    if steps_used >= MAX_AGENT_STEPS:
+                    if steps_used >= effective_max_steps:
                         break
 
                 if function_response_parts:
@@ -654,7 +769,7 @@ class AgentOrchestrator:
                         )
                     )
 
-                if duplicate_detected or steps_used >= MAX_AGENT_STEPS:
+                if duplicate_detected or steps_used >= effective_max_steps:
                     if llm_calls < AGENT_MAX_LLM_CALLS:
                         llm_calls += 1
                         synth_response = await asyncio.to_thread(
@@ -663,6 +778,7 @@ class AgentOrchestrator:
                             tools_decl=tools_decl,
                             allow_tools=False,
                             simulate_429=simulate_429,
+                            system_instruction=system_instruction,
                         )
                         final_reply = (getattr(synth_response, "text", None) or "").strip()
                     break

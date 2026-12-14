@@ -56,8 +56,108 @@ STUDENT_NAVIGATE_ROUTES: Dict[str, Dict[str, str]] = {
     },
 }
 
-STUDENT_TOOL_NAMES: Tuple[str, ...] = (
+# Bảng ánh xạ route_key cố định cho tài khoản trải nghiệm miễn phí (guest_student)
+GUEST_STUDENT_NAVIGATE_ROUTES: Dict[str, Dict[str, str]] = {
+    "guest_dashboard": {
+        "route": "/dashboard",
+        "label": "Trang tổng quan trải nghiệm",
+    },
+    "guest_tests": {
+        "route": "/student/tests",
+        "label": "Phòng thi thử IELTS miễn phí",
+    },
+    "guest_flashcards": {
+        "route": "/student/flashcards",
+        "label": "Flashcard FSRS",
+    },
+    "guest_pronunciation": {
+        "route": "/student/pronunciation",
+        "label": "Luyện phát âm IPA",
+    },
+    "guest_messages": {
+        "route": "/messages",
+        "label": "Tin nhắn & Trợ lý AI",
+    },
+}
+
+# Bảng ánh xạ route_key cố định cho Giáo viên / Trợ giảng (đã đối chiếu navigation.config.tsx & router.tsx)
+TEACHER_NAVIGATE_ROUTES: Dict[str, Dict[str, str]] = {
+    "teacher_dashboard": {
+        "route": "/dashboard",
+        "label": "Bảng điều khiển giảng dạy",
+    },
+    "teacher_classes": {
+        "route": "/teacher/classes",
+        "label": "Các lớp giảng dạy",
+    },
+    "teacher_schedule": {
+        "route": "/teacher/schedule",
+        "label": "Lịch dạy của tôi",
+    },
+    "teacher_tests": {
+        "route": "/teacher/tests",
+        "label": "Quản lý đề thi & Chấm bài",
+    },
+    "teacher_messages": {
+        "route": "/messages",
+        "label": "Tin nhắn trao đổi",
+    },
+}
+
+# Bảng ánh xạ route_key cố định cho Quản trị viên (đã đối chiếu navigation.config.tsx & router.tsx)
+ADMIN_NAVIGATE_ROUTES: Dict[str, Dict[str, str]] = {
+    "admin_dashboard": {
+        "route": "/dashboard",
+        "label": "Tổng quan quản trị",
+    },
+    "admin_leads": {
+        "route": "/admin/leads",
+        "label": "Quản lý học viên tiềm năng (Leads)",
+    },
+    "admin_courses": {
+        "route": "/admin/courses",
+        "label": "Quản lý khóa học",
+    },
+    "admin_classes": {
+        "route": "/admin/classes",
+        "label": "Quản lý lớp học",
+    },
+    "admin_users": {
+        "route": "/admin/users",
+        "label": "Quản lý người dùng",
+    },
+    "admin_chatbot_documents": {
+        "route": "/admin/system/chatbot-documents",
+        "label": "Quản lý tài liệu Chatbot RAG",
+    },
+    "admin_messages": {
+        "route": "/messages",
+        "label": "Tin nhắn trung tâm",
+    },
+}
+
+
+def get_allowed_routes_for_role(user_role: str) -> Dict[str, Dict[str, str]]:
+    """Trả về bảng route được phép điều hướng theo vai trò người dùng."""
+    normalized_role = (user_role or "guest").strip().lower()
+    if normalized_role == "student":
+        return STUDENT_NAVIGATE_ROUTES
+    if normalized_role == "guest_student":
+        return GUEST_STUDENT_NAVIGATE_ROUTES
+    if normalized_role in ("teacher", "ta"):
+        return TEACHER_NAVIGATE_ROUTES
+    if normalized_role in ("office_admin", "center_admin", "system_admin"):
+        return ADMIN_NAVIGATE_ROUTES
+    return {}
+
+
+PUBLIC_TOOL_NAMES: Tuple[str, ...] = (
     "search_knowledge",
+    "get_active_courses",
+    "get_open_classes",
+)
+
+STUDENT_ONLY_TOOL_NAMES: Tuple[str, ...] = (
     "navigate",
     "get_my_classes",
     "get_schedule",
@@ -67,8 +167,71 @@ STUDENT_TOOL_NAMES: Tuple[str, ...] = (
     "set_target_band",
 )
 
+ROLE_TOOL_MATRIX: Dict[str, Tuple[str, ...]] = {
+    "guest": PUBLIC_TOOL_NAMES,
+    "guest_student": PUBLIC_TOOL_NAMES + (
+        "navigate",
+        "get_my_quota_status",
+        "get_my_test_attempts_summary",
+        "get_my_flashcard_progress",
+    ),
+    "student": PUBLIC_TOOL_NAMES + STUDENT_ONLY_TOOL_NAMES + (
+        "get_my_quota_status",
+        "get_my_test_attempts_summary",
+        "get_my_flashcard_progress",
+        "get_my_invoices_summary",
+        "get_my_roadmap_today",
+    ),
+    "teacher": PUBLIC_TOOL_NAMES + (
+        "navigate",
+        "get_teaching_schedule",
+        "get_pending_grading_count",
+    ),
+    "ta": PUBLIC_TOOL_NAMES + (
+        "navigate",
+        "get_teaching_schedule",
+        "get_pending_grading_count",
+    ),
+    "office_admin": PUBLIC_TOOL_NAMES + (
+        "navigate",
+        "get_center_operations_summary",
+    ),
+    "center_admin": PUBLIC_TOOL_NAMES + (
+        "navigate",
+        "get_center_operations_summary",
+    ),
+    "system_admin": PUBLIC_TOOL_NAMES + (
+        "navigate",
+        "get_center_operations_summary",
+    ),
+}
+
+STUDENT_TOOL_NAMES: Tuple[str, ...] = ROLE_TOOL_MATRIX["student"]
+
+COURSE_LEVEL_ENUM: Tuple[str, ...] = (
+    "beginner",
+    "elementary",
+    "intermediate",
+    "upper_intermediate",
+    "advanced",
+    "proficiency",
+)
+
+COURSE_TYPE_ENUM: Tuple[str, ...] = (
+    "general_english",
+    "ielts",
+    "toeic",
+    "toefl",
+    "business",
+    "conversation",
+    "grammar",
+    "writing",
+)
+
 TOOL_STATUS_LABELS: Dict[str, str] = {
     "search_knowledge": "Đang tra cứu cẩm nang & quy chế trung tâm...",
+    "get_active_courses": "Đang kiểm tra danh sách khóa học hiện có...",
+    "get_open_classes": "Đang kiểm tra các lớp đang mở tuyển sinh...",
     "navigate": "Đang chuẩn bị điều hướng trang...",
     "get_my_classes": "Đang tra cứu danh sách lớp học của bạn...",
     "get_schedule": "Đang kiểm tra lịch học cá nhân...",
@@ -76,6 +239,14 @@ TOOL_STATUS_LABELS: Dict[str, str] = {
     "get_unread_notifications": "Đang kiểm tra thông báo chưa đọc...",
     "summarize_class_posts": "Đang tổng hợp bài đăng gần đây của lớp...",
     "set_target_band": "Đang cập nhật điểm IELTS mục tiêu của bạn...",
+    "get_my_quota_status": "Đang kiểm tra hạn mức sử dụng tính năng AI của bạn...",
+    "get_my_test_attempts_summary": "Đang tổng hợp lịch sử làm bài kiểm tra của bạn...",
+    "get_my_flashcard_progress": "Đang kiểm tra tiến độ học Flashcard FSRS của bạn...",
+    "get_my_invoices_summary": "Đang kiểm tra tình trạng hóa đơn & học phí của bạn...",
+    "get_my_roadmap_today": "Đang tra cứu lộ trình học cá nhân hóa hôm nay...",
+    "get_teaching_schedule": "Đang kiểm tra lịch giảng dạy của thầy/cô...",
+    "get_pending_grading_count": "Đang kiểm tra số bài thi tự luận chờ chấm...",
+    "get_center_operations_summary": "Đang tổng hợp chỉ số vận hành trung tâm...",
 }
 
 DOC_TITLE_MAP: Dict[str, str] = {
@@ -153,10 +324,15 @@ def format_rag_citations(retrieved_items: List[Dict[str, Any]]) -> List[Dict[str
     return citations
 
 
-def build_student_function_declarations() -> List[types.FunctionDeclaration]:
+def build_all_function_declarations(user_role: str = "student") -> List[types.FunctionDeclaration]:
     """
-    Khai báo schema công cụ (FunctionDeclaration) chuẩn Gemini SDK (`google-genai`).
+    Khai báo đầy đủ schema công cụ (FunctionDeclaration) chuẩn Gemini SDK (`google-genai`).
+    Bảng `route_key` của `navigate` được chọn động theo vai trò người dùng.
     """
+    allowed_routes = get_allowed_routes_for_role(user_role) or STUDENT_NAVIGATE_ROUTES
+    route_desc_items = ", ".join(
+        f"{k} ({v['label']})" for k, v in allowed_routes.items()
+    )
     return [
         types.FunctionDeclaration(
             name="search_knowledge",
@@ -186,28 +362,73 @@ def build_student_function_declarations() -> List[types.FunctionDeclaration]:
             },
         ),
         types.FunctionDeclaration(
+            name="get_active_courses",
+            description=(
+                "Lấy danh sách các khóa học đang hoạt động thực tế trên hệ thống (số lượng khóa học, tên khóa, "
+                "trình độ, loại khóa, thời lượng, học phí và số lớp đang mở tuyển sinh)."
+            ),
+            parameters_json_schema={
+                "type": "object",
+                "properties": {
+                    "level": {
+                        "type": "string",
+                        "enum": list(COURSE_LEVEL_ENUM),
+                        "description": "Lọc theo trình độ khóa học (tùy chọn).",
+                    },
+                    "course_type": {
+                        "type": "string",
+                        "enum": list(COURSE_TYPE_ENUM),
+                        "description": "Lọc theo loại khóa học (tùy chọn).",
+                    },
+                    "keyword": {
+                        "type": "string",
+                        "description": "Từ khóa tìm theo tên hoặc mô tả khóa học (tùy chọn).",
+                    },
+                },
+            },
+        ),
+        types.FunctionDeclaration(
+            name="get_open_classes",
+            description=(
+                "Lấy danh sách các lớp học đang mở tuyển sinh trên hệ thống (lịch khai giảng, hình thức online/offline, "
+                "học phí, sĩ số tối đa và số chỗ trống còn lại)."
+            ),
+            parameters_json_schema={
+                "type": "object",
+                "properties": {
+                    "course_id": {
+                        "type": "string",
+                        "description": "UUID khóa học cần xem các lớp đang mở (tùy chọn).",
+                    },
+                    "level": {
+                        "type": "string",
+                        "enum": list(COURSE_LEVEL_ENUM),
+                        "description": "Lọc theo trình độ khóa học (tùy chọn).",
+                    },
+                    "is_online": {
+                        "type": "boolean",
+                        "description": "Lọc lớp học trực tuyến (true) hoặc trực tiếp tại trung tâm (false) (tùy chọn).",
+                    },
+                    "keyword": {
+                        "type": "string",
+                        "description": "Từ khóa tìm theo tên lớp hoặc tên khóa học (tùy chọn).",
+                    },
+                },
+            },
+        ),
+        types.FunctionDeclaration(
             name="navigate",
             description=(
-                "Điều hướng học viên sang một trang chức năng cụ thể trong cổng Học viên (Student Portal) "
-                "khi học viên yêu cầu mở trang hoặc chuyển trang."
+                "Điều hướng người dùng sang một trang chức năng được phép trên cổng học tập "
+                "khi người dùng yêu cầu mở trang hoặc chuyển trang."
             ),
             parameters_json_schema={
                 "type": "object",
                 "properties": {
                     "route_key": {
                         "type": "string",
-                        "enum": list(STUDENT_NAVIGATE_ROUTES.keys()),
-                        "description": (
-                            "Mã định danh trang đích: "
-                            "student_dashboard (trang chủ học viên), "
-                            "student_flashcards (học từ vựng flashcard), "
-                            "student_roadmap (lộ trình học), "
-                            "student_tests (luyện thi & kiểm tra), "
-                            "student_class (lớp học & lịch học), "
-                            "student_invoices (hóa đơn & học phí), "
-                            "student_notifications (thông báo), "
-                            "student_messages (tin nhắn)."
-                        ),
+                        "enum": list(allowed_routes.keys()),
+                        "description": f"Mã định danh trang đích: {route_desc_items}.",
                     }
                 },
                 "required": ["route_key"],
@@ -299,18 +520,109 @@ def build_student_function_declarations() -> List[types.FunctionDeclaration]:
                 "required": ["target_band"],
             },
         ),
+        types.FunctionDeclaration(
+            name="get_my_quota_status",
+            description=(
+                "Kiểm tra hạn mức sử dụng miễn phí/hằng ngày hiện tại của tài khoản "
+                "(AI Chatbot, chấm bài AI, phát âm IPA, Flashcard AI, bộ thẻ Flashcard, Adaptive Quiz) mà không tiêu tốn lượt."
+            ),
+            parameters_json_schema={
+                "type": "object",
+                "properties": {},
+            },
+        ),
+        types.FunctionDeclaration(
+            name="get_my_test_attempts_summary",
+            description="Lấy tóm tắt lịch sử và kết quả các lượt làm bài thi thử / bài kiểm tra gần đây của người dùng.",
+            parameters_json_schema={
+                "type": "object",
+                "properties": {
+                    "limit": {
+                        "type": "integer",
+                        "description": "Số lượt thi gần nhất cần lấy (1 đến 10, mặc định 5).",
+                    },
+                },
+            },
+        ),
+        types.FunctionDeclaration(
+            name="get_my_flashcard_progress",
+            description="Lấy tiến độ học từ vựng Flashcard FSRS cá nhân (số bộ thẻ, tổng thẻ, thẻ đã ôn, thẻ đến hạn ôn hôm nay, thẻ gắn sao).",
+            parameters_json_schema={
+                "type": "object",
+                "properties": {},
+            },
+        ),
+        types.FunctionDeclaration(
+            name="get_my_invoices_summary",
+            description="Lấy tóm tắt hóa đơn và học phí của học viên chính thức (số hóa đơn chờ thanh toán, tổng tiền chờ thanh toán, số đã thanh toán).",
+            parameters_json_schema={
+                "type": "object",
+                "properties": {
+                    "limit": {
+                        "type": "integer",
+                        "description": "Số hóa đơn gần nhất cần lấy (1 đến 10, mặc định 10).",
+                    },
+                },
+            },
+        ),
+        types.FunctionDeclaration(
+            name="get_my_roadmap_today",
+            description="Lấy lộ trình học tập cá nhân hóa mới nhất và gợi ý luyện tập hôm nay của học viên chính thức.",
+            parameters_json_schema={
+                "type": "object",
+                "properties": {},
+            },
+        ),
+        types.FunctionDeclaration(
+            name="get_teaching_schedule",
+            description="Lấy lịch giảng dạy cá nhân của giáo viên hoặc trợ giảng trong khoảng ngày (mặc định 7 ngày tới).",
+            parameters_json_schema={
+                "type": "object",
+                "properties": {
+                    "date_from": {
+                        "type": "string",
+                        "description": "Ngày bắt đầu định dạng YYYY-MM-DD (tùy chọn).",
+                    },
+                    "date_to": {
+                        "type": "string",
+                        "description": "Ngày kết thúc định dạng YYYY-MM-DD (tùy chọn).",
+                    },
+                },
+            },
+        ),
+        types.FunctionDeclaration(
+            name="get_pending_grading_count",
+            description="Lấy số lượng bài thi đã nộp có câu hỏi tự luận (Writing/Speaking) đang chờ giáo viên/trợ giảng chấm điểm.",
+            parameters_json_schema={
+                "type": "object",
+                "properties": {},
+            },
+        ),
+        types.FunctionDeclaration(
+            name="get_center_operations_summary",
+            description="Lấy báo cáo tổng hợp chỉ số vận hành trung tâm dạng aggregate (số khóa học, lớp mở, lớp đang dạy, tỷ lệ lấp đầy, leads mới, học viên hoạt động — không chứa PII hay lương).",
+            parameters_json_schema={
+                "type": "object",
+                "properties": {},
+            },
+        ),
     ]
+
+
+def build_student_function_declarations() -> List[types.FunctionDeclaration]:
+    """Backward-compatible helper returning all declarations allowed for student role."""
+    decl_by_name = {d.name: d for d in build_all_function_declarations(user_role="student")}
+    return [decl_by_name[name] for name in STUDENT_TOOL_NAMES if name in decl_by_name]
 
 
 def get_allowed_tools_for_role(user_role: str) -> List[types.FunctionDeclaration]:
     """
-    Phase 1 (Sprint 6): Chỉ cấp bộ công cụ Agent cho vai trò `student`.
-    Các vai trò khác trả về danh sách rỗng để đi qua luồng RAG chat tiêu chuẩn.
+    Trả về danh sách FunctionDeclaration được cấp phép theo ROLE_TOOL_MATRIX cho cả 8 vai trò.
     """
     normalized_role = (user_role or "guest").strip().lower()
-    if normalized_role != "student":
-        return []
-    return build_student_function_declarations()
+    allowed_names = ROLE_TOOL_MATRIX.get(normalized_role, PUBLIC_TOOL_NAMES)
+    decl_by_name = {d.name: d for d in build_all_function_declarations(user_role=normalized_role)}
+    return [decl_by_name[name] for name in allowed_names if name in decl_by_name]
 
 
 async def _call_backend_agent_tool(
@@ -320,12 +632,13 @@ async def _call_backend_agent_tool(
     method: str = "GET",
     user_id: Optional[str] = None,
     auth_token: Optional[str] = None,
+    require_auth: bool = True,
 ) -> Dict[str, Any]:
     """
     Gọi sang cổng nội bộ của `tungtung-be` (`/api/v1/chatbot/agent-tools/{tool_endpoint}`)
-    để truy vấn hoặc cập nhật dữ liệu học viên theo đúng `user_id` của phiên đăng nhập.
+    để truy vấn hoặc cập nhật dữ liệu.
     """
-    if not user_id and not auth_token:
+    if require_auth and not user_id and not auth_token:
         return {
             "status": "unauthorized",
             "message": "Vui lòng đăng nhập tài khoản học viên để tra cứu dữ liệu cá nhân.",
@@ -360,8 +673,79 @@ async def _call_backend_agent_tool(
     except Exception as exc:
         return {
             "status": "error",
-            "message": f"Kết nối tới dịch vụ dữ liệu học viên tạm thời gián đoạn: {str(exc)}",
+            "message": f"Kết nối tới dịch vụ dữ liệu tạm thời gián đoạn: {str(exc)}",
         }
+
+
+def _filter_courses_snapshot(
+    courses: List[Dict[str, Any]],
+    *,
+    total_active_courses: Optional[int] = None,
+    level: Optional[str] = None,
+    course_type: Optional[str] = None,
+    keyword: Optional[str] = None,
+) -> Dict[str, Any]:
+    filtered = list(courses)
+    if level:
+        norm_level = str(level).strip().lower()
+        filtered = [c for c in filtered if str(c.get("level") or "").lower() == norm_level]
+    if course_type:
+        norm_type = str(course_type).strip().lower()
+        filtered = [c for c in filtered if str(c.get("course_type") or "").lower() == norm_type]
+    if keyword:
+        kw = str(keyword).strip().lower()
+        if kw:
+            filtered = [
+                c
+                for c in filtered
+                if kw in str(c.get("name") or "").lower()
+                or kw in str(c.get("description") or "").lower()
+            ]
+    return {
+        "status": "ok",
+        "total_active_courses": total_active_courses if isinstance(total_active_courses, int) else len(courses),
+        "matched_count": len(filtered),
+        "courses": filtered,
+    }
+
+
+def _filter_open_classes_snapshot(
+    classes: List[Dict[str, Any]],
+    *,
+    total_open_classes: Optional[int] = None,
+    course_id: Optional[str] = None,
+    level: Optional[str] = None,
+    is_online: Optional[Any] = None,
+    keyword: Optional[str] = None,
+) -> Dict[str, Any]:
+    filtered = list(classes)
+    if course_id:
+        target_cid = str(course_id).strip()
+        filtered = [cls for cls in filtered if str(cls.get("course_id") or "") == target_cid]
+    if level:
+        norm_level = str(level).strip().lower()
+        filtered = [cls for cls in filtered if str(cls.get("course_level") or "").lower() == norm_level]
+    if is_online is not None:
+        if isinstance(is_online, str):
+            norm_online = is_online.strip().lower() in ("true", "1", "yes")
+        else:
+            norm_online = bool(is_online)
+        filtered = [cls for cls in filtered if bool(cls.get("is_online")) is norm_online]
+    if keyword:
+        kw = str(keyword).strip().lower()
+        if kw:
+            filtered = [
+                cls
+                for cls in filtered
+                if kw in str(cls.get("name") or "").lower()
+                or kw in str(cls.get("course_name") or "").lower()
+            ]
+    return {
+        "status": "ok",
+        "total_open_classes": total_open_classes if isinstance(total_open_classes, int) else len(classes),
+        "matched_count": len(filtered),
+        "classes": filtered,
+    }
 
 
 async def execute_agent_tool(
@@ -374,6 +758,7 @@ async def execute_agent_tool(
     retrieval_mode: RetrievalMode = "hybrid_rerank",
     top_k: int = 4,
     auth_token: Optional[str] = None,
+    catalog_snapshot: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """
     Thực thi một công cụ Agent và trả về kết quả có cấu trúc:
@@ -384,7 +769,8 @@ async def execute_agent_tool(
     }
     """
     normalized_role = (user_role or "guest").strip().lower()
-    if normalized_role != "student" or tool_name not in STUDENT_TOOL_NAMES:
+    allowed_tools = ROLE_TOOL_MATRIX.get(normalized_role, PUBLIC_TOOL_NAMES)
+    if tool_name not in allowed_tools:
         return {
             "tool_output": {
                 "status": "forbidden",
@@ -453,16 +839,72 @@ async def execute_agent_tool(
             "ui_action": None,
         }
 
+    # 1B. Công cụ danh mục khóa học công khai (get_active_courses)
+    if tool_name == "get_active_courses":
+        level = tool_args.get("level")
+        course_type = tool_args.get("course_type")
+        keyword = tool_args.get("keyword")
+        if isinstance(catalog_snapshot, dict) and isinstance(catalog_snapshot.get("courses"), list):
+            output = _filter_courses_snapshot(
+                catalog_snapshot["courses"],
+                total_active_courses=catalog_snapshot.get("total_active_courses"),
+                level=level,
+                course_type=course_type,
+                keyword=keyword,
+            )
+            return {"tool_output": output, "sources": [], "ui_action": None}
+
+        data = await _call_backend_agent_tool(
+            "public/courses",
+            params={
+                "level": level,
+                "course_type": course_type,
+                "keyword": keyword,
+            },
+            require_auth=False,
+        )
+        return {"tool_output": data, "sources": [], "ui_action": None}
+
+    # 1C. Công cụ danh sách lớp đang mở tuyển sinh công khai (get_open_classes)
+    if tool_name == "get_open_classes":
+        course_id = tool_args.get("course_id")
+        level = tool_args.get("level")
+        is_online = tool_args.get("is_online")
+        keyword = tool_args.get("keyword")
+        if isinstance(catalog_snapshot, dict) and isinstance(catalog_snapshot.get("open_classes"), list):
+            output = _filter_open_classes_snapshot(
+                catalog_snapshot["open_classes"],
+                total_open_classes=catalog_snapshot.get("total_open_classes"),
+                course_id=course_id,
+                level=level,
+                is_online=is_online,
+                keyword=keyword,
+            )
+            return {"tool_output": output, "sources": [], "ui_action": None}
+
+        data = await _call_backend_agent_tool(
+            "public/open-classes",
+            params={
+                "course_id": course_id,
+                "level": level,
+                "is_online": is_online,
+                "keyword": keyword,
+            },
+            require_auth=False,
+        )
+        return {"tool_output": data, "sources": [], "ui_action": None}
+
     # 2. Công cụ điều hướng giao diện (navigate)
     if tool_name == "navigate":
         route_key = str(tool_args.get("route_key") or "").strip()
-        target = STUDENT_NAVIGATE_ROUTES.get(route_key)
+        allowed_routes = get_allowed_routes_for_role(normalized_role)
+        target = allowed_routes.get(route_key)
         if not target:
             return {
                 "tool_output": {
                     "status": "invalid_route_key",
-                    "allowed_route_keys": list(STUDENT_NAVIGATE_ROUTES.keys()),
-                    "message": f"Mã trang '{route_key}' không hợp lệ.",
+                    "allowed_route_keys": list(allowed_routes.keys()),
+                    "message": f"Mã trang '{route_key}' không hợp lệ hoặc không khả dụng cho vai trò hiện tại.",
                 },
                 "sources": [],
                 "ui_action": None,
@@ -567,6 +1009,101 @@ async def execute_agent_tool(
             method="PUT",
             user_id=user_id,
             auth_token=auth_token,
+        )
+        return {"tool_output": data, "sources": [], "ui_action": None}
+
+    # 4. Phase B: Công cụ tiến độ cá nhân (Freemium & Học viên chính thức)
+    if tool_name == "get_my_quota_status":
+        data = await _call_backend_agent_tool(
+            "me/quota-status",
+            params={},
+            user_id=user_id,
+            auth_token=auth_token,
+            require_auth=True,
+        )
+        return {"tool_output": data, "sources": [], "ui_action": None}
+
+    if tool_name == "get_my_test_attempts_summary":
+        try:
+            raw_limit = int(tool_args.get("limit") or 5)
+        except (TypeError, ValueError):
+            raw_limit = 5
+        limit = min(max(raw_limit, 1), 10)
+        data = await _call_backend_agent_tool(
+            "me/test-attempts",
+            params={"limit": limit},
+            user_id=user_id,
+            auth_token=auth_token,
+            require_auth=True,
+        )
+        return {"tool_output": data, "sources": [], "ui_action": None}
+
+    if tool_name == "get_my_flashcard_progress":
+        data = await _call_backend_agent_tool(
+            "me/flashcard-progress",
+            params={},
+            user_id=user_id,
+            auth_token=auth_token,
+            require_auth=True,
+        )
+        return {"tool_output": data, "sources": [], "ui_action": None}
+
+    if tool_name == "get_my_invoices_summary":
+        try:
+            raw_limit = int(tool_args.get("limit") or 10)
+        except (TypeError, ValueError):
+            raw_limit = 10
+        limit = min(max(raw_limit, 1), 10)
+        data = await _call_backend_agent_tool(
+            "me/invoices-summary",
+            params={"limit": limit},
+            user_id=user_id,
+            auth_token=auth_token,
+            require_auth=True,
+        )
+        return {"tool_output": data, "sources": [], "ui_action": None}
+
+    if tool_name == "get_my_roadmap_today":
+        data = await _call_backend_agent_tool(
+            "me/roadmap-today",
+            params={},
+            user_id=user_id,
+            auth_token=auth_token,
+            require_auth=True,
+        )
+        return {"tool_output": data, "sources": [], "ui_action": None}
+
+    # 5. Phase C: Công cụ vận hành Giáo viên / Trợ giảng & Quản trị viên
+    if tool_name == "get_teaching_schedule":
+        data = await _call_backend_agent_tool(
+            "teacher/schedule",
+            params={
+                "date_from": tool_args.get("date_from"),
+                "date_to": tool_args.get("date_to"),
+            },
+            user_id=user_id,
+            auth_token=auth_token,
+            require_auth=True,
+        )
+        return {"tool_output": data, "sources": [], "ui_action": None}
+
+    if tool_name == "get_pending_grading_count":
+        data = await _call_backend_agent_tool(
+            "teacher/pending-grading",
+            params={},
+            user_id=user_id,
+            auth_token=auth_token,
+            require_auth=True,
+        )
+        return {"tool_output": data, "sources": [], "ui_action": None}
+
+    if tool_name == "get_center_operations_summary":
+        data = await _call_backend_agent_tool(
+            "admin/operations-summary",
+            params={},
+            user_id=user_id,
+            auth_token=auth_token,
+            require_auth=True,
         )
         return {"tool_output": data, "sources": [], "ui_action": None}
 

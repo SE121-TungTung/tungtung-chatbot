@@ -29,7 +29,10 @@ from app.agent.orchestrator import (
     reset_agent_quota_for_user,
 )
 from app.agent.tools import (
+    PUBLIC_TOOL_NAMES,
+    ROLE_TOOL_MATRIX,
     STUDENT_NAVIGATE_ROUTES,
+    STUDENT_TOOL_NAMES,
     execute_agent_tool,
     get_allowed_tools_for_role,
 )
@@ -275,7 +278,7 @@ async def test_ac3_429_and_quota_fallback_to_rag():
 
 
 async def test_ac4_feature_flag_and_role_scoping():
-    print("\n--- [AC4] Kiểm tra cờ AGENT_ENABLED=False và giới hạn vai trò chỉ cho Student ---")
+    print("\n--- [AC4] Kiểm tra cờ AGENT_ENABLED=False, Role-Aware Tool Matrix, client_key & get_active_courses ---")
     reset_agent_quota_for_user()
 
     dummy_rag = DummyRAGProvider()
@@ -295,16 +298,112 @@ async def test_ac4_feature_flag_and_role_scoping():
     assert res_flag_off["fallback_reason"] == "role_or_flag_rag_mode"
     print(f"  [PASS] Khi AGENT_ENABLED=False: mode={res_flag_off['mode']}")
 
-    # 4B: Các vai trò teacher, office_admin, guest -> không cấp tool Agent và đi qua RAG truyền thống
-    for non_student_role in ("teacher", "office_admin", "center_admin", "guest"):
-        assert get_allowed_tools_for_role(non_student_role) == []
-        res_role = await orch.run_turn(
-            message="Quy định xếp lịch dạy thay như thế nào?",
-            user_role=non_student_role,
-            user_id=f"user-{non_student_role}",
+    # 4B: Role-Aware Tool Matrix cho cả 8 vai trò
+    guest_decls = get_allowed_tools_for_role("guest")
+    assert tuple(d.name for d in guest_decls) == PUBLIC_TOOL_NAMES
+    assert orch.should_use_agent("guest", agent_enabled=True) is True
+
+    for role_name in ("guest_student", "teacher", "ta", "office_admin", "center_admin", "system_admin"):
+        assert role_name in ROLE_TOOL_MATRIX
+        decls = get_allowed_tools_for_role(role_name)
+        assert tuple(d.name for d in decls) == ROLE_TOOL_MATRIX[role_name]
+        assert orch.should_use_agent(role_name, agent_enabled=True) is True
+
+    student_decls = get_allowed_tools_for_role("student")
+    assert tuple(d.name for d in student_decls) == STUDENT_TOOL_NAMES
+
+    # Guest bị từ chối (forbidden) khi cố gọi các tool cá nhân học viên
+    for forbidden_tool in ("get_my_classes", "set_target_band"):
+        res_forbidden = await execute_agent_tool(
+            forbidden_tool,
+            {"target_band": 7.5} if forbidden_tool == "set_target_band" else {},
+            user_role="guest",
         )
-        assert res_role["mode"] == "rag_fallback"
-    print("  [PASS] Các vai trò teacher, office_admin, center_admin, guest giữ nguyên luồng RAG truyền thống.")
+        assert res_forbidden["tool_output"]["status"] == "forbidden"
+
+    # 4C: Cô lập hạn mức theo client_key cho khách vãng lai chưa đăng nhập
+    reset_agent_quota_for_user()
+    for _ in range(cfg.AGENT_USER_RPM_LIMIT):
+        ok, _ = check_and_consume_agent_quota("ip:client_a")
+        assert ok is True
+    ok_a_after, reason_a = check_and_consume_agent_quota("ip:client_a")
+    assert ok_a_after is False and reason_a == "user_rpm_exceeded"
+    ok_b, _ = check_and_consume_agent_quota("ip:client_b")
+    assert ok_b is True
+
+    orch_quota = AgentOrchestrator(
+        llm_provider=DummyRAGProvider(),
+        genai_client=ScriptedGenAIClient([FakeGenAIResponse(text="Agent reply")]),
+    )
+    res_client_a_limited = await orch_quota.run_turn(
+        message="Hiện hệ thống có bao nhiêu khóa học?",
+        user_role="guest",
+        user_id=None,
+        client_key="ip:client_a",
+    )
+    assert res_client_a_limited["mode"] == "rag_fallback"
+    assert res_client_a_limited["fallback_reason"] == "user_rpm_exceeded"
+
+    # 4D: Khách hỏi "Hiện hệ thống có bao nhiêu khóa học?" -> gọi get_active_courses dùng catalog_snapshot
+    catalog_snapshot = {
+        "total_active_courses": 2,
+        "total_open_classes": 1,
+        "courses": [
+            {
+                "id": "c-1",
+                "name": "IELTS Foundation 3.5",
+                "description": "Khóa nền tảng IELTS",
+                "level": "beginner",
+                "course_type": "ielts",
+                "duration_hours": 48,
+                "fee_amount": 4500000.0,
+                "currency": "VND",
+                "open_class_count": 1,
+            },
+            {
+                "id": "c-2",
+                "name": "IELTS Intensive 6.5+",
+                "description": "Khóa luyện thi tăng tốc",
+                "level": "upper_intermediate",
+                "course_type": "ielts",
+                "duration_hours": 60,
+                "fee_amount": 8500000.0,
+                "currency": "VND",
+                "open_class_count": 0,
+            },
+        ],
+        "open_classes": [],
+    }
+    client_catalog = ScriptedGenAIClient(
+        [
+            FakeGenAIResponse(
+                function_calls=[
+                    FakeFunctionCall(name="get_active_courses", args={}),
+                ]
+            ),
+            FakeGenAIResponse(
+                text="Hiện hệ thống đang có 2 khóa học hoạt động là IELTS Foundation 3.5 và IELTS Intensive 6.5+."
+            ),
+        ]
+    )
+    orch_guest_catalog = AgentOrchestrator(
+        llm_provider=DummyRAGProvider(),
+        genai_client=client_catalog,
+    )
+    res_catalog = await orch_guest_catalog.run_turn(
+        message="Hiện hệ thống có bao nhiêu khóa học?",
+        user_role="guest",
+        user_id=None,
+        client_key="ip:client_catalog_test",
+        catalog_snapshot=catalog_snapshot,
+    )
+    assert res_catalog["mode"] == "agent"
+    assert res_catalog["steps_used"] == 1
+    assert res_catalog["tool_calls"] == [
+        {"tool": "get_active_courses", "args": {}, "status": "completed"}
+    ]
+    assert "2 khóa học" in res_catalog["reply"]
+    print("  [PASS] Role-Aware Tool Matrix, client_key isolation & get_active_courses với catalog_snapshot hoạt động chính xác.")
 
 
 async def test_ac5_sse_stream_events_and_no_pii_persistence():
