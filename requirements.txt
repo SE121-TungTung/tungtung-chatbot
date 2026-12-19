@@ -4,11 +4,8 @@ python-multipart
 pydantic
 google-genai
 httpx
-faiss-cpu
 sentence-transformers
 rank-bm25
-ragas
-datasets
 python-dotenv
 pypdf
 python-docx
