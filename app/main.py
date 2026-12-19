@@ -37,7 +37,12 @@ app = FastAPI(title="English Center Chatbot - Advanced RAG Service", lifespan=li
 @app.get("/")
 @app.get("/health")
 def read_root():
-    return {"status": "ok", "service": "TungTung Chatbot API (Hybrid Search + Reranker + RAGAs)"}
+    from app.rag.store import VECTOR_BACKEND_MODE
+    return {
+        "status": "ok",
+        "service": "TungTung Chatbot API (Hybrid Search + Reranker + Agent + RAGAs)",
+        "vector_store_mode": VECTOR_BACKEND_MODE,
+    }
 
 
 app.include_router(chat.router)

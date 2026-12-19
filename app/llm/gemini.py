@@ -66,6 +66,11 @@ class GeminiProvider(LLMProvider):
     def _get_client(self) -> Any:
         if self._client is not None:
             return self._client
+        from app.llm.loadtest_stub import SimulatedStreamGenAIClient, is_loadtest_simulated_llm_enabled
+
+        if is_loadtest_simulated_llm_enabled():
+            self._client = SimulatedStreamGenAIClient()
+            return self._client
         if not GEMINI_API_KEY:
             raise RuntimeError("Missing GEMINI_API_KEY for GeminiProvider")
         self._client = genai.Client(

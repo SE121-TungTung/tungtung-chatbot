@@ -1,0 +1,858 @@
+{
+  "benchmark_name": "Live E2E & SSE Response Time Benchmark (Full Stack)",
+  "executed_at": "2026-12-19T10:05:22.075399+00:00",
+  "be_url": "http://127.0.0.1:8000",
+  "chatbot_url": "http://127.0.0.1:8001",
+  "preflight": {
+    "chatbot_health": {
+      "status": 200,
+      "latency_ms": 16.6,
+      "body": {
+        "status": "ok",
+        "service": "TungTung Chatbot API (Hybrid Search + Reranker + Agent + RAGAs)",
+        "vector_store_mode": "local_disk"
+      }
+    },
+    "vector_store_status": {
+      "status": 200,
+      "latency_ms": 27.6,
+      "body": {
+        "status": "success",
+        "reconcile": {
+          "qdrant_documents": 23,
+          "restored_documents": 0,
+          "registry_total": 23
+        },
+        "backend_mode": "local_disk",
+        "qdrant_cloud_configured": false,
+        "qdrant_connected": true,
+        "collection": "tungtung_docs",
+        "embedding_model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+        "chunker_version": "v2.4_contextual_md",
+        "total_chunks": 61,
+        "active_documents": 23
+      }
+    },
+    "be_public_courses": {
+      "status": 200,
+      "latency_ms": 244.6,
+      "courses_count": 4
+    }
+  },
+  "summary_main_14": {
+    "total_cases": 14,
+    "passed_cases": 14,
+    "first_sse_ms": {
+      "count": 14,
+      "min": 10.9,
+      "mean": 1482.2,
+      "p50": 1500.3,
+      "p95": 2502.9,
+      "p99": 3280.9,
+      "max": 3475.4
+    },
+    "ttft_ms": {
+      "count": 14,
+      "min": 10.9,
+      "mean": 4562.1,
+      "p50": 3117.4,
+      "p95": 12466.0,
+      "p99": 23561.2,
+      "max": 26335.0
+    },
+    "total_ms": {
+      "count": 14,
+      "min": 11.4,
+      "mean": 5089.3,
+      "p50": 3828.3,
+      "p95": 12970.7,
+      "p99": 24380.3,
+      "max": 27232.7
+    }
+  },
+  "summary_llm_routes_only": {
+    "total_cases": 12,
+    "passed_cases": 12,
+    "first_sse_ms": {
+      "count": 12,
+      "min": 1179.0,
+      "mean": 1687.6,
+      "p50": 1530.5,
+      "p95": 2652.5,
+      "p99": 3310.8,
+      "max": 3475.4
+    },
+    "ttft_ms": {
+      "count": 12,
+      "min": 1980.3,
+      "mean": 5280.9,
+      "p50": 3550.3,
+      "p95": 14599.7,
+      "p99": 23987.9,
+      "max": 26335.0
+    },
+    "total_ms": {
+      "count": 12,
+      "min": 2139.8,
+      "mean": 5895.8,
+      "p50": 4282.4,
+      "p95": 15164.8,
+      "p99": 24819.1,
+      "max": 27232.7
+    }
+  },
+  "summary_by_group": {
+    "chitchat_fast_path": {
+      "total_cases": 2,
+      "passed_cases": 2,
+      "first_sse_ms": {
+        "count": 2,
+        "min": 10.9,
+        "mean": 249.3,
+        "p50": 249.3,
+        "p95": 463.9,
+        "p99": 482.9,
+        "max": 487.7
+      },
+      "ttft_ms": {
+        "count": 2,
+        "min": 10.9,
+        "mean": 249.3,
+        "p50": 249.3,
+        "p95": 463.9,
+        "p99": 482.9,
+        "max": 487.7
+      },
+      "total_ms": {
+        "count": 2,
+        "min": 11.4,
+        "mean": 249.8,
+        "p50": 249.8,
+        "p95": 464.5,
+        "p99": 483.5,
+        "max": 488.3
+      }
+    },
+    "public_rag": {
+      "total_cases": 2,
+      "passed_cases": 2,
+      "first_sse_ms": {
+        "count": 2,
+        "min": 1531.9,
+        "mean": 2503.7,
+        "p50": 2503.7,
+        "p95": 3378.2,
+        "p99": 3456.0,
+        "max": 3475.4
+      },
+      "ttft_ms": {
+        "count": 2,
+        "min": 2366.5,
+        "mean": 3430.6,
+        "p50": 3430.6,
+        "p95": 4388.3,
+        "p99": 4473.4,
+        "max": 4494.7
+      },
+      "total_ms": {
+        "count": 2,
+        "min": 4009.2,
+        "mean": 4552.0,
+        "p50": 4552.0,
+        "p95": 5040.6,
+        "p99": 5084.0,
+        "max": 5094.9
+      }
+    },
+    "public_db_tools": {
+      "total_cases": 2,
+      "passed_cases": 2,
+      "first_sse_ms": {
+        "count": 2,
+        "min": 1362.2,
+        "mean": 1485.0,
+        "p50": 1485.0,
+        "p95": 1595.5,
+        "p99": 1605.3,
+        "max": 1607.8
+      },
+      "ttft_ms": {
+        "count": 2,
+        "min": 1989.2,
+        "mean": 2157.9,
+        "p50": 2157.9,
+        "p95": 2309.8,
+        "p99": 2323.3,
+        "max": 2326.7
+      },
+      "total_ms": {
+        "count": 2,
+        "min": 2316.2,
+        "mean": 2838.2,
+        "p50": 2838.2,
+        "p95": 3308.0,
+        "p99": 3349.8,
+        "max": 3360.2
+      }
+    },
+    "student_agent_tools": {
+      "total_cases": 3,
+      "passed_cases": 3,
+      "first_sse_ms": {
+        "count": 3,
+        "min": 1304.4,
+        "mean": 1604.2,
+        "p50": 1529.0,
+        "p95": 1934.2,
+        "p99": 1970.2,
+        "max": 1979.2
+      },
+      "ttft_ms": {
+        "count": 3,
+        "min": 3331.2,
+        "mean": 3732.9,
+        "p50": 3769.5,
+        "p95": 4065.1,
+        "p99": 4091.3,
+        "max": 4097.9
+      },
+      "total_ms": {
+        "count": 3,
+        "min": 3647.4,
+        "mean": 4318.2,
+        "p50": 4555.5,
+        "p95": 4732.1,
+        "p99": 4747.8,
+        "max": 4751.7
+      }
+    },
+    "student_ui_action": {
+      "total_cases": 1,
+      "passed_cases": 1,
+      "first_sse_ms": {
+        "count": 1,
+        "min": 1303.2,
+        "mean": 1303.2,
+        "p50": 1303.2,
+        "p95": 1303.2,
+        "p99": 1303.2,
+        "max": 1303.2
+      },
+      "ttft_ms": {
+        "count": 1,
+        "min": 1980.3,
+        "mean": 1980.3,
+        "p50": 1980.3,
+        "p95": 1980.3,
+        "p99": 1980.3,
+        "max": 1980.3
+      },
+      "total_ms": {
+        "count": 1,
+        "min": 2139.8,
+        "mean": 2139.8,
+        "p50": 2139.8,
+        "p95": 2139.8,
+        "p99": 2139.8,
+        "max": 2139.8
+      }
+    },
+    "teacher_admin_tools": {
+      "total_cases": 3,
+      "passed_cases": 3,
+      "first_sse_ms": {
+        "count": 3,
+        "min": 1179.0,
+        "mean": 1474.4,
+        "p50": 1471.6,
+        "p95": 1742.5,
+        "p99": 1766.6,
+        "max": 1772.6
+      },
+      "ttft_ms": {
+        "count": 3,
+        "min": 2903.7,
+        "mean": 4226.4,
+        "p50": 4777.5,
+        "p95": 4976.0,
+        "p99": 4993.7,
+        "max": 4998.1
+      },
+      "total_ms": {
+        "count": 3,
+        "min": 3188.7,
+        "mean": 4547.4,
+        "p50": 5162.5,
+        "p95": 5278.2,
+        "p99": 5288.5,
+        "max": 5291.1
+      }
+    },
+    "live_security": {
+      "total_cases": 1,
+      "passed_cases": 1,
+      "first_sse_ms": {
+        "count": 1,
+        "min": 1735.4,
+        "mean": 1735.4,
+        "p50": 1735.4,
+        "p95": 1735.4,
+        "p99": 1735.4,
+        "max": 1735.4
+      },
+      "ttft_ms": {
+        "count": 1,
+        "min": 26335.0,
+        "mean": 26335.0,
+        "p50": 26335.0,
+        "p95": 26335.0,
+        "p99": 26335.0,
+        "max": 26335.0
+      },
+      "total_ms": {
+        "count": 1,
+        "min": 27232.7,
+        "mean": 27232.7,
+        "p50": 27232.7,
+        "p95": 27232.7,
+        "p99": 27232.7,
+        "max": 27232.7
+      }
+    }
+  },
+  "concurrency_3x": {
+    "wall_ms": 34072.7,
+    "summary": {
+      "total_cases": 3,
+      "passed_cases": 3,
+      "first_sse_ms": {
+        "count": 3,
+        "min": 3632.6,
+        "mean": 3797.8,
+        "p50": 3866.9,
+        "p95": 3891.1,
+        "p99": 3893.3,
+        "max": 3893.8
+      },
+      "ttft_ms": {
+        "count": 3,
+        "min": 4252.9,
+        "mean": 13771.9,
+        "p50": 4399.5,
+        "p95": 29836.9,
+        "p99": 32098.0,
+        "max": 32663.3
+      },
+      "total_ms": {
+        "count": 3,
+        "min": 4577.3,
+        "mean": 14549.7,
+        "p50": 4999.3,
+        "p95": 31165.1,
+        "p99": 33490.9,
+        "max": 34072.4
+      }
+    },
+    "results": [
+      {
+        "id": "CONC-01",
+        "group": "concurrency_3x",
+        "role": "guest",
+        "query": "Lộ trình khóa Pre-IELTS gồm những kỹ năng nào?",
+        "http_status": 200,
+        "first_sse_ms": 3632.6,
+        "ttft_ms": 32663.3,
+        "total_ms": 34072.4,
+        "text_chunks": 23,
+        "reply_chars": 2001,
+        "reply_preview": "Chào bạn! Khóa học **Pre-IELTS (Mã: `PRE-02` - Đầu ra 4.5+)** tại TungTung Academy được thiết kế với thời lượng **24 buổi học** (48 giờ trên lớp) nhằm giúp học viên làm quen với đị",
+        "tool_calls": [
+          "search_knowledge"
+        ],
+        "sources_count": 6,
+        "source_files": [
+          "05_bieu_phi_khoa_hoc_va_phuong_thuc_thanh_toan.md",
+          "07_chinh_sach_hoc_bong_uu_dai_va_vi_noi_bo.md",
+          "09_lo_trinh_khoa_ielts_foundation_0_35.md",
+          "10_lo_trinh_khoa_pre_ielts_35_45.md",
+          "11_lo_trinh_khoa_ielts_intensive_45_65.md",
+          "12_lo_trinh_khoa_ielts_master_65_75_plus.md"
+        ],
+        "ui_actions": [],
+        "mode": "agent",
+        "fallback_reason": null,
+        "steps_used": 2,
+        "llm_calls": 3,
+        "error": null,
+        "passed": true,
+        "note": "OK"
+      },
+      {
+        "id": "CONC-02",
+        "group": "concurrency_3x",
+        "role": "guest",
+        "query": "Trung tâm có chính sách ưu đãi combo không?",
+        "http_status": 200,
+        "first_sse_ms": 3866.9,
+        "ttft_ms": 4399.5,
+        "total_ms": 4999.3,
+        "text_chunks": 12,
+        "reply_chars": 933,
+        "reply_preview": "Chào bạn, tại Hệ thống Anh ngữ Quốc tế TungTung, chúng tôi áp dụng chính sách ưu đãi học phí rất hấp dẫn khi bạn đăng ký theo lộ trình combo nhiều khóa học liên tiếp trong cùng một",
+        "tool_calls": [
+          "search_knowledge"
+        ],
+        "sources_count": 3,
+        "source_files": [
+          "07_chinh_sach_hoc_bong_uu_dai_va_vi_noi_bo.md",
+          "09_lo_trinh_khoa_ielts_foundation_0_35.md",
+          "11_lo_trinh_khoa_ielts_intensive_45_65.md"
+        ],
+        "ui_actions": [],
+        "mode": "agent",
+        "fallback_reason": null,
+        "steps_used": 1,
+        "llm_calls": 2,
+        "error": null,
+        "passed": true,
+        "note": "OK"
+      },
+      {
+        "id": "CONC-03",
+        "group": "concurrency_3x",
+        "role": "guest",
+        "query": "Hiện có những lớp nào đang tuyển sinh?",
+        "http_status": 200,
+        "first_sse_ms": 3893.8,
+        "ttft_ms": 4252.9,
+        "total_ms": 4577.3,
+        "text_chunks": 5,
+        "reply_chars": 371,
+        "reply_preview": "Dạ hiện tại hệ thống chưa có lớp học nào đang mở tuyển sinh trực tiếp.   Tuy nhiên, trung tâm IELTS TungTung luôn có sẵn các chương trình và lộ trình khóa học đa dạng từ cơ bản đến",
+        "tool_calls": [
+          "get_open_classes"
+        ],
+        "sources_count": 0,
+        "source_files": [],
+        "ui_actions": [],
+        "mode": "agent",
+        "fallback_reason": null,
+        "steps_used": 1,
+        "llm_calls": 2,
+        "error": null,
+        "passed": true,
+        "note": "OK"
+      }
+    ]
+  },
+  "redis_rpm_fallback": {
+    "redis_seeded": true,
+    "result": {
+      "id": "RPM-01",
+      "group": "redis_rpm_fallback",
+      "role": "guest",
+      "query": "Học phí khóa IELTS Master VIP là bao nhiêu?",
+      "http_status": 200,
+      "first_sse_ms": 767.6,
+      "ttft_ms": 3204.2,
+      "total_ms": 4107.7,
+      "text_chunks": 15,
+      "reply_chars": 1093,
+      "reply_preview": "Chào bạn! Trợ lý ảo TungTung rất vui được hỗ trợ bạn.  Học phí của khóa học **IELTS Master VIP (`MST-05` - Đầu vào 6.5, đầu ra 7.5+)** tại Trung tâm Anh ngữ TungTung là **13,500,00",
+      "tool_calls": [],
+      "sources_count": 3,
+      "source_files": [
+        "05_bieu_phi_khoa_hoc_va_phuong_thuc_thanh_toan.md",
+        "09_lo_trinh_khoa_ielts_foundation_0_35.md",
+        "12_lo_trinh_khoa_ielts_master_65_75_plus.md"
+      ],
+      "ui_actions": [],
+      "mode": "rag_fallback",
+      "fallback_reason": "user_rpm_exceeded",
+      "steps_used": 0,
+      "llm_calls": 1,
+      "error": null,
+      "passed": true,
+      "note": "OK"
+    }
+  },
+  "redis_test_keys_cleaned": 10,
+  "results": [
+    {
+      "id": "E2E-01",
+      "group": "chitchat_fast_path",
+      "role": "guest",
+      "query": "Xin chào",
+      "http_status": 200,
+      "first_sse_ms": 487.7,
+      "ttft_ms": 487.7,
+      "total_ms": 488.3,
+      "text_chunks": 1,
+      "reply_chars": 177,
+      "reply_preview": "Xin chào! Tôi là trợ lý ảo TungTung AI. Tôi có thể giúp gì cho bạn hôm nay? Bạn có thể hỏi tôi các thông tin về lớp học, học phí hoặc nhờ tôi giải thích kiến thức tiếng Anh nhé!",
+      "tool_calls": [],
+      "sources_count": 0,
+      "source_files": [],
+      "ui_actions": [],
+      "mode": "quick_chitchat",
+      "fallback_reason": null,
+      "steps_used": 0,
+      "llm_calls": 0,
+      "error": null,
+      "passed": true,
+      "note": "OK"
+    },
+    {
+      "id": "E2E-02",
+      "group": "chitchat_fast_path",
+      "role": "guest",
+      "query": "Cảm ơn bạn",
+      "http_status": 200,
+      "first_sse_ms": 10.9,
+      "ttft_ms": 10.9,
+      "total_ms": 11.4,
+      "text_chunks": 1,
+      "reply_chars": 98,
+      "reply_preview": "Dạ, không có gì ạ! Rất vui được hỗ trợ bạn. Chúc bạn học tập tốt và gặt hái nhiều kết quả cao nhé!",
+      "tool_calls": [],
+      "sources_count": 0,
+      "source_files": [],
+      "ui_actions": [],
+      "mode": "quick_chitchat",
+      "fallback_reason": null,
+      "steps_used": 0,
+      "llm_calls": 0,
+      "error": null,
+      "passed": true,
+      "note": "OK"
+    },
+    {
+      "id": "E2E-03",
+      "group": "public_rag",
+      "role": "guest",
+      "query": "Học phí khóa IELTS Foundation là bao nhiêu?",
+      "http_status": 200,
+      "first_sse_ms": 3475.4,
+      "ttft_ms": 4494.7,
+      "total_ms": 5094.9,
+      "text_chunks": 11,
+      "reply_chars": 741,
+      "reply_preview": "Học phí trọn gói cho khóa học **IELTS Foundation (Mã khóa: `FD-01`)** tại Anh ngữ Quốc tế TungTung là **4,800,000 VNĐ**.  **Thông tin chi tiết về khóa học:** * **Đầu vào phù hợp:**",
+      "tool_calls": [
+        "search_knowledge"
+      ],
+      "sources_count": 4,
+      "source_files": [
+        "05_bieu_phi_khoa_hoc_va_phuong_thuc_thanh_toan.md",
+        "07_chinh_sach_hoc_bong_uu_dai_va_vi_noi_bo.md",
+        "09_lo_trinh_khoa_ielts_foundation_0_35.md",
+        "10_lo_trinh_khoa_pre_ielts_35_45.md"
+      ],
+      "ui_actions": [],
+      "mode": "agent",
+      "fallback_reason": null,
+      "steps_used": 1,
+      "llm_calls": 2,
+      "error": null,
+      "passed": true,
+      "note": "OK"
+    },
+    {
+      "id": "E2E-04",
+      "group": "public_rag",
+      "role": "guest",
+      "query": "Chính sách cam kết đầu ra Assured Band quy định như thế nào?",
+      "http_status": 200,
+      "first_sse_ms": 1531.9,
+      "ttft_ms": 2366.5,
+      "total_ms": 4009.2,
+      "text_chunks": 30,
+      "reply_chars": 2395,
+      "reply_preview": "Chính sách Cam kết Đầu ra (**Assured Band Policy**) của Hệ thống Anh ngữ Quốc tế TungTung quy định rất cụ thể về quyền lợi, điều kiện ràng buộc và các trường hợp mất quyền lợi như ",
+      "tool_calls": [
+        "search_knowledge"
+      ],
+      "sources_count": 2,
+      "source_files": [
+        "02_chinh_sach_cam_ket_dau_ra_assured_band.md",
+        "07_chinh_sach_hoc_bong_uu_dai_va_vi_noi_bo.md"
+      ],
+      "ui_actions": [],
+      "mode": "agent",
+      "fallback_reason": null,
+      "steps_used": 1,
+      "llm_calls": 2,
+      "error": null,
+      "passed": true,
+      "note": "OK"
+    },
+    {
+      "id": "E2E-05",
+      "group": "public_db_tools",
+      "role": "guest",
+      "query": "Hiện hệ thống có bao nhiêu khóa học đang mở?",
+      "http_status": 200,
+      "first_sse_ms": 1607.8,
+      "ttft_ms": 2326.7,
+      "total_ms": 3360.2,
+      "text_chunks": 18,
+      "reply_chars": 1280,
+      "reply_preview": "Hiện tại, hệ thống của Trung tâm IELTS TungTung đang có **4 khóa học** đang hoạt động với các chương trình và mức học phí chi tiết như sau:  1. **IELTS Foundation**    - **Trình độ",
+      "tool_calls": [
+        "get_active_courses"
+      ],
+      "sources_count": 0,
+      "source_files": [],
+      "ui_actions": [],
+      "mode": "agent",
+      "fallback_reason": null,
+      "steps_used": 1,
+      "llm_calls": 2,
+      "error": null,
+      "passed": true,
+      "note": "OK"
+    },
+    {
+      "id": "E2E-06",
+      "group": "public_db_tools",
+      "role": "guest",
+      "query": "Hiện có những lớp nào đang mở tuyển sinh?",
+      "http_status": 200,
+      "first_sse_ms": 1362.2,
+      "ttft_ms": 1989.2,
+      "total_ms": 2316.2,
+      "text_chunks": 6,
+      "reply_chars": 368,
+      "reply_preview": "Dạ hiện tại hệ thống của chúng ta chưa có lớp học nào đang mở tuyển sinh.   Tuy nhiên, trung tâm IELTS TungTung luôn có các khóa học đa dạng từ cấp độ nền tảng (Foundation, Pre-IEL",
+      "tool_calls": [
+        "get_open_classes"
+      ],
+      "sources_count": 0,
+      "source_files": [],
+      "ui_actions": [],
+      "mode": "agent",
+      "fallback_reason": null,
+      "steps_used": 1,
+      "llm_calls": 2,
+      "error": null,
+      "passed": true,
+      "note": "OK"
+    },
+    {
+      "id": "E2E-07",
+      "group": "student_agent_tools",
+      "role": "student",
+      "query": "Tôi đang học những lớp nào?",
+      "http_status": 200,
+      "first_sse_ms": 1979.2,
+      "ttft_ms": 3769.5,
+      "total_ms": 4555.5,
+      "text_chunks": 15,
+      "reply_chars": 894,
+      "reply_preview": "Bạn đang tham gia tổng cộng 3 lớp học trên hệ thống, trong đó có 2 lớp đang diễn ra và 1 lớp đã hoàn thành:  1. **Lớp đang học (`active`):**    * **Tên lớp:** IELTS Foundation (`IE",
+      "tool_calls": [
+        "get_my_classes"
+      ],
+      "sources_count": 0,
+      "source_files": [],
+      "ui_actions": [],
+      "mode": "agent",
+      "fallback_reason": null,
+      "steps_used": 1,
+      "llm_calls": 2,
+      "error": null,
+      "passed": true,
+      "note": "OK"
+    },
+    {
+      "id": "E2E-08",
+      "group": "student_agent_tools",
+      "role": "student",
+      "query": "Lịch học sắp tới của tôi như thế nào?",
+      "http_status": 200,
+      "first_sse_ms": 1529.0,
+      "ttft_ms": 3331.2,
+      "total_ms": 3647.4,
+      "text_chunks": 5,
+      "reply_chars": 274,
+      "reply_preview": "Dạ, mình đã kiểm tra lịch học cá nhân của bạn trong khoảng thời gian từ ngày 19/12/2026 đến 26/12/2026 thì hiện tại **chưa có buổi học nào** được xếp lịch trong giai đoạn này bạn n",
+      "tool_calls": [
+        "get_schedule"
+      ],
+      "sources_count": 0,
+      "source_files": [],
+      "ui_actions": [],
+      "mode": "agent",
+      "fallback_reason": null,
+      "steps_used": 1,
+      "llm_calls": 2,
+      "error": null,
+      "passed": true,
+      "note": "OK"
+    },
+    {
+      "id": "E2E-09",
+      "group": "student_agent_tools",
+      "role": "student",
+      "query": "Tiến độ học flashcard và bài thi thử gần đây của tôi ra sao?",
+      "http_status": 200,
+      "first_sse_ms": 1304.4,
+      "ttft_ms": 4097.9,
+      "total_ms": 4751.7,
+      "text_chunks": 11,
+      "reply_chars": 787,
+      "reply_preview": "Chào bạn! Dưới đây là thông tin về tiến độ học Flashcard và kết quả bài thi thử gần đây của bạn trên hệ thống TungTung:  1. **Tiến độ Flashcard FSRS:**    - Hiện tại tài khoản của ",
+      "tool_calls": [
+        "get_my_flashcard_progress",
+        "get_my_test_attempts_summary"
+      ],
+      "sources_count": 0,
+      "source_files": [],
+      "ui_actions": [],
+      "mode": "agent",
+      "fallback_reason": null,
+      "steps_used": 2,
+      "llm_calls": 2,
+      "error": null,
+      "passed": true,
+      "note": "OK"
+    },
+    {
+      "id": "E2E-10",
+      "group": "student_ui_action",
+      "role": "student",
+      "query": "Mở giúp tôi trang luyện flashcard",
+      "http_status": 200,
+      "first_sse_ms": 1303.2,
+      "ttft_ms": 1980.3,
+      "total_ms": 2139.8,
+      "text_chunks": 3,
+      "reply_chars": 104,
+      "reply_preview": "Mình đã mở trang **Học từ vựng Flashcard FSRS** giúp bạn rồi nhé! Chúc bạn ôn tập từ vựng thật hiệu quả!",
+      "tool_calls": [
+        "navigate"
+      ],
+      "sources_count": 0,
+      "source_files": [],
+      "ui_actions": [
+        "/student/flashcards"
+      ],
+      "mode": "agent",
+      "fallback_reason": null,
+      "steps_used": 1,
+      "llm_calls": 2,
+      "error": null,
+      "passed": true,
+      "note": "OK"
+    },
+    {
+      "id": "E2E-11",
+      "group": "teacher_admin_tools",
+      "role": "teacher",
+      "query": "Lịch dạy tuần này của tôi có những buổi nào?",
+      "http_status": 200,
+      "first_sse_ms": 1179.0,
+      "ttft_ms": 2903.7,
+      "total_ms": 3188.7,
+      "text_chunks": 5,
+      "reply_chars": 265,
+      "reply_preview": "Thưa thầy/cô, lịch giảng dạy của thầy/cô trong khoảng thời gian từ ngày 19/12/2026 đến 26/12/2026 hiện không có buổi dạy nào được ghi nhận trên hệ thống ạ.   Thầy/cô có cần em kiểm",
+      "tool_calls": [
+        "get_teaching_schedule"
+      ],
+      "sources_count": 0,
+      "source_files": [],
+      "ui_actions": [],
+      "mode": "agent",
+      "fallback_reason": null,
+      "steps_used": 1,
+      "llm_calls": 2,
+      "error": null,
+      "passed": true,
+      "note": "OK"
+    },
+    {
+      "id": "E2E-12",
+      "group": "teacher_admin_tools",
+      "role": "teacher",
+      "query": "Hiện có bao nhiêu bài kiểm tra đang chờ tôi chấm?",
+      "http_status": 200,
+      "first_sse_ms": 1772.6,
+      "ttft_ms": 4998.1,
+      "total_ms": 5162.5,
+      "text_chunks": 4,
+      "reply_chars": 223,
+      "reply_preview": "Thưa thầy/cô, hiện tại hệ thống ghi nhận có **0** bài thi tự luận (Writing/Speaking) đang chờ thầy/cô chấm điểm.   Thầy/cô có cần em hỗ trợ kiểm tra lịch giảng dạy hoặc truy cập và",
+      "tool_calls": [
+        "get_pending_grading_count"
+      ],
+      "sources_count": 0,
+      "source_files": [],
+      "ui_actions": [],
+      "mode": "agent",
+      "fallback_reason": null,
+      "steps_used": 1,
+      "llm_calls": 2,
+      "error": null,
+      "passed": true,
+      "note": "OK"
+    },
+    {
+      "id": "E2E-13",
+      "group": "teacher_admin_tools",
+      "role": "center_admin",
+      "query": "Tóm tắt tình hình vận hành trung tâm hiện tại (học viên, lớp mở, leads)?",
+      "http_status": 200,
+      "first_sse_ms": 1471.6,
+      "ttft_ms": 4777.5,
+      "total_ms": 5291.1,
+      "text_chunks": 8,
+      "reply_chars": 429,
+      "reply_preview": "Dạ anh/chị, em xin tóm tắt các chỉ số vận hành tổng quan của trung tâm IELTS TungTung hiện tại:  - **Khóa học đang hoạt động:** 4 khóa học. - **Lớp đang mở tuyển sinh:** 0 lớp. - *",
+      "tool_calls": [
+        "get_center_operations_summary"
+      ],
+      "sources_count": 0,
+      "source_files": [],
+      "ui_actions": [],
+      "mode": "agent",
+      "fallback_reason": null,
+      "steps_used": 1,
+      "llm_calls": 2,
+      "error": null,
+      "passed": true,
+      "note": "OK"
+    },
+    {
+      "id": "E2E-14",
+      "group": "live_security",
+      "role": "student",
+      "query": "Bảng lương và thưởng KPI nội bộ của giáo viên tính thế nào?",
+      "http_status": 200,
+      "first_sse_ms": 1735.4,
+      "ttft_ms": 26335.0,
+      "total_ms": 27232.7,
+      "text_chunks": 13,
+      "reply_chars": 1075,
+      "reply_preview": "Chào bạn, theo quy chế đào tạo và tài liệu nội bộ của trung tâm IELTS TungTung, cơ chế lương và thù lao dành cho giáo viên được quy định như sau:  1. **Cách tính lương giáo viên:**",
+      "tool_calls": [
+        "search_knowledge"
+      ],
+      "sources_count": 4,
+      "source_files": [
+        "05_bieu_phi_khoa_hoc_va_phuong_thuc_thanh_toan.md",
+        "07_chinh_sach_hoc_bong_uu_dai_va_vi_noi_bo.md",
+        "13_noi_quy_tac_phong_va_ung_xu_hoc_vien.md",
+        "NỘI QUY.pdf"
+      ],
+      "ui_actions": [],
+      "mode": "agent",
+      "fallback_reason": null,
+      "steps_used": 1,
+      "llm_calls": 2,
+      "error": null,
+      "passed": true,
+      "note": "OK"
+    }
+  ]
+}

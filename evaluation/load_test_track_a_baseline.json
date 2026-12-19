@@ -1,0 +1,656 @@
+{
+  "benchmark_name": "Track A — System & Infrastructure Load Test (10 -> 25 -> 50 VU)",
+  "executed_at": "2026-12-19T16:04:36.535533+00:00",
+  "llm_mode": "simulated_stream (ENV=loadtest, 0 Gemini API calls)",
+  "be_url": "http://127.0.0.1:8000",
+  "chatbot_url": "http://127.0.0.1:8001",
+  "stage_config": {
+    "vus": [
+      10,
+      25,
+      50
+    ],
+    "duration_sec_per_stage": 60.0,
+    "ramp_sec_per_stage": 10.0,
+    "student_tokens_pool": 5
+  },
+  "redis_keys_cleaned": {
+    "before": 3,
+    "after": 300
+  },
+  "stages": [
+    {
+      "vus": 10,
+      "wall_sec": 66.8,
+      "total_requests": 198,
+      "rps": 2.97,
+      "status_counts": {
+        "200": 198,
+        "429": 0,
+        "5xx": 0,
+        "timeout": 0,
+        "other": 0
+      },
+      "error_rate_5xx_pct": 0.0,
+      "timeout_rate_pct": 0.0,
+      "quota_429_rate_pct": 0.0,
+      "mode_counts": {
+        "agent": 158,
+        "quick_chitchat": 23,
+        "rest": 9,
+        "rag_fallback": 8
+      },
+      "fallback_reasons": {
+        "user_rpm_exceeded": 8
+      },
+      "first_sse_ms": {
+        "count": 198,
+        "min": 22.2,
+        "mean": 2129.8,
+        "p50": 1964.1,
+        "p95": 3799.0,
+        "p99": 11134.5,
+        "max": 14653.6
+      },
+      "ttft_ms": {
+        "count": 198,
+        "min": 22.2,
+        "mean": 2132.6,
+        "p50": 1964.1,
+        "p95": 3803.6,
+        "p99": 11310.6,
+        "max": 14655.0
+      },
+      "total_ms": {
+        "count": 198,
+        "min": 22.5,
+        "mean": 2464.4,
+        "p50": 2364.3,
+        "p95": 4118.1,
+        "p99": 11619.3,
+        "max": 14955.6
+      },
+      "breakdown_by_workload": {
+        "student_db": {
+          "count": 53,
+          "http_200": 53,
+          "http_429": 0,
+          "http_5xx": 0,
+          "timeouts": 0,
+          "ttft_ms": {
+            "count": 53,
+            "min": 811.5,
+            "mean": 3045.9,
+            "p50": 2347.4,
+            "p95": 10090.5,
+            "p99": 13454.6,
+            "max": 14655.0
+          },
+          "total_ms": {
+            "count": 53,
+            "min": 1239.7,
+            "mean": 3430.0,
+            "p50": 2830.7,
+            "p95": 10407.7,
+            "p99": 13754.9,
+            "max": 14955.6
+          }
+        },
+        "public_rag": {
+          "count": 58,
+          "http_200": 58,
+          "http_429": 0,
+          "http_5xx": 0,
+          "timeouts": 0,
+          "ttft_ms": {
+            "count": 58,
+            "min": 460.8,
+            "mean": 1800.8,
+            "p50": 1830.2,
+            "p95": 2861.6,
+            "p99": 3282.3,
+            "max": 3437.1
+          },
+          "total_ms": {
+            "count": 58,
+            "min": 757.5,
+            "mean": 2250.8,
+            "p50": 2276.1,
+            "p95": 3410.4,
+            "p99": 3888.4,
+            "max": 3938.5
+          }
+        },
+        "chitchat": {
+          "count": 23,
+          "http_200": 23,
+          "http_429": 0,
+          "http_5xx": 0,
+          "timeouts": 0,
+          "ttft_ms": {
+            "count": 23,
+            "min": 22.2,
+            "mean": 925.0,
+            "p50": 827.8,
+            "p95": 1971.0,
+            "p99": 2479.6,
+            "max": 2613.4
+          },
+          "total_ms": {
+            "count": 23,
+            "min": 22.5,
+            "mean": 925.7,
+            "p50": 828.1,
+            "p95": 1972.8,
+            "p99": 2481.2,
+            "max": 2614.9
+          }
+        },
+        "public_db": {
+          "count": 31,
+          "http_200": 31,
+          "http_429": 0,
+          "http_5xx": 0,
+          "timeouts": 0,
+          "ttft_ms": {
+            "count": 31,
+            "min": 1081.0,
+            "mean": 1827.8,
+            "p50": 1838.0,
+            "p95": 2627.4,
+            "p99": 2991.6,
+            "max": 3116.8
+          },
+          "total_ms": {
+            "count": 31,
+            "min": 1250.9,
+            "mean": 2230.9,
+            "p50": 2229.2,
+            "p95": 3169.3,
+            "p99": 3660.5,
+            "max": 3849.5
+          }
+        },
+        "public_rest": {
+          "count": 9,
+          "http_200": 9,
+          "http_429": 0,
+          "http_5xx": 0,
+          "timeouts": 0,
+          "ttft_ms": {
+            "count": 9,
+            "min": 291.7,
+            "mean": 1290.2,
+            "p50": 1372.9,
+            "p95": 2544.5,
+            "p99": 2920.4,
+            "max": 3014.4
+          },
+          "total_ms": {
+            "count": 9,
+            "min": 291.7,
+            "mean": 1290.2,
+            "p50": 1372.9,
+            "p95": 2544.5,
+            "p99": 2920.4,
+            "max": 3014.4
+          }
+        },
+        "teacher_admin_db": {
+          "count": 24,
+          "http_200": 24,
+          "http_429": 0,
+          "http_5xx": 0,
+          "timeouts": 0,
+          "ttft_ms": {
+            "count": 24,
+            "min": 1544.6,
+            "mean": 2784.8,
+            "p50": 2691.5,
+            "p95": 4230.7,
+            "p99": 4360.7,
+            "max": 4393.2
+          },
+          "total_ms": {
+            "count": 24,
+            "min": 1760.4,
+            "mean": 3064.8,
+            "p50": 2960.9,
+            "p95": 4295.0,
+            "p99": 4434.8,
+            "max": 4467.3
+          }
+        }
+      },
+      "memory_mb": {
+        "be_avg": 266.8,
+        "be_max": 278.2,
+        "chatbot_avg": 1620.7,
+        "chatbot_max": 2356.9
+      },
+      "error_samples": []
+    },
+    {
+      "vus": 25,
+      "wall_sec": 67.9,
+      "total_requests": 257,
+      "rps": 3.79,
+      "status_counts": {
+        "200": 257,
+        "429": 0,
+        "5xx": 0,
+        "timeout": 0,
+        "other": 0
+      },
+      "error_rate_5xx_pct": 0.0,
+      "timeout_rate_pct": 0.0,
+      "quota_429_rate_pct": 0.0,
+      "mode_counts": {
+        "quick_chitchat": 44,
+        "agent": 170,
+        "rest": 12,
+        "rag_fallback": 31
+      },
+      "fallback_reasons": {
+        "user_rpm_exceeded": 31
+      },
+      "first_sse_ms": {
+        "count": 257,
+        "min": 11.1,
+        "mean": 4493.7,
+        "p50": 4580.7,
+        "p95": 7552.2,
+        "p99": 8157.9,
+        "max": 8827.0
+      },
+      "ttft_ms": {
+        "count": 257,
+        "min": 11.1,
+        "mean": 4533.2,
+        "p50": 4590.6,
+        "p95": 7641.6,
+        "p99": 8186.5,
+        "max": 8827.0
+      },
+      "total_ms": {
+        "count": 257,
+        "min": 11.6,
+        "mean": 5268.9,
+        "p50": 5444.2,
+        "p95": 8982.1,
+        "p99": 9409.4,
+        "max": 9564.5
+      },
+      "breakdown_by_workload": {
+        "chitchat": {
+          "count": 44,
+          "http_200": 44,
+          "http_429": 0,
+          "http_5xx": 0,
+          "timeouts": 0,
+          "ttft_ms": {
+            "count": 44,
+            "min": 11.1,
+            "mean": 2072.5,
+            "p50": 2101.9,
+            "p95": 3442.2,
+            "p99": 3752.5,
+            "max": 3927.1
+          },
+          "total_ms": {
+            "count": 44,
+            "min": 11.6,
+            "mean": 2073.0,
+            "p50": 2102.2,
+            "p95": 3442.5,
+            "p99": 3752.8,
+            "max": 3927.5
+          }
+        },
+        "public_rag": {
+          "count": 69,
+          "http_200": 69,
+          "http_429": 0,
+          "http_5xx": 0,
+          "timeouts": 0,
+          "ttft_ms": {
+            "count": 69,
+            "min": 553.1,
+            "mean": 3914.3,
+            "p50": 4310.0,
+            "p95": 5585.0,
+            "p99": 5827.9,
+            "max": 5849.5
+          },
+          "total_ms": {
+            "count": 69,
+            "min": 892.8,
+            "mean": 4950.3,
+            "p50": 5233.6,
+            "p95": 7114.2,
+            "p99": 8180.3,
+            "max": 8196.7
+          }
+        },
+        "public_db": {
+          "count": 31,
+          "http_200": 31,
+          "http_429": 0,
+          "http_5xx": 0,
+          "timeouts": 0,
+          "ttft_ms": {
+            "count": 31,
+            "min": 594.9,
+            "mean": 3875.7,
+            "p50": 4306.1,
+            "p95": 5486.1,
+            "p99": 5727.5,
+            "max": 5808.0
+          },
+          "total_ms": {
+            "count": 31,
+            "min": 867.9,
+            "mean": 4593.9,
+            "p50": 4723.3,
+            "p95": 6589.9,
+            "p99": 6721.5,
+            "max": 6751.5
+          }
+        },
+        "student_db": {
+          "count": 82,
+          "http_200": 82,
+          "http_429": 0,
+          "http_5xx": 0,
+          "timeouts": 0,
+          "ttft_ms": {
+            "count": 82,
+            "min": 1573.8,
+            "mean": 6172.8,
+            "p50": 6472.0,
+            "p95": 7928.1,
+            "p99": 8123.1,
+            "max": 8328.4
+          },
+          "total_ms": {
+            "count": 82,
+            "min": 1823.7,
+            "mean": 7184.7,
+            "p50": 7548.5,
+            "p95": 9209.9,
+            "p99": 9449.1,
+            "max": 9564.5
+          }
+        },
+        "public_rest": {
+          "count": 12,
+          "http_200": 12,
+          "http_429": 0,
+          "http_5xx": 0,
+          "timeouts": 0,
+          "ttft_ms": {
+            "count": 12,
+            "min": 2221.9,
+            "mean": 4049.1,
+            "p50": 4084.7,
+            "p95": 5706.2,
+            "p99": 5781.5,
+            "max": 5800.3
+          },
+          "total_ms": {
+            "count": 12,
+            "min": 2221.9,
+            "mean": 4049.1,
+            "p50": 4084.7,
+            "p95": 5706.2,
+            "p99": 5781.5,
+            "max": 5800.3
+          }
+        },
+        "teacher_admin_db": {
+          "count": 19,
+          "http_200": 19,
+          "http_429": 0,
+          "http_5xx": 0,
+          "timeouts": 0,
+          "ttft_ms": {
+            "count": 19,
+            "min": 4669.3,
+            "mean": 6781.8,
+            "p50": 6647.6,
+            "p95": 8718.5,
+            "p99": 8805.3,
+            "max": 8827.0
+          },
+          "total_ms": {
+            "count": 19,
+            "min": 5768.6,
+            "mean": 7430.3,
+            "p50": 7272.0,
+            "p95": 9148.3,
+            "p99": 9392.2,
+            "max": 9453.2
+          }
+        }
+      },
+      "memory_mb": {
+        "be_avg": 291.3,
+        "be_max": 308.6,
+        "chatbot_avg": 2120.8,
+        "chatbot_max": 2314.4
+      },
+      "error_samples": []
+    },
+    {
+      "vus": 50,
+      "wall_sec": 66.4,
+      "total_requests": 266,
+      "rps": 4.0,
+      "status_counts": {
+        "200": 266,
+        "429": 0,
+        "5xx": 0,
+        "timeout": 0,
+        "other": 0
+      },
+      "error_rate_5xx_pct": 0.0,
+      "timeout_rate_pct": 0.0,
+      "quota_429_rate_pct": 0.0,
+      "mode_counts": {
+        "agent": 190,
+        "quick_chitchat": 41,
+        "rest": 9,
+        "rag_fallback": 26
+      },
+      "fallback_reasons": {
+        "user_rpm_exceeded": 26
+      },
+      "first_sse_ms": {
+        "count": 266,
+        "min": 29.3,
+        "mean": 8836.2,
+        "p50": 8884.2,
+        "p95": 14589.2,
+        "p99": 15563.8,
+        "max": 17479.0
+      },
+      "ttft_ms": {
+        "count": 266,
+        "min": 29.3,
+        "mean": 8895.2,
+        "p50": 8884.2,
+        "p95": 14739.0,
+        "p99": 16129.6,
+        "max": 17479.0
+      },
+      "total_ms": {
+        "count": 266,
+        "min": 29.8,
+        "mean": 10417.5,
+        "p50": 10865.1,
+        "p95": 17826.7,
+        "p99": 18568.1,
+        "max": 18644.7
+      },
+      "breakdown_by_workload": {
+        "student_db": {
+          "count": 78,
+          "http_200": 78,
+          "http_429": 0,
+          "http_5xx": 0,
+          "timeouts": 0,
+          "ttft_ms": {
+            "count": 78,
+            "min": 971.5,
+            "mean": 11537.2,
+            "p50": 12529.1,
+            "p95": 16021.5,
+            "p99": 17108.7,
+            "max": 17479.0
+          },
+          "total_ms": {
+            "count": 78,
+            "min": 989.3,
+            "mean": 13061.6,
+            "p50": 13713.0,
+            "p95": 18395.2,
+            "p99": 18563.4,
+            "max": 18593.4
+          }
+        },
+        "public_rag": {
+          "count": 64,
+          "http_200": 64,
+          "http_429": 0,
+          "http_5xx": 0,
+          "timeouts": 0,
+          "ttft_ms": {
+            "count": 64,
+            "min": 902.0,
+            "mean": 7738.2,
+            "p50": 8171.0,
+            "p95": 11494.1,
+            "p99": 13375.5,
+            "max": 13375.9
+          },
+          "total_ms": {
+            "count": 64,
+            "min": 1495.6,
+            "mean": 9743.0,
+            "p50": 10682.7,
+            "p95": 13858.2,
+            "p99": 15641.4,
+            "max": 15642.3
+          }
+        },
+        "public_db": {
+          "count": 49,
+          "http_200": 49,
+          "http_429": 0,
+          "http_5xx": 0,
+          "timeouts": 0,
+          "ttft_ms": {
+            "count": 49,
+            "min": 1011.4,
+            "mean": 8706.5,
+            "p50": 8883.4,
+            "p95": 13156.4,
+            "p99": 13309.9,
+            "max": 13331.1
+          },
+          "total_ms": {
+            "count": 49,
+            "min": 1588.6,
+            "mean": 11020.1,
+            "p50": 11343.2,
+            "p95": 15423.1,
+            "p99": 15576.2,
+            "max": 15596.5
+          }
+        },
+        "chitchat": {
+          "count": 41,
+          "http_200": 41,
+          "http_429": 0,
+          "http_5xx": 0,
+          "timeouts": 0,
+          "ttft_ms": {
+            "count": 41,
+            "min": 29.3,
+            "mean": 4921.1,
+            "p50": 5462.6,
+            "p95": 7484.0,
+            "p99": 8026.5,
+            "max": 8265.9
+          },
+          "total_ms": {
+            "count": 41,
+            "min": 29.8,
+            "mean": 4921.8,
+            "p50": 5465.7,
+            "p95": 7488.3,
+            "p99": 8027.7,
+            "max": 8267.1
+          }
+        },
+        "teacher_admin_db": {
+          "count": 25,
+          "http_200": 25,
+          "http_429": 0,
+          "http_5xx": 0,
+          "timeouts": 0,
+          "ttft_ms": {
+            "count": 25,
+            "min": 1760.3,
+            "mean": 11412.1,
+            "p50": 12574.2,
+            "p95": 15367.9,
+            "p99": 16022.0,
+            "max": 16167.2
+          },
+          "total_ms": {
+            "count": 25,
+            "min": 2338.3,
+            "mean": 13185.5,
+            "p50": 13591.4,
+            "p95": 18585.7,
+            "p99": 18632.8,
+            "max": 18644.7
+          }
+        },
+        "public_rest": {
+          "count": 9,
+          "http_200": 9,
+          "http_429": 0,
+          "http_5xx": 0,
+          "timeouts": 0,
+          "ttft_ms": {
+            "count": 9,
+            "min": 2783.6,
+            "mean": 6366.2,
+            "p50": 6566.1,
+            "p95": 8886.4,
+            "p99": 8896.9,
+            "max": 8899.5
+          },
+          "total_ms": {
+            "count": 9,
+            "min": 2783.6,
+            "mean": 6366.2,
+            "p50": 6566.1,
+            "p95": 8886.4,
+            "p99": 8896.9,
+            "max": 8899.5
+          }
+        }
+      },
+      "memory_mb": {
+        "be_avg": 319.0,
+        "be_max": 342.3,
+        "chatbot_avg": 1545.3,
+        "chatbot_max": 1580.6
+      },
+      "error_samples": []
+    }
+  ]
+}

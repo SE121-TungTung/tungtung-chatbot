@@ -70,6 +70,7 @@ class ScriptedModelsAPI:
     def __init__(self, scripted_responses: List[Any]):
         self.scripted_responses = list(scripted_responses)
         self.call_count = 0
+        self.stream_call_count = 0
 
     def generate_content(self, model: str, contents: Any, config: Any = None) -> Any:
         self.call_count += 1
@@ -79,6 +80,26 @@ class ScriptedModelsAPI:
         if isinstance(item, Exception):
             raise item
         return item
+
+    def generate_content_stream(self, model: str, contents: Any, config: Any = None):
+        self.stream_call_count += 1
+        self.call_count += 1
+        if not self.scripted_responses:
+            item = FakeGenAIResponse(text="Phản hồi tổng hợp mặc định từ mô hình.")
+        else:
+            item = self.scripted_responses.pop(0)
+        if isinstance(item, Exception):
+            raise item
+        if item.function_calls:
+            yield item
+            return
+        full_text = item.text or ""
+        if not full_text:
+            yield item
+            return
+        delta_size = 12
+        for idx in range(0, len(full_text), delta_size):
+            yield FakeGenAIResponse(text=full_text[idx : idx + delta_size])
 
 
 class ScriptedGenAIClient:
@@ -454,12 +475,14 @@ async def test_ac5_sse_stream_events_and_no_pii_persistence():
         ev.get("ui_action", {}).get("route") == "/student/flashcards" for ev in events
     )
     has_text = any("text" in ev for ev in events)
+    text_events = [ev for ev in events if "text" in ev]
     done_events = [ev for ev in events if ev.get("done") is True]
 
     assert has_tool_running and has_tool_completed
     assert has_sources
     assert has_ui_action
-    assert has_text
+    assert has_text and len(text_events) >= 3, "True Token Streaming phải phát nhiều chunk text tăng dần"
+    assert client_stream.models.stream_call_count >= 2
     assert len(done_events) == 1 and done_events[0]["mode"] == "agent"
 
     # Kiểm tra bộ nhớ hạn mức chỉ lưu float timestamp, tuyệt đối không chứa nội dung câu hỏi

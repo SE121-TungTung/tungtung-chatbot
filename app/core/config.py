@@ -25,14 +25,19 @@ FALLBACK_RERANKER_MODEL = "itdainb/PhoRanker"
 
 # RRF & Retrieval Hyperparameters
 RRF_K = int(os.getenv("RRF_K", "60"))
-INITIAL_CANDIDATE_K = int(os.getenv("INITIAL_CANDIDATE_K", "20"))
-DEFAULT_TOP_K = int(os.getenv("DEFAULT_TOP_K", "4"))
+INITIAL_CANDIDATE_K = int(os.getenv("INITIAL_CANDIDATE_K", "28"))
+DEFAULT_TOP_K = int(os.getenv("DEFAULT_TOP_K", "5"))
 RELEVANCE_SCORE_THRESHOLD = float(os.getenv("RELEVANCE_SCORE_THRESHOLD", "-2.5"))
+CHUNKER_VERSION = "v2.4_contextual_md"
 
 # Qdrant Configuration
-QDRANT_URL = os.getenv("QDRANT_URL")  # Trống nếu chạy local SQLite/Disk
-QDRANT_API_KEY = os.getenv("QDRANT_API_KEY")
+QDRANT_URL = (os.getenv("QDRANT_URL") or "").strip()  # Trống nếu chạy local SQLite/Disk
+QDRANT_API_KEY = (os.getenv("QDRANT_API_KEY") or "").strip()
 QDRANT_COLLECTION = os.getenv("QDRANT_COLLECTION", "tungtung_docs")
+QDRANT_TIMEOUT = int(os.getenv("QDRANT_TIMEOUT", "20"))
+
+# Redis Configuration (Optional centralized RPM/quota counter)
+REDIS_URL = (os.getenv("REDIS_URL") or "").strip()
 
 # Agent Core Configuration (KLTN-0007 / SCRUM-93)
 AGENT_ENABLED = os.getenv("AGENT_ENABLED", "true").strip().lower() in ("1", "true", "yes", "on")

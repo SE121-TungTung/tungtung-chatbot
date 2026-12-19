@@ -14,6 +14,7 @@ from __future__ import annotations
 import asyncio
 import inspect
 import json
+import threading
 import time
 from typing import Any, AsyncGenerator, Callable, Dict, List, Optional, Tuple
 from google import genai
@@ -28,6 +29,7 @@ from app.core.config import (
     AGENT_USER_RPM_LIMIT,
     GEMINI_API_KEY,
     MAX_AGENT_STEPS,
+    REDIS_URL,
 )
 from app.agent.tools import (
     TOOL_STATUS_LABELS,
@@ -42,6 +44,81 @@ from app.rag.store import resolve_allowed_audiences
 # Bộ đếm hạn mức trên bộ nhớ theo user_id (chỉ lưu timestamp số thực, KHÔNG lưu câu hỏi/trả lời)
 _USER_MINUTE_BUCKETS: Dict[str, List[float]] = {}
 _USER_DAILY_BUCKETS: Dict[str, List[float]] = {}
+_REDIS_CLIENT: Any = None
+_REDIS_INIT_ATTEMPTED: bool = False
+
+
+def _get_redis_client() -> Any:
+    """Khởi tạo kết nối Redis tập trung (nếu REDIS_URL được cấu hình); fallback về None nếu không khả dụng."""
+    global _REDIS_CLIENT, _REDIS_INIT_ATTEMPTED
+    if not REDIS_URL:
+        return None
+    if _REDIS_INIT_ATTEMPTED:
+        return _REDIS_CLIENT
+    _REDIS_INIT_ATTEMPTED = True
+    try:
+        import redis
+        client = redis.from_url(
+            REDIS_URL,
+            decode_responses=True,
+            socket_connect_timeout=1.5,
+            socket_timeout=1.5,
+        )
+        client.ping()
+        _REDIS_CLIENT = client
+    except Exception:
+        _REDIS_CLIENT = None
+    return _REDIS_CLIENT
+
+
+def _consume_redis_quota(
+    redis_client: Any,
+    bucket_key: str,
+    *,
+    rpm_limit: int,
+    daily_limit: int,
+    check_rpm: bool = True,
+) -> Optional[Tuple[bool, Optional[str]]]:
+    """Kiểm tra & tăng bộ đếm RPM/Daily trên Redis tập trung; trả về None nếu lỗi kết nối để fallback."""
+    rpm_key = f"ratelimit:chatbot_agent:rpm:{bucket_key}"
+    daily_key = f"ratelimit:chatbot_agent:daily:{bucket_key}"
+    try:
+        cur_rpm = int(redis_client.get(rpm_key) or 0) if check_rpm else 0
+        if check_rpm and cur_rpm >= rpm_limit:
+            return False, "user_rpm_exceeded"
+
+        cur_daily = int(redis_client.get(daily_key) or 0)
+        if cur_daily >= daily_limit:
+            return False, "user_daily_quota_exceeded"
+
+        pipe = redis_client.pipeline()
+        if check_rpm:
+            pipe.incr(rpm_key)
+            if cur_rpm == 0:
+                pipe.expire(rpm_key, 60)
+        pipe.incr(daily_key)
+        if cur_daily == 0:
+            pipe.expire(daily_key, 86400)
+        results = pipe.execute()
+
+        idx = 0
+        new_rpm = int(results[idx]) if check_rpm else 0
+        if check_rpm:
+            idx += 2 if cur_rpm == 0 else 1
+        new_daily = int(results[idx])
+
+        if check_rpm and new_rpm > rpm_limit:
+            redis_client.decr(rpm_key)
+            redis_client.decr(daily_key)
+            return False, "user_rpm_exceeded"
+        if new_daily > daily_limit:
+            if check_rpm:
+                redis_client.decr(rpm_key)
+            redis_client.decr(daily_key)
+            return False, "user_daily_quota_exceeded"
+        return True, None
+    except Exception:
+        return None
 
 
 def check_and_consume_agent_quota(
@@ -50,20 +127,36 @@ def check_and_consume_agent_quota(
     rpm_limit: int = AGENT_USER_RPM_LIMIT,
     daily_limit: int = AGENT_USER_DAILY_LIMIT,
     now: Optional[float] = None,
+    check_rpm: bool = True,
 ) -> Tuple[bool, Optional[str]]:
     """
     Kiểm tra và tiêu thụ 1 lượt gọi Agent của `user_id` theo hạn mức Free Tier:
+    - Ưu tiên Redis tập trung nếu REDIS_URL được cấu hình (và không truyền `now` giả lập cho unit test).
     - `rpm_limit`: số lượt tối đa trong 60 giây.
     - `daily_limit`: số lượt tối đa trong 24 giờ (86400 giây).
     Trả về `(allowed, reason)`.
     """
     bucket_key = str(user_id or "anonymous_student").strip() or "anonymous_student"
+
+    if now is None:
+        r_client = _get_redis_client()
+        if r_client is not None:
+            redis_res = _consume_redis_quota(
+                r_client,
+                bucket_key,
+                rpm_limit=rpm_limit,
+                daily_limit=daily_limit,
+                check_rpm=check_rpm,
+            )
+            if redis_res is not None:
+                return redis_res
+
     ts = now if now is not None else time.time()
 
     minute_window = [t for t in _USER_MINUTE_BUCKETS.get(bucket_key, []) if ts - t < 60.0]
     daily_window = [t for t in _USER_DAILY_BUCKETS.get(bucket_key, []) if ts - t < 86400.0]
 
-    if len(minute_window) >= rpm_limit:
+    if check_rpm and len(minute_window) >= rpm_limit:
         _USER_MINUTE_BUCKETS[bucket_key] = minute_window
         _USER_DAILY_BUCKETS[bucket_key] = daily_window
         return False, "user_rpm_exceeded"
@@ -73,7 +166,8 @@ def check_and_consume_agent_quota(
         _USER_DAILY_BUCKETS[bucket_key] = daily_window
         return False, "user_daily_quota_exceeded"
 
-    minute_window.append(ts)
+    if check_rpm:
+        minute_window.append(ts)
     daily_window.append(ts)
     _USER_MINUTE_BUCKETS[bucket_key] = minute_window
     _USER_DAILY_BUCKETS[bucket_key] = daily_window
@@ -81,14 +175,30 @@ def check_and_consume_agent_quota(
 
 
 def reset_agent_quota_for_user(user_id: Optional[str] = None) -> None:
-    """Xóa bộ đếm hạn mức (phục vụ kiểm thử đơn vị)."""
+    """Xóa bộ đếm hạn mức cả trên RAM và Redis (phục vụ kiểm thử đơn vị)."""
+    r_client = _get_redis_client()
     if user_id is None:
         _USER_MINUTE_BUCKETS.clear()
         _USER_DAILY_BUCKETS.clear()
+        if r_client is not None:
+            try:
+                keys = list(r_client.scan_iter("ratelimit:chatbot_agent:*"))
+                if keys:
+                    r_client.delete(*keys)
+            except Exception:
+                pass
     else:
         key = str(user_id).strip()
         _USER_MINUTE_BUCKETS.pop(key, None)
         _USER_DAILY_BUCKETS.pop(key, None)
+        if r_client is not None and key:
+            try:
+                r_client.delete(
+                    f"ratelimit:chatbot_agent:rpm:{key}",
+                    f"ratelimit:chatbot_agent:daily:{key}",
+                )
+            except Exception:
+                pass
 
 
 def _canonical_tool_signature(tool_name: str, args: Optional[Dict[str, Any]]) -> str:
@@ -215,6 +325,11 @@ class AgentOrchestrator:
 
     def _get_client(self) -> Any:
         if self._genai_client is not None:
+            return self._genai_client
+        from app.llm.loadtest_stub import SimulatedStreamGenAIClient, is_loadtest_simulated_llm_enabled
+
+        if is_loadtest_simulated_llm_enabled():
+            self._genai_client = SimulatedStreamGenAIClient()
             return self._genai_client
         if not GEMINI_API_KEY:
             raise RuntimeError("Missing GEMINI_API_KEY for AgentOrchestrator")
@@ -345,6 +460,94 @@ class AgentOrchestrator:
             raise last_err
         raise RuntimeError("Không thể gọi mô hình Gemini trong AgentOrchestrator")
 
+    async def _stream_gemini_chunks_async(
+        self,
+        contents: List[types.Content],
+        tools_decl: List[types.FunctionDeclaration],
+        *,
+        allow_tools: bool = True,
+        simulate_429: bool = False,
+        system_instruction: Optional[str] = None,
+    ) -> AsyncGenerator[Any, None]:
+        """
+        True Token Streaming bất đồng bộ qua Gemini `generate_content_stream` (dùng Thread + asyncio.Queue).
+        Nếu mock client trong kiểm thử chỉ có `generate_content`, tự động fallback để tương thích ngược.
+        """
+        if simulate_429:
+            raise RuntimeError("429 RESOURCE_EXHAUSTED: simulated_429 for testing fallback")
+
+        client = self._get_client()
+        if not hasattr(client.models, "generate_content_stream"):
+            resp = await asyncio.to_thread(
+                self._call_gemini_generate,
+                contents=contents,
+                tools_decl=tools_decl,
+                allow_tools=allow_tools,
+                simulate_429=simulate_429,
+                system_instruction=system_instruction,
+            )
+            yield resp
+            return
+
+        base_config_kwargs: Dict[str, Any] = {
+            "system_instruction": system_instruction or AGENT_SYSTEM_INSTRUCTION,
+            "max_output_tokens": AGENT_MAX_OUTPUT_TOKENS,
+        }
+        if allow_tools and tools_decl:
+            base_config_kwargs["tools"] = [types.Tool(function_declarations=tools_decl)]
+            base_config_kwargs["automatic_function_calling"] = types.AutomaticFunctionCallingConfig(
+                disable=True
+            )
+
+        loop = asyncio.get_running_loop()
+        queue: asyncio.Queue[tuple[str, Any]] = asyncio.Queue()
+
+        def _worker() -> None:
+            last_err: Optional[Exception] = None
+            for model_name in self._ordered_models():
+                yielded_any = False
+                try:
+                    config_kwargs = dict(base_config_kwargs)
+                    thinking_cfg = build_thinking_config_for_model(model_name)
+                    if thinking_cfg is not None:
+                        config_kwargs["thinking_config"] = thinking_cfg
+                    gen_config = types.GenerateContentConfig(**config_kwargs)
+
+                    for chunk in client.models.generate_content_stream(
+                        model=model_name,
+                        contents=contents,
+                        config=gen_config,
+                    ):
+                        yielded_any = True
+                        loop.call_soon_threadsafe(queue.put_nowait, ("chunk", chunk))
+
+                    self._model_cooldown_until.pop(model_name, None)
+                    loop.call_soon_threadsafe(queue.put_nowait, ("end", None))
+                    return
+                except Exception as exc:
+                    last_err = exc
+                    cooldown_sec = 30.0 if _is_quota_or_rate_limit_error(exc) else 120.0
+                    self._model_cooldown_until[model_name] = time.time() + cooldown_sec
+                    if yielded_any:
+                        loop.call_soon_threadsafe(queue.put_nowait, ("error", exc))
+                        return
+                    continue
+
+            final_exc = last_err or RuntimeError("Không thể stream mô hình Gemini trong AgentOrchestrator")
+            loop.call_soon_threadsafe(queue.put_nowait, ("error", final_exc))
+
+        thread = threading.Thread(target=_worker, daemon=True)
+        thread.start()
+
+        while True:
+            kind, payload = await queue.get()
+            if kind == "chunk":
+                yield payload
+            elif kind == "end":
+                break
+            elif kind == "error":
+                raise payload
+
     def _run_rag_fallback_sync(
         self,
         message: str,
@@ -408,6 +611,8 @@ class AgentOrchestrator:
         agent_enabled_override: Optional[bool] = None,
         client_key: Optional[str] = None,
         catalog_snapshot: Optional[Dict[str, Any]] = None,
+        agent_rpm_exceeded: bool = False,
+        gateway_rpm_checked: bool = False,
     ) -> Dict[str, Any]:
         """
         Xử lý một lượt hội thoại đồng bộ (JSON) qua AgentOrchestrator (hoặc RAG nếu ngoài phạm vi).
@@ -423,8 +628,22 @@ class AgentOrchestrator:
                 fallback_reason="role_or_flag_rag_mode",
             )
 
+        if agent_rpm_exceeded:
+            return self._run_rag_fallback_sync(
+                message=message,
+                history=history,
+                user_role=user_role,
+                allowed_audiences=allowed_audiences,
+                retrieval_mode=retrieval_mode,
+                top_k=top_k,
+                fallback_reason="user_rpm_exceeded",
+            )
+
         quota_key = user_id or client_key or "anonymous_guest"
-        quota_ok, quota_reason = check_and_consume_agent_quota(quota_key)
+        quota_ok, quota_reason = check_and_consume_agent_quota(
+            quota_key,
+            check_rpm=not gateway_rpm_checked,
+        )
         if not quota_ok:
             return self._run_rag_fallback_sync(
                 message=message,
@@ -612,9 +831,11 @@ class AgentOrchestrator:
         agent_enabled_override: Optional[bool] = None,
         client_key: Optional[str] = None,
         catalog_snapshot: Optional[Dict[str, Any]] = None,
+        agent_rpm_exceeded: bool = False,
+        gateway_rpm_checked: bool = False,
     ) -> AsyncGenerator[Dict[str, Any], None]:
         """
-        Sinh chuỗi sự kiện SSE mở rộng cho Agent:
+        Sinh chuỗi sự kiện SSE mở rộng cho Agent với True Token Streaming ở bước tổng hợp cuối:
         - `{"tool_call": {"tool": ..., "status": "running" | "completed", "label": ...}}`
         - `{"ui_action": {"action": "navigate", "route_key": ..., "route": ..., "label": ...}}`
         - `{"sources": [...], "retrieval_mode": ...}`
@@ -635,8 +856,25 @@ class AgentOrchestrator:
                 yield ev
             return
 
+        if agent_rpm_exceeded:
+            async for ev in self._stream_rag_fallback(
+                message=message,
+                history=history,
+                user_role=user_role,
+                allowed_audiences=allowed_audiences,
+                retrieval_mode=retrieval_mode,
+                top_k=top_k,
+                mode="rag_fallback",
+                fallback_reason="user_rpm_exceeded",
+            ):
+                yield ev
+            return
+
         quota_key = user_id or client_key or "anonymous_guest"
-        quota_ok, quota_reason = check_and_consume_agent_quota(quota_key)
+        quota_ok, quota_reason = check_and_consume_agent_quota(
+            quota_key,
+            check_rpm=not gateway_rpm_checked,
+        )
         if not quota_ok:
             async for ev in self._stream_rag_fallback(
                 message=message,
@@ -662,28 +900,37 @@ class AgentOrchestrator:
         ui_actions: List[Dict[str, Any]] = []
         steps_used = 0
         llm_calls = 0
-        final_reply = ""
+        streamed_any_text = False
 
         try:
             while steps_used < effective_max_steps and llm_calls < AGENT_MAX_LLM_CALLS:
                 llm_calls += 1
-                response = await asyncio.to_thread(
-                    self._call_gemini_generate,
+                function_calls: List[Any] = []
+                last_candidate_content = None
+
+                async for chunk in self._stream_gemini_chunks_async(
                     contents=contents,
                     tools_decl=tools_decl,
                     allow_tools=True,
                     simulate_429=simulate_429,
                     system_instruction=system_instruction,
-                )
+                ):
+                    chunk_fcs = getattr(chunk, "function_calls", None) or []
+                    if chunk_fcs:
+                        function_calls.extend(chunk_fcs)
+                    cands = getattr(chunk, "candidates", None) or []
+                    if cands and getattr(cands[0], "content", None):
+                        last_candidate_content = cands[0].content
+                    chunk_text = getattr(chunk, "text", None)
+                    if chunk_text and not function_calls:
+                        streamed_any_text = True
+                        yield {"text": str(chunk_text)}
 
-                function_calls = getattr(response, "function_calls", None) or []
                 if not function_calls:
-                    final_reply = (getattr(response, "text", None) or "").strip()
                     break
 
-                candidates = getattr(response, "candidates", None) or []
-                if candidates and getattr(candidates[0], "content", None):
-                    contents.append(candidates[0].content)
+                if last_candidate_content is not None:
+                    contents.append(last_candidate_content)
 
                 function_response_parts: List[types.Part] = []
                 duplicate_detected = False
@@ -772,31 +1019,28 @@ class AgentOrchestrator:
                 if duplicate_detected or steps_used >= effective_max_steps:
                     if llm_calls < AGENT_MAX_LLM_CALLS:
                         llm_calls += 1
-                        synth_response = await asyncio.to_thread(
-                            self._call_gemini_generate,
+                        async for chunk in self._stream_gemini_chunks_async(
                             contents=contents,
                             tools_decl=tools_decl,
                             allow_tools=False,
                             simulate_429=simulate_429,
                             system_instruction=system_instruction,
-                        )
-                        final_reply = (getattr(synth_response, "text", None) or "").strip()
+                        ):
+                            delta = getattr(chunk, "text", None)
+                            if delta:
+                                streamed_any_text = True
+                                yield {"text": str(delta)}
                     break
 
-            if not final_reply:
+            if not streamed_any_text:
                 if ui_actions:
                     dest_labels = ", ".join(a.get("label", a.get("route", "")) for a in ui_actions)
-                    final_reply = f"Tôi đã chuyển bạn đến trang {dest_labels}."
+                    fallback_text = f"Tôi đã chuyển bạn đến trang {dest_labels}."
                 elif collected_sources:
-                    final_reply = "Dưới đây là các thông tin liên quan tôi tìm thấy trong tài liệu của trung tâm."
+                    fallback_text = "Dưới đây là các thông tin liên quan tôi tìm thấy trong tài liệu của trung tâm."
                 else:
-                    final_reply = "Tôi đã xử lý yêu cầu của bạn."
-
-            # Stream từng cụm từ để giao diện hiển thị mượt mà
-            chunk_size = 48
-            for idx in range(0, len(final_reply), chunk_size):
-                yield {"text": final_reply[idx : idx + chunk_size]}
-                await asyncio.sleep(0.003)
+                    fallback_text = "Tôi đã xử lý yêu cầu của bạn."
+                yield {"text": fallback_text}
 
             yield {
                 "done": True,
@@ -806,6 +1050,14 @@ class AgentOrchestrator:
             }
 
         except Exception as exc:
+            if streamed_any_text:
+                yield {
+                    "done": True,
+                    "mode": "agent",
+                    "steps_used": steps_used,
+                    "llm_calls": llm_calls,
+                }
+                return
             reason = "gemini_429_fallback" if _is_quota_or_rate_limit_error(exc) else "agent_exception_fallback"
             async for ev in self._stream_rag_fallback(
                 message=message,

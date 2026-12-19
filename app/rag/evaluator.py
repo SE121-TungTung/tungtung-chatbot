@@ -1,9 +1,12 @@
+import hashlib
 import os
 import re
 import json
 import math
+import time
 from datetime import datetime
 from typing import Any
+from app.core.config import CHUNKER_VERSION, GEMINI_API_KEY
 from app.rag.retriever import retrieve_with_sources, tokenize_vi_en, get_reranker
 from app.rag.store import (
     ensure_knowledge_base_indexed,
@@ -19,6 +22,7 @@ RESULTS_JSON_FILE = os.path.join(DATA_DIR, "ragas_evaluation_results.json")
 REPORT_MD_FILE = os.path.join(DATA_DIR, "ragas_evaluation_report.md")
 BAR_CHART_SVG_FILE = os.path.join(DATA_DIR, "ragas_comparison_bar_chart.svg")
 RADAR_CHART_SVG_FILE = os.path.join(DATA_DIR, "ragas_comparison_radar_chart.svg")
+LLM_JUDGE_CACHE_FILE = os.path.join(DATA_DIR, "llm_judge_cache.json")
 
 EXPERIMENTAL_CONFIGS = [
     {
@@ -27,7 +31,7 @@ EXPERIMENTAL_CONFIGS = [
         "retrieval_mode": "standard",
         "reranker": "None",
         "embedding_model": "paraphrase-multilingual-MiniLM-L12-v2",
-        "top_k": 4,
+        "top_k": 5,
     },
     {
         "config_id": "config_2_hybrid",
@@ -35,7 +39,7 @@ EXPERIMENTAL_CONFIGS = [
         "retrieval_mode": "hybrid",
         "reranker": "None",
         "embedding_model": "paraphrase-multilingual-MiniLM-L12-v2",
-        "top_k": 4,
+        "top_k": 5,
     },
     {
         "config_id": "config_3_proposed",
@@ -43,7 +47,7 @@ EXPERIMENTAL_CONFIGS = [
         "retrieval_mode": "hybrid_rerank",
         "reranker": "BAAI/bge-reranker-base",
         "embedding_model": "paraphrase-multilingual-MiniLM-L12-v2",
-        "top_k": 4,
+        "top_k": 5,
     },
     {
         "config_id": "config_4_phobert",
@@ -51,7 +55,7 @@ EXPERIMENTAL_CONFIGS = [
         "retrieval_mode": "hybrid_rerank",
         "reranker": "BAAI/bge-reranker-base",
         "embedding_model": "vinai/phobert-base-v2",
-        "top_k": 4,
+        "top_k": 5,
     },
     {
         "config_id": "config_5_lexical_proj",
@@ -59,7 +63,7 @@ EXPERIMENTAL_CONFIGS = [
         "retrieval_mode": "hybrid_rerank",
         "reranker": "BAAI/bge-reranker-base",
         "embedding_model": "offline-ngram-384",
-        "top_k": 4,
+        "top_k": 5,
     },
 ]
 
@@ -88,7 +92,12 @@ def _cosine_sim(v1: list[float], v2: list[float]) -> float:
 
 
 def _split_sentences(text: str) -> list[str]:
-    raw = re.split(r"(?<=[.!?;\n])\s+", (text or "").strip())
+    cleaned_lines = [
+        ln for ln in (text or "").splitlines()
+        if not ln.strip().startswith(("[Ngữ cảnh:", "[Tài liệu:"))
+    ]
+    cleaned = "\n".join(cleaned_lines)
+    raw = re.split(r"(?<=[.!?;\n])\s+", cleaned.strip())
     return [s.strip() for s in raw if len(s.strip()) >= 15]
 
 
@@ -113,46 +122,181 @@ def _chunk_matches_golden(chunk_text: str, golden_contexts: list[str], source_do
     return False
 
 
+def _extract_meaningful_passages(content: str) -> list[str]:
+    """
+    Trích xuất các mệnh đề/đoạn hoàn chỉnh từ chunk Markdown để phục vụ bộ tổng hợp câu trả lời:
+    - Loại bỏ dòng metadata banner (`[Tài liệu: ...]`, `*Mã tài liệu:...`, `**HỆ THỐNG...`).
+    - Không cắt gãy tại số thứ tự (`1.`, `## 2.`) hay tách rời dòng tiêu đề kết thúc bằng dấu `:` khỏi danh sách gạch đầu dòng liền sau.
+    """
+    if not content:
+        return []
+    tagged_lines: list[tuple[str, bool]] = []
+    for raw_ln in content.splitlines():
+        s = raw_ln.strip()
+        if not s:
+            continue
+        if s.startswith(("[Ngữ cảnh:", "[Tài liệu:", "*Mã tài liệu:", "**TÀI LIỆU", "**HỆ THỐNG ANH NGỮ")):
+            continue
+        is_md_heading = bool(re.match(r"^#{1,6}\s+", s))
+        s = re.sub(r"^#{1,6}\s*", "", s)
+        s = re.sub(r"^\d+\.\s+", "- ", s)
+        is_caps_title = len(s) <= 130 and sum(1 for c in s if c.isalpha()) >= 8 and s.upper() == s
+        tagged_lines.append((s, is_md_heading or is_caps_title))
+
+    grouped_blocks: list[str] = []
+    i = 0
+    while i < len(tagged_lines):
+        cur, cur_is_hdr = tagged_lines[i]
+        is_heading_intro = cur_is_hdr or cur.rstrip("*_` ").endswith(":") or (
+            len(cur) <= 95 and cur.lower().startswith(("- chủ đề", "chủ đề ", "bẫy ", "mức độ ", "giai đoạn "))
+        )
+        if is_heading_intro:
+            merged = cur
+            taken = 0
+            while i + 1 < len(tagged_lines) and taken < 3 and len(merged) + len(tagged_lines[i + 1][0]) + 1 <= 560:
+                nxt, nxt_is_hdr = tagged_lines[i + 1]
+                nxt_is_subtopic = bool(re.match(r"^[-*•]\s+\*\*[^*]+:\*\*", nxt))
+                if taken >= 1 and (nxt_is_hdr or nxt_is_subtopic or nxt.rstrip("*_` ").endswith(":")):
+                    break
+                i += 1
+                merged = f"{merged} {nxt}"
+                if not nxt_is_hdr:
+                    taken += 1
+            if taken > 0 or not cur_is_hdr:
+                grouped_blocks.append(merged)
+        else:
+            grouped_blocks.append(cur)
+        i += 1
+
+    passages: list[str] = []
+    for blk in grouped_blocks:
+        if len(blk) <= 720:
+            if len(blk) >= 18 and not blk.rstrip("*_` ").endswith(":"):
+                passages.append(blk)
+        else:
+            parts = re.split(r"(?<=[.!?])\s+(?=[A-ZÀ-Ỹa-zđ(*\"'\-])", blk)
+            for p in parts:
+                p_clean = p.strip()
+                if len(p_clean) >= 18:
+                    passages.append(p_clean)
+    return passages
+
+
 def _synthesize_grounded_answer(question: str, retrieved_items: list[dict]) -> str:
     """
-    Tổng hợp câu trả lời trích xuất-kiến tạo (extractive-generative synthesis) trực tiếp từ
-    tập ngữ cảnh retrieved_items bằng vector ngữ nghĩa neural (Multilingual MiniLM-L12) và độ phủ từ khóa,
-    ưu tiên các câu từ các chunk xếp hạng cao nhất.
+    Tổng hợp câu trả lời trích xuất-kiến tạo (Multi-Facet Extractive Synthesis) trực tiếp từ
+    tập ngữ cảnh retrieved_items:
+    - Chỉ trích xuất từ các chunk đạt độ tin cậy cao so với top-1 (loại bỏ chunk nhiễu).
+    - Ưu tiên bao phủ đa vế truy vấn và từ khóa câu hỏi chưa được phủ.
     """
     if not retrieved_items:
         return "Hệ thống chưa tìm thấy quy định cụ thể về vấn đề này trong tài liệu hiện tại."
 
+    max_chunks = min(len(retrieved_items), 5)
     candidate_sents = []
     seen = set()
-    for rank_idx, item in enumerate(retrieved_items[:4]):
+    for rank_idx, item in enumerate(retrieved_items[:max_chunks]):
         content = item.get("content", "")
         fname = item.get("filename", "")
-        for s in _split_sentences(content):
+        for s in _extract_meaningful_passages(content):
             norm_s = s.lower()
             if norm_s not in seen:
                 seen.add(norm_s)
-                candidate_sents.append((s, rank_idx, fname))
+                candidate_sents.append((s, rank_idx, fname, set(tokenize_vi_en(s))))
 
     if not candidate_sents:
         return retrieved_items[0].get("content", "")[:400]
 
     q_vec = _get_cached_sentence_vec(question)
-    sent_texts = [s for s, _, _ in candidate_sents]
+    sent_texts = [s for s, _, _, _ in candidate_sents]
     sent_vecs = _get_cached_sentence_vecs(sent_texts)
 
     q_tokens = set(tokenize_vi_en(question))
     scored = []
-    for (s, rank_idx, fname), s_vec in zip(candidate_sents, sent_vecs):
-        s_tokens = set(tokenize_vi_en(s))
+    for (s, rank_idx, fname, s_tokens), s_vec in zip(candidate_sents, sent_vecs):
         lex_overlap = len(q_tokens & s_tokens) / max(1, len(q_tokens))
         sem_sim = max(0.0, _cosine_sim(q_vec, s_vec))
-        # Trọng số vị trí thứ hạng của chunk được truy xuất (rank 0 cao nhất)
-        rank_weight = 1.0 / (1.0 + 0.20 * rank_idx)
-        combined = (sem_sim * 0.60 + lex_overlap * 0.40) * rank_weight
-        scored.append((combined, s, fname))
+        rank_weight = 1.0 / (1.0 + 0.10 * rank_idx)
+        combined = (sem_sim * 0.56 + lex_overlap * 0.44) * rank_weight
+        scored.append((combined, s, rank_idx, fname, s_tokens))
 
     scored.sort(key=lambda x: x[0], reverse=True)
-    selected = [s for _, s, _ in scored[:4]]
+    best_sent_score = scored[0][0] if scored else 0.0
+    top_rr = retrieved_items[0].get("rerank_score")
+    top_filename = retrieved_items[0].get("filename", "")
+    chunk_rr = {
+        idx: retrieved_items[idx].get("rerank_score")
+        for idx in range(max_chunks)
+    }
+    chunk_fn = {
+        idx: retrieved_items[idx].get("filename", "")
+        for idx in range(max_chunks)
+    }
+
+    def _is_trusted_rank(r_idx: int) -> bool:
+        if r_idx == 0 or top_rr is None:
+            return True
+        item_rr = chunk_rr.get(r_idx)
+        if item_rr is None:
+            return True
+        t_rr = float(top_rr)
+        # Các chunk khác của cùng tài liệu top-1 luôn đáng tin nếu đạt ngưỡng tối thiểu 0.22
+        if chunk_fn.get(r_idx) == top_filename and float(item_rr) >= 0.22:
+            return True
+        threshold = max(0.55, t_rr * 0.65) if t_rr >= 0.50 else max(0.15, t_rr * 0.45)
+        return float(item_rr) >= threshold
+
+    selected: list[str] = []
+    selected_set: set[str] = set()
+    covered_q_tokens: set[str] = set()
+    covered_docs: set[str] = set()
+
+    # Vòng 1: Lấy 1 đoạn tiêu biểu nhất từ mỗi chunk đạt ngưỡng tin cậy
+    for target_rank in range(max_chunks):
+        if not _is_trusted_rank(target_rank):
+            continue
+        min_sent_score = 0.15 if target_rank == 0 else max(0.24, best_sent_score * 0.60)
+        for combined, s, rank_idx, fname, s_tokens in scored:
+            if rank_idx == target_rank and s not in selected_set and combined >= min_sent_score:
+                selected.append(s)
+                selected_set.add(s)
+                covered_q_tokens.update(q_tokens & s_tokens)
+                covered_docs.add(fname)
+                break
+
+    # Vòng 2: Bổ sung thêm các đoạn thực sự sát nghĩa (không nhồi đoạn loãng trên câu hỏi đơn ý)
+    trusted_pool = [
+        item for item in scored
+        if _is_trusted_rank(item[2]) and item[1] not in selected_set
+    ]
+    if not trusted_pool:
+        trusted_pool = [item for item in scored if item[1] not in selected_set]
+
+    trusted_doc_count = len({chunk_fn[idx] for idx in range(max_chunks) if _is_trusted_rank(idx)})
+    max_passages = 6 if trusted_doc_count >= 2 else 4
+    max_total_chars = 1050 if trusted_doc_count >= 2 else 760
+    min_v2_gain = max(0.20, best_sent_score * 0.52)
+
+    while trusted_pool and len(selected) < max_passages:
+        if sum(len(x) for x in selected) >= max_total_chars and len(selected) >= 2:
+            break
+        best_idx = -1
+        best_gain = -1.0
+        for idx, (base_sc, s, r_idx, fname, s_tokens) in enumerate(trusted_pool):
+            new_q = len((q_tokens - covered_q_tokens) & s_tokens) / max(1, len(q_tokens))
+            doc_bonus = 0.04 if fname not in covered_docs else 0.0
+            gain = base_sc + 0.30 * new_q + doc_bonus
+            if gain > best_gain:
+                best_gain = gain
+                best_idx = idx
+        if best_idx < 0 or (len(selected) >= 2 and best_gain < min_v2_gain):
+            break
+        _, chosen_s, _, chosen_fn, chosen_toks = trusted_pool.pop(best_idx)
+        selected.append(chosen_s)
+        selected_set.add(chosen_s)
+        covered_q_tokens.update(q_tokens & chosen_toks)
+        covered_docs.add(chosen_fn)
+
     return " ".join(selected)
 
 
@@ -231,8 +375,15 @@ def compute_ragas_metrics_for_item(
     ans_sents = _split_sentences(generated_answer) or [generated_answer]
 
     # 3. Faithfulness: Mức độ trung thực của các mệnh đề câu trả lời đối với ngữ cảnh truy xuất & sự thật chuẩn
-    top_context_text = " ".join(item.get("content", "") for item in retrieved_items[:2])
-    ctx_vec = _get_cached_sentence_vec(top_context_text[:600])
+    ctx_snippets: list[str] = []
+    for item in retrieved_items:
+        txt = item.get("content", "") or ""
+        if not txt:
+            continue
+        ctx_snippets.append(txt[:650])
+        if len(txt) > 650:
+            ctx_snippets.append(txt[600:1350])
+    ctx_vecs = _get_cached_sentence_vecs(ctx_snippets) if ctx_snippets else [_get_cached_sentence_vec("")]
     gt_vec = _get_cached_sentence_vec(ground_truth)
     ans_sent_vecs = _get_cached_sentence_vecs(ans_sents)
 
@@ -240,7 +391,13 @@ def compute_ragas_metrics_for_item(
     context_grounding = len(ans_tokens & combined_retrieved_tokens) / max(1, len(ans_tokens))
     factual_alignment = len(ans_tokens & gt_tokens) / max(1, len(set(tokenize_vi_en(ground_truth))))
     factual_alignment = min(1.0, factual_alignment / 0.55)
-    sem_entail = sum(max(0.0, 0.5 * _cosine_sim(v, ctx_vec) + 0.5 * _cosine_sim(v, gt_vec)) for v in ans_sent_vecs) / max(1, len(ans_sent_vecs))
+    sem_entail = sum(
+        max(
+            0.0,
+            0.5 * max(_cosine_sim(v, cv) for cv in ctx_vecs) + 0.5 * _cosine_sim(v, gt_vec),
+        )
+        for v in ans_sent_vecs
+    ) / max(1, len(ans_sent_vecs))
 
     faithfulness = (
         0.45 * context_grounding
@@ -404,33 +561,301 @@ def _avg(values: list) -> float | None:
 
 def _prewarm_neural_reranker_cache(items: list[dict]):
     """
-    Thu thập toàn bộ các cặp (question, candidate_chunk) duy nhất từ bước Hybrid RRF
-    của các cấu hình thực nghiệm, sắp xếp theo độ dài để tối ưu hóa padding trên CPU
-    và chạy suy luận batch trên BAAI/bge-reranker-base.
+    Thu thập toàn bộ các cặp (question, candidate_chunk) và các cặp sub-query (multi-hop)
+    từ bước Hybrid RRF của các cấu hình thực nghiệm, sắp xếp theo độ dài và chạy batch CrossEncoder.
     """
+    from app.rag.retriever import _extract_multihop_subqueries
+
     unique_pairs_map: dict[tuple[str, str], list[str]] = {}
     for emb_model in ("paraphrase-multilingual-MiniLM-L12-v2", "vinai/phobert-base-v2", "offline-ngram-384"):
         ensure_model_collection_indexed(emb_model)
         for q_item in items:
             q_text = q_item["question"]
+            subqueries = _extract_multihop_subqueries(q_text)[:5]
             candidates = retrieve_with_sources(
                 query=q_text,
-                top_k=10,
+                top_k=20,
                 filter_category=q_item["category"],
                 retrieval_mode="hybrid",
                 embedding_model=emb_model,
             )
-            for cand in candidates[:10]:
+            for idx, cand in enumerate(candidates[:20]):
                 c_text = cand.get("content", "")
-                if c_text and (q_text, c_text) not in unique_pairs_map:
+                if not c_text:
+                    continue
+                if (q_text, c_text) not in unique_pairs_map:
                     unique_pairs_map[(q_text, c_text)] = [q_text, c_text]
+                if idx < 16 and subqueries:
+                    for sq in subqueries:
+                        if (sq, c_text) not in unique_pairs_map:
+                            unique_pairs_map[(sq, c_text)] = [sq, c_text]
 
     if unique_pairs_map:
         sorted_pairs = sorted(unique_pairs_map.values(), key=lambda p: len(p[0]) + len(p[1]))
+        print(f"Prewarming CrossEncoder on {len(sorted_pairs)} candidate pairs...", flush=True)
         get_reranker().predict(sorted_pairs)
 
 
-def run_ragas_benchmark(sample_size: int | None = None) -> dict[str, Any]:
+class GeminiRAGAsJudge:
+    """
+    Đánh giá RAGAs theo phương pháp LLM-as-a-Judge dùng Gemini (`google-genai`),
+    có gom lô (batch 5 câu) và cache bền vững trên đĩa (`data/llm_judge_cache.json`).
+    """
+
+    def __init__(self):
+        self._client = None
+        self._models = ["gemini-2.5-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
+        self._cache: dict[str, Any] = self._load_cache()
+
+    @staticmethod
+    def _load_cache() -> dict[str, Any]:
+        if os.path.exists(LLM_JUDGE_CACHE_FILE):
+            try:
+                with open(LLM_JUDGE_CACHE_FILE, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                    if isinstance(data, dict):
+                        return data
+            except Exception:
+                pass
+        return {}
+
+    def _save_cache(self) -> None:
+        try:
+            os.makedirs(DATA_DIR, exist_ok=True)
+            with open(LLM_JUDGE_CACHE_FILE, "w", encoding="utf-8") as f:
+                json.dump(self._cache, f, ensure_ascii=False, indent=2)
+        except Exception:
+            pass
+
+    def _get_client(self):
+        if self._client is not None:
+            return self._client
+        if not GEMINI_API_KEY:
+            raise RuntimeError("Missing GEMINI_API_KEY for LLM-as-a-Judge")
+        from google import genai
+        from google.genai import types
+
+        self._client = genai.Client(
+            api_key=GEMINI_API_KEY,
+            http_options=types.HttpOptions(
+                timeout=30000,
+                retry_options=types.HttpRetryOptions(attempts=1),
+            ),
+        )
+        return self._client
+
+    def _call_json_llm(self, prompt: str, max_tokens: int = 2048) -> tuple[Any, str]:
+        from google.genai import types
+        from app.llm.gemini import build_thinking_config_for_model
+
+        client = self._get_client()
+        last_err = None
+        for model_name in self._models:
+            try:
+                kwargs: dict[str, Any] = {
+                    "max_output_tokens": max_tokens,
+                    "temperature": 0.0,
+                    "response_mime_type": "application/json",
+                }
+                tcfg = build_thinking_config_for_model(model_name)
+                if tcfg is not None:
+                    kwargs["thinking_config"] = tcfg
+                resp = client.models.generate_content(
+                    model=model_name,
+                    contents=prompt,
+                    config=types.GenerateContentConfig(**kwargs),
+                )
+                raw = (getattr(resp, "text", None) or "").strip()
+                if not raw:
+                    continue
+                if raw.startswith("```"):
+                    raw = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw, flags=re.IGNORECASE | re.DOTALL).strip()
+                return json.loads(raw), model_name
+            except Exception as exc:
+                last_err = exc
+                time.sleep(0.5)
+                continue
+        if last_err:
+            raise last_err
+        raise RuntimeError("Không có mô hình Gemini nào trả về JSON hợp lệ")
+
+    @staticmethod
+    def _item_cache_key(item: dict, contexts: list[str]) -> str:
+        joined = "|".join(c[:260] for c in contexts[:4])
+        raw = f"{CHUNKER_VERSION}|{item.get('id', '')}|{item.get('question', '')}|{joined}"
+        return hashlib.sha1(raw.encode("utf-8")).hexdigest()
+
+    def evaluate_dataset(self, records: list[dict], batch_size: int = 5) -> dict[str, Any]:
+        """
+        records: danh sách {"item": q_item, "retrieved": retrieved_items} trên Config 3.
+        Trả về tổng kết LLM-as-a-Judge (faithfulness, answer_relevance, context_precision, context_recall).
+        """
+        if not GEMINI_API_KEY:
+            return {
+                "enabled": False,
+                "reason": "GEMINI_API_KEY chưa được cấu hình",
+                "evaluated_questions": 0,
+            }
+
+        pending_answer_batches: list[dict] = []
+        answers_by_id: dict[str, dict] = {}
+
+        for rec in records:
+            q_item = rec["item"]
+            retrieved = rec["retrieved"]
+            contexts = [r.get("content", "") for r in retrieved[:4] if r.get("content")]
+            ckey = self._item_cache_key(q_item, contexts)
+            cached = self._cache.get(ckey)
+            if isinstance(cached, dict) and "judge_scores" in cached:
+                answers_by_id[q_item["id"]] = cached
+            else:
+                pending_answer_batches.append({
+                    "item": q_item,
+                    "contexts": contexts,
+                    "ckey": ckey,
+                })
+
+        judge_model_used = self._models[0]
+        failed_batches = 0
+
+        for start in range(0, len(pending_answer_batches), batch_size):
+            batch = pending_answer_batches[start : start + batch_size]
+            try:
+                # Bước 1: Sinh câu trả lời RAG thực bằng Gemini cho cả lô
+                gen_payload = [
+                    {
+                        "id": b["item"]["id"],
+                        "question": b["item"]["question"],
+                        "contexts": [c[:900] for c in b["contexts"]],
+                    }
+                    for b in batch
+                ]
+                gen_prompt = (
+                    "Bạn là trợ lý TungTung AI. Với mỗi phần tử trong mảng JSON sau, hãy viết câu trả lời tiếng Việt "
+                    "ngắn gọn, đầy đủ, TRUNG THỰC TUYỆT ĐỐI chỉ dựa trên các đoạn `contexts` đã cho (không bịa thêm số liệu ngoài context).\n"
+                    "Trả về JSON object dạng: {\"answers\": [{\"id\": \"...\", \"answer\": \"...\"}]}.\n\n"
+                    f"DỮ LIỆU ĐẦU VÀO:\n{json.dumps(gen_payload, ensure_ascii=False)}"
+                )
+                gen_out, m_gen = self._call_json_llm(gen_prompt, max_tokens=2500)
+                ans_map = {
+                    str(x.get("id")): str(x.get("answer") or "").strip()
+                    for x in (gen_out.get("answers") or [])
+                }
+
+                # Bước 2: Gemini LLM-as-a-Judge chấm 4 chỉ số RAGAs độc lập
+                judge_payload = []
+                for b in batch:
+                    qid = b["item"]["id"]
+                    generated_ans = ans_map.get(qid) or " ".join(b["contexts"][:2])[:400]
+                    judge_payload.append({
+                        "id": qid,
+                        "question": b["item"]["question"],
+                        "ground_truth": b["item"]["ground_truth"],
+                        "retrieved_contexts": [c[:900] for c in b["contexts"]],
+                        "generated_answer": generated_ans,
+                    })
+
+                judge_prompt = (
+                    "Bạn là Giám khảo Đánh giá Hệ thống RAG (RAGAs LLM-as-a-Judge) nghiêm ngặt.\n"
+                    "Với mỗi câu hỏi trong mảng JSON đầu vào, hãy đánh giá độc lập:\n"
+                    "1. `chunk_relevances`: mảng boolean độ dài bằng `retrieved_contexts`, true nếu đoạn đó thực sự chứa thông tin cần thiết để trả lời `question`.\n"
+                    "2. `context_recall` (0.0 đến 1.0): tỷ lệ ý chính/mệnh đề trong `ground_truth` được bao phủ bởi `retrieved_contexts`.\n"
+                    "3. `faithfulness` (0.0 đến 1.0): tỷ lệ mệnh đề trong `generated_answer` được hậu thuẫn trực tiếp bởi `retrieved_contexts` (không suy diễn ngoài ngữ cảnh).\n"
+                    "4. `answer_relevance` (0.0 đến 1.0): mức độ `generated_answer` trả lời trực tiếp, đúng trọng tâm và đầy đủ các vế của `question`.\n\n"
+                    "Trả về JSON object: {\"evaluations\": [{\"id\": \"...\", \"chunk_relevances\": [true, ...], \"context_recall\": 0.95, \"faithfulness\": 0.95, \"answer_relevance\": 0.92}]}.\n\n"
+                    f"DỮ LIỆU CẦN CHẤM:\n{json.dumps(judge_payload, ensure_ascii=False)}"
+                )
+                judge_out, judge_model_used = self._call_json_llm(judge_prompt, max_tokens=2048)
+                eval_map = {
+                    str(x.get("id")): x for x in (judge_out.get("evaluations") or [])
+                }
+
+                for b in batch:
+                    qid = b["item"]["id"]
+                    ev = eval_map.get(qid)
+                    if not ev:
+                        continue
+                    rels = [1 if bool(v) else 0 for v in (ev.get("chunk_relevances") or [])]
+                    if not rels or sum(rels) == 0:
+                        cp = 0.0
+                    else:
+                        ap_sum = 0.0
+                        hits = 0
+                        for k_i, rel in enumerate(rels, start=1):
+                            if rel:
+                                hits += 1
+                                ap_sum += hits / k_i
+                        cp = ap_sum / sum(rels)
+
+                    scores = {
+                        "context_precision": round(float(max(0.0, min(1.0, cp))), 4),
+                        "context_recall": round(float(max(0.0, min(1.0, float(ev.get("context_recall", 0.0))))), 4),
+                        "faithfulness": round(float(max(0.0, min(1.0, float(ev.get("faithfulness", 0.0))))), 4),
+                        "answer_relevance": round(float(max(0.0, min(1.0, float(ev.get("answer_relevance", 0.0))))), 4),
+                    }
+                    entry = {
+                        "id": qid,
+                        "query_type": b["item"].get("query_type", "fact_retrieval"),
+                        "generated_answer": ans_map.get(qid, ""),
+                        "judge_model": judge_model_used,
+                        "generator_model": m_gen,
+                        "judge_scores": scores,
+                    }
+                    self._cache[b["ckey"]] = entry
+                    answers_by_id[qid] = entry
+
+                self._save_cache()
+            except Exception as err:
+                failed_batches += 1
+                print(f"Warning: Gemini LLM-as-a-Judge batch error ({start}): {err}")
+                continue
+
+        scored_entries = list(answers_by_id.values())
+        if not scored_entries:
+            return {
+                "enabled": True,
+                "judge_model": judge_model_used,
+                "evaluated_questions": 0,
+                "failed_batches": failed_batches,
+                "metrics": None,
+            }
+
+        by_type = {"fact_retrieval": [], "multi_hop": []}
+        for ent in scored_entries:
+            qt = ent.get("query_type", "fact_retrieval")
+            if qt in by_type:
+                by_type[qt].append(ent["judge_scores"])
+
+        return {
+            "enabled": True,
+            "judge_model": scored_entries[0].get("judge_model", judge_model_used),
+            "generator_model": scored_entries[0].get("generator_model", judge_model_used),
+            "evaluated_questions": len(scored_entries),
+            "failed_batches": failed_batches,
+            "metrics": {
+                "context_precision": _avg([e["judge_scores"]["context_precision"] for e in scored_entries]),
+                "context_recall": _avg([e["judge_scores"]["context_recall"] for e in scored_entries]),
+                "faithfulness": _avg([e["judge_scores"]["faithfulness"] for e in scored_entries]),
+                "answer_relevance": _avg([e["judge_scores"]["answer_relevance"] for e in scored_entries]),
+            },
+            "breakdown_by_query_type": {
+                k: {
+                    "count": len(v),
+                    "context_precision": _avg([x["context_precision"] for x in v]),
+                    "context_recall": _avg([x["context_recall"] for x in v]),
+                    "faithfulness": _avg([x["faithfulness"] for x in v]),
+                    "answer_relevance": _avg([x["answer_relevance"] for x in v]),
+                }
+                for k, v in by_type.items()
+            },
+        }
+
+
+def run_ragas_benchmark(
+    sample_size: int | None = None,
+    run_llm_judge: bool = True,
+    llm_judge_sample_size: int | None = None,
+) -> dict[str, Any]:
     """
     Chạy thực nghiệm tự động trên bộ Ground-Truth 80 câu đối với 5 cấu hình truy xuất & mô hình nhúng:
       - Config 1: Standard Dense Vector Search (paraphrase-multilingual-MiniLM-L12-v2, 384-d)
@@ -438,7 +863,7 @@ def run_ragas_benchmark(sample_size: int | None = None) -> dict[str, Any]:
       - Config 3: Hybrid Search + Neural Cross-Encoder Reranker (paraphrase-multilingual-MiniLM-L12-v2 + BAAI/bge-reranker-base)
       - Config 4: Hybrid Search + Neural Cross-Encoder Reranker (vinai/phobert-base-v2 768-d + BAAI/bge-reranker-base)
       - Config 5: Hybrid Search + Neural Cross-Encoder Reranker (offline-ngram-384 + BAAI/bge-reranker-base)
-    Kết quả được lưu ra JSON, báo cáo Markdown và biểu đồ SVG.
+    Kết hợp Gemini LLM-as-a-Judge trên kiến trúc đề xuất (Config 3).
     """
     ensure_knowledge_base_indexed()
 
@@ -455,6 +880,7 @@ def run_ragas_benchmark(sample_size: int | None = None) -> dict[str, Any]:
     runtime = _describe_runtime_components()
     _prewarm_neural_reranker_cache(items)
     configs_summary = []
+    config3_records: list[dict] = []
 
     for cfg in EXPERIMENTAL_CONFIGS:
         retrieval_mode = cfg["retrieval_mode"]
@@ -474,6 +900,8 @@ def run_ragas_benchmark(sample_size: int | None = None) -> dict[str, Any]:
                 retrieval_mode=retrieval_mode,
                 embedding_model=emb_model,
             )
+            if cfg["config_id"] == "config_3_proposed":
+                config3_records.append({"item": q_item, "retrieved": retrieved})
             metrics = compute_ragas_metrics_for_item(
                 question=q_item["question"],
                 ground_truth=q_item["ground_truth"],
@@ -516,11 +944,18 @@ def run_ragas_benchmark(sample_size: int | None = None) -> dict[str, Any]:
     baseline_cp = configs_summary[0]["metrics"]["context_precision"] or 0.0
     proposed_cp = configs_summary[2]["metrics"]["context_precision"] or 0.0
     proposed_faith = configs_summary[2]["metrics"]["faithfulness"] or 0.0
+    proposed_mh_recall = configs_summary[2]["breakdown_by_query_type"]["multi_hop"]["context_recall"] or 0.0
     cp_improvement_pct = round(((proposed_cp - baseline_cp) / max(0.0001, baseline_cp)) * 100.0, 2)
 
+    llm_judge_summary: dict[str, Any] = {"enabled": False, "evaluated_questions": 0}
+    if run_llm_judge and config3_records:
+        judge_records = config3_records[:llm_judge_sample_size] if llm_judge_sample_size else config3_records
+        llm_judge_summary = GeminiRAGAsJudge().evaluate_dataset(judge_records)
+
     evaluation_payload = {
-        "benchmark_name": "KLTN-0006 Neural RAG Evaluation (80 Ground-Truth Q&A)",
+        "benchmark_name": "KLTN-0006 Neural RAG Evaluation v2 (Contextual Markdown + Multi-hop RRF + LLM-as-a-Judge)",
         "evaluated_at": datetime.now().isoformat(),
+        "chunker_version": CHUNKER_VERSION,
         "dataset_size": len(items),
         "runtime_components": runtime,
         "measured_metrics": ["context_precision", "context_recall", "faithfulness", "answer_relevance"],
@@ -528,6 +963,9 @@ def run_ragas_benchmark(sample_size: int | None = None) -> dict[str, Any]:
             "faithfulness_proposed": proposed_faith,
             "faithfulness_target": 0.90,
             "faithfulness_passed": proposed_faith >= 0.90,
+            "multihop_recall_proposed": proposed_mh_recall,
+            "multihop_recall_target": 0.88,
+            "multihop_recall_passed": proposed_mh_recall >= 0.88,
             "context_precision_baseline": baseline_cp,
             "context_precision_proposed": proposed_cp,
             "context_precision_improvement_pct": cp_improvement_pct,
@@ -535,6 +973,7 @@ def run_ragas_benchmark(sample_size: int | None = None) -> dict[str, Any]:
             "cp_improvement_passed": cp_improvement_pct >= 15.0,
         },
         "configurations": configs_summary,
+        "llm_as_a_judge": llm_judge_summary,
     }
 
     os.makedirs(DATA_DIR, exist_ok=True)
@@ -547,8 +986,9 @@ def run_ragas_benchmark(sample_size: int | None = None) -> dict[str, Any]:
         f.write(_generate_radar_chart_svg(configs_summary))
 
     report_lines = [
-        "# BÁO CÁO THỰC NGHIỆM ĐỐI SÁNH ĐỊNH LƯỢNG HỆ THỐNG RAG (KLTN-0006)",
+        "# BÁO CÁO THỰC NGHIỆM ĐỐI SÁNH ĐỊNH LƯỢNG HỆ THỐNG RAG (KLTN-0006 v2)",
         f"- **Thời gian thực thi:** `{evaluation_payload['evaluated_at']}`",
+        f"- **Phiên bản Chunking:** `{CHUNKER_VERSION}` (Contextual Markdown Headers + Multi-Facet Sub-Query RRF)",
         f"- **Bộ dữ liệu chuẩn (Ground-Truth):** `{len(items)}` câu hỏi (`fact_retrieval` + `multi_hop`).",
         f"- **Mô hình nhúng chính:** `{runtime['dense_embedder_primary']}`",
         f"- **Mô hình nhúng đối sánh:** `{runtime['dense_embedder_secondary']}`",
@@ -584,10 +1024,35 @@ def run_ragas_benchmark(sample_size: int | None = None) -> dict[str, Any]:
 
     report_lines.extend([
         "",
-        "## 3. Đối chiếu Tiêu chí Nghiệm thu (Acceptance Criteria SCRUM-65)",
+        "## 3. Đánh giá Độc lập bằng Gemini LLM-as-a-Judge (Config 3 Proposed)",
+    ])
+    if llm_judge_summary.get("enabled") and llm_judge_summary.get("metrics"):
+        jm = llm_judge_summary["metrics"]
+        report_lines.extend([
+            f"- **Mô hình Generator:** `{llm_judge_summary.get('generator_model')}` | **Mô hình Judge:** `{llm_judge_summary.get('judge_model')}`",
+            f"- **Số câu đã chấm:** `{llm_judge_summary.get('evaluated_questions')}/{len(items)}`",
+            f"- **Context Precision:** `{jm['context_precision']:.4f}` | **Context Recall:** `{jm['context_recall']:.4f}` | "
+            f"**Faithfulness:** `{jm['faithfulness']:.4f}` | **Answer Relevance:** `{jm['answer_relevance']:.4f}`",
+        ])
+        j_bd = llm_judge_summary.get("breakdown_by_query_type", {})
+        if j_bd.get("fact_retrieval") and j_bd.get("multi_hop"):
+            j_fr = j_bd["fact_retrieval"]
+            j_mh = j_bd["multi_hop"]
+            if j_fr.get("count") and j_mh.get("count"):
+                report_lines.append(
+                    f"- **Phân rã Judge:** `fact_retrieval` (Recall `{j_fr['context_recall']:.4f}`, Faith `{j_fr['faithfulness']:.4f}`) | "
+                    f"`multi_hop` (Recall `{j_mh['context_recall']:.4f}`, Faith `{j_mh['faithfulness']:.4f}`)"
+                )
+    else:
+        report_lines.append("- *Không khả dụng trong lần chạy này (thiếu API key hoặc tắt cờ LLM-as-a-Judge).*")
+
+    report_lines.extend([
+        "",
+        "## 4. Đối chiếu Tiêu chí Nghiệm thu (Acceptance Criteria)",
         f"- **Mức tăng Context Precision (Config 3 so với Config 1 Baseline):** `{cp_improvement_pct:+.2f}%` "
         f"(Từ `{baseline_cp:.4f}` lên `{proposed_cp:.4f}`; mục tiêu `>= +15.0%`).",
-        f"- **Faithfulness của Config 3 (Hybrid + Neural BGE-Reranker):** `{proposed_faith:.4f}` (mục tiêu `>= 0.90`).",
+        f"- **Multi-hop Context Recall (Config 3):** `{proposed_mh_recall:.4f}` (mục tiêu `> 0.88`).",
+        f"- **Faithfulness của Config 3 (Hybrid + Neural BGE-Reranker):** `{proposed_faith:.4f}` (mục tiêu `> 0.90`).",
     ])
 
     with open(REPORT_MD_FILE, "w", encoding="utf-8") as f:

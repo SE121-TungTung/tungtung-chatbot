@@ -1,0 +1,1042 @@
+{
+  "2093e057de5b34566738fc6da10c83b5b22b73ea": {
+    "id": "GT-001",
+    "query_type": "fact_retrieval",
+    "generated_answer": "Kết quả bài kiểm tra xếp lớp đầu vào (Placement Test) tại TungTung Academy có giá trị hiệu lực trong vòng 30 ngày kể từ ngày thi.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "066a64456e681f26b3ca603bcb4ce223e5a3fdca": {
+    "id": "GT-002",
+    "query_type": "fact_retrieval",
+    "generated_answer": "Kỳ thi Giữa kỳ (Mid-term Test) được tổ chức vào buổi học thứ 12 và kỳ thi Cuối kỳ (Final Test) được tổ chức vào buổi học thứ 24 của khóa học tiêu chuẩn.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "5b157ea508afcca6685fe0ea0f9e84f13f0ce0cb": {
+    "id": "GT-003",
+    "query_type": "fact_retrieval",
+    "generated_answer": "Các đoạn context được cung cấp không đề cập đến số tiền cụ thể cho lệ phí thi lại hoặc thi bù khi học viên tự ý vắng thi không phép hay thi rớt.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 0.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "889ba7a065e627430200ef9599d6d207bf8e33ce": {
+    "id": "GT-004",
+    "query_type": "fact_retrieval",
+    "generated_answer": "Chứng chỉ hoàn thành khóa học được hệ thống tự động khởi tạo trong vòng 03 ngày làm việc sau khi Giáo viên chính hoàn tất nhập bảng điểm Final Test và Quản lý.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "9a50656ba88217da94566a0bcdee23d7d0f3ac35": {
+    "id": "GT-005",
+    "query_type": "fact_retrieval",
+    "generated_answer": "Quỹ thưởng KPI tối đa dành cho Giáo viên chính (TEACHER) được tính theo công thức: Bonus = 15,000,000 VNĐ * Total_Score.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "a2a823607939d25daeb4bee37fdd12f56985ec6d": {
+    "id": "GT-006",
+    "query_type": "fact_retrieval",
+    "generated_answer": "Dựa trên các đoạn contexts đã cho, không có thông tin nào đề cập đến thời hạn để Giáo viên hoặc Trợ giảng nộp khiếu nại (Dispute) sau khi bảng điểm KPI được phê duyệt.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 0.0,
+      "context_recall": 0.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "3e5bf34b1cf12dc5386ac8e2176ab7755d7dddc0": {
+    "id": "GT-007",
+    "query_type": "fact_retrieval",
+    "generated_answer": "Sĩ số tối đa của một lớp học tiêu chuẩn là 15 học viên/lớp, và lớp IELTS Intensive/Master VIP là tối đa 08 học viên/lớp.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "7d09931a191eef75f28a6e6aaf1a9090565d1c76": {
+    "id": "GT-008",
+    "query_type": "fact_retrieval",
+    "generated_answer": "Giáo viên hoặc Trợ giảng có việc bận đột xuất phải tạo yêu cầu xin nghỉ dạy và đề xuất dạy thay trên hệ thống trước tối thiểu 48 giờ so với giờ bắt đầu ca học.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 0.8,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "0c9a3166bf458455cfb8e435eed85ae1674fe341": {
+    "id": "GT-009",
+    "query_type": "multi_hop",
+    "generated_answer": "Để được hưởng chính sách Cam kết đầu ra học lại miễn phí, học viên phải đáp ứng đầy đủ 04 điều kiện: 1) Chuyên cần: tham gia học tập trực tiếp tại lớp đạt tỷ lệ tối thiểu 85% tổng số buổi (không vắng quá 03 buổi trong khóa 24 buổi và không đi muộn quá 15 phút); 2) Bài tập về nhà trên LMS: hoàn thành và nộp đúng hạn trước 23h59 ngày hôm trước buổi học tiếp theo tối thiểu 80% tổng số bài tập, điểm trung bình các bài đạt từ 5.0 trở lên; 3) Điểm thi định kỳ: tham dự đầy đủ kỳ thi Giữa kỳ (Mid-term buổi 12) và Cuối kỳ (Final buổi 24).",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 0.8056,
+      "context_recall": 0.75,
+      "faithfulness": 1.0,
+      "answer_relevance": 0.85
+    }
+  },
+  "4ba7ed9051c0e75d587d60c2a90348ec0e6c7f58": {
+    "id": "GT-010",
+    "query_type": "multi_hop",
+    "generated_answer": "Dựa trên các tài liệu được cung cấp, không có thông tin nào so sánh chi tiết sự khác biệt trong cách tính lương cứng và thưởng KPI giữa Giáo viên cơ hữu Việt Nam và Giáo viên cơ hữu Bản ngữ (Native) ngoài việc nêu rõ Giáo viên Full-time Việt Nam nhận lương cứng + thưởng KPI + tiền dạy thế + phụ cấp, còn Giáo viên Full-time Bản ngữ thì tài liệu chưa cung cấp đủ phần mô tả về lương cứng.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 0.2,
+      "faithfulness": 1.0,
+      "answer_relevance": 0.5
+    }
+  },
+  "45070efd99c0e2468376e3a977411c5bdef9a701": {
+    "id": "GT-011",
+    "query_type": "multi_hop",
+    "generated_answer": "Dựa trên các đoạn contexts được cung cấp, không có thông tin đề cập đến việc xử lý đối với giáo viên tự ý nghỉ dạy không báo trước khiến lớp bị hủy buổi học hoặc đối với học viên trong lớp đó.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 0.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "6a3948075022396649d764d0fa0eda09f46866c0": {
+    "id": "GT-012",
+    "query_type": "multi_hop",
+    "generated_answer": "Dựa trên tài liệu \"Quỹ Học bổng Vinh danh 'TungTung Bright Stars'\", học viên đạt IELTS Overall 7.0 – 7.5 nhận được phần thưởng 1,500,000 VNĐ tiền mặt và tặng Voucher giảm 10% học phí. Các mức điểm IELTS Overall 8.0 và 9.0 không được đề cập trong các context cung cấp.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 0.5,
+      "faithfulness": 1.0,
+      "answer_relevance": 0.8
+    }
+  },
+  "5b34cb90c76c4311f7d4a3b2a01ef5b99279f9af": {
+    "id": "GT-013",
+    "query_type": "multi_hop",
+    "generated_answer": "Theo tiêu chí KPI A1 (tỷ lệ học viên đạt điểm TB trở lên), ngưỡng Min của Giáo viên là 40% và của Trợ giảng là 30%. Theo tiêu chí B1 (tỷ lệ lên lớp đúng giờ), ngưỡng Min của Giáo viên là 50% và của Trợ giảng là 90%. Tiêu chí C1 không được đề cập đầy đủ chi tiết ngưỡng Min trong các đoạn context.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 0.6,
+      "faithfulness": 1.0,
+      "answer_relevance": 0.85
+    }
+  },
+  "3b89004c37032a9dcab8ea8df759c480426e2960": {
+    "id": "GT-014",
+    "query_type": "multi_hop",
+    "generated_answer": "Học viên cần nộp đơn xin thi bù trên hệ thống LMS trong vòng 48 giờ kể từ giờ thi chính thức. Thi bù lần đầu tiên do ốm đau hợp lệ được miễn phí 100% (không mất phí thi lại 150,000 VNĐ).",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "9b4bd7ea04682aa66370884bd9fef5a23c7c80c9": {
+    "id": "GT-015",
+    "query_type": "multi_hop",
+    "generated_answer": "Dựa trên công thức tính điểm: Vì Min (50%) <= Actual (75%) < Max (100%), điểm số KPI của tiêu chí B1 được tính bằng: 0.150 * ((75 - 50) / (100 - 50)) = 0.150 * (25 / 50) = 0.075.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 0.75,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "e15717d1da9d36af866a5d67909733483a09e84f": {
+    "id": "GT-016",
+    "query_type": "multi_hop",
+    "generated_answer": "Đối với lớp học thông thường, tỷ lệ điểm danh chuyên cần toàn khóa đạt tối thiểu 80%. Đối với lớp áp dụng hợp đồng Cam kết đầu ra, tỷ lệ này là tối thiểu 85%.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 0.8333,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "d81594e2278ae9755e42b9abbd15dc2d043f5f74": {
+    "id": "GT-017",
+    "query_type": "fact_retrieval",
+    "generated_answer": "Học phí tiêu chuẩn của khóa học IELTS Fighter (FGT-04, đầu ra 6.5+, 30 buổi) là 9,800,000 VNĐ.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "9a4a4ddac02060607d79202664ca9d4c67fe229f": {
+    "id": "GT-018",
+    "query_type": "fact_retrieval",
+    "generated_answer": "Học viên phải hoàn tất đóng đủ học phí trước ngày khai giảng dự kiến ít nhất 05 ngày làm việc.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "e1e539075faf3250642f3206649b66591f3d2239": {
+    "id": "GT-019",
+    "query_type": "fact_retrieval",
+    "generated_answer": "Thời hạn bảo lưu học phí tối đa là 06 tháng kể từ ngày nộp đơn hợp lệ và mỗi hợp đồng đào tạo chỉ được bảo lưu tối đa 01 lần.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "18c59d1b5fc76c6d31be955d96bc44313faa1491": {
+    "id": "GT-020",
+    "query_type": "fact_retrieval",
+    "generated_answer": "Lệ phí chuyển lớp cùng trình độ là 200,000 VNĐ/lần và lệ phí chuyển nhượng hồ sơ học phí cho người khác là 500,000 VNĐ/lần.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "cd043f9578b7bdc406370f7dcd746b7e80134c68": {
+    "id": "GT-021",
+    "query_type": "fact_retrieval",
+    "generated_answer": "Dựa trên các đoạn contexts được cung cấp, không có thông tin nào đề cập đến ưu đãi khi giới thiệu thành công một người bạn mới đăng ký khóa học 24 buổi.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 0.0,
+      "context_recall": 0.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "e851c084bb6b251d727f1dbfb6ff940a3830d6bb": {
+    "id": "GT-022",
+    "query_type": "fact_retrieval",
+    "generated_answer": "Dựa trên các đoạn contexts được cung cấp, không có thông tin về số ngày làm việc để xử lý yêu cầu rút tiền từ Ví điện tử nội bộ về tài khoản ngân hàng cá nhân.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 0.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "dd34f4b7476992bc23781cdb29ac52be4104e641": {
+    "id": "GT-023",
+    "query_type": "fact_retrieval",
+    "generated_answer": "Khách tham quan / khách vãng lai chưa đăng nhập được hỏi tối đa 05 câu hỏi/ngày (24 giờ). Tài khoản trải nghiệm miễn phí đã đăng ký được hỏi tối đa 10 câu hỏi/ngày (24 giờ).",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "54b329d0271d4e7f945d1153387b102c7f8d8d04": {
+    "id": "GT-024",
+    "query_type": "fact_retrieval",
+    "generated_answer": "Dựa trên các đoạn contexts được cung cấp, tài liệu chỉ đề cập đến chính sách hỗ trợ trả góp 0% lãi suất đến 12 tháng khi đăng ký combo 3 khóa trở lên, nhưng không nêu rõ hóa đơn từ bao nhiêu tiền và có những kỳ hạn cụ thể nào khác.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 0.5,
+      "context_recall": 0.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "36be2df941c5c016cfa6c23d60dfb4753b0a53a8": {
+    "id": "GT-025",
+    "query_type": "multi_hop",
+    "generated_answer": "Dựa trên các đoạn contexts được cung cấp, không có thông tin chi tiết về mức hoàn trả học phí khi học viên nộp đơn xin rút trước ngày khai giảng 8 ngày, 4 ngày hay sau khi lớp học được 1 buổi.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 0.0,
+      "context_recall": 0.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "38d331fdaa1a2d519a3fed9f7364afb252db2cfe": {
+    "id": "GT-026",
+    "query_type": "multi_hop",
+    "generated_answer": "Học viên xin bảo lưu hợp lệ trong 05 tháng do đi công tác nước ngoài có Quyết định cử đi công tác thì không mất phí bảo lưu. Tuy nhiên, về quyền lợi Cam kết đầu ra, học viên sẽ bị hủy bỏ vĩnh viễn quyền lợi này nếu nộp đơn xin bảo lưu khóa học giữa chừng với tổng thời gian bảo lưu kéo dài quá 03 tháng.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "d7aa53ed97ecb31d7b97ac122e4fb9e2b4af0b27": {
+    "id": "GT-027",
+    "query_type": "multi_hop",
+    "generated_answer": "Tổng số tiền học phí phải đóng sau khi trừ ưu đãi là: Học phí Pre-IELTS là 5,900,000 VNĐ và IELTS Intensive là 7,500,000 VNĐ (tổng học phí Combo 2 khóa liên tiếp là 13,400,000 VNĐ). Đăng ký Combo 2 khóa liên tiếp được giảm ngay 10% tổng học phí (tương đương 1,340,000 VNĐ), còn lại 12,060,000 VNĐ. Thêm ưu đãi sinh viên được giảm tiếp 300,000 VNĐ, tổng số tiền học phí phải đóng là 11,760,000 VNĐ.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "8e48630b4ff7b59e5ee33f54924f050f5d835edb": {
+    "id": "GT-028",
+    "query_type": "multi_hop",
+    "generated_answer": "Học viên đã học đến buổi thứ 6 và muốn rút học phí do bận việc cá nhân không đủ giấy tờ bảo lưu sẽ không được hoàn học phí (vì trung tâm không hoàn học phí sau khi khóa học đã bắt đầu). Giải pháp theo quy chế là học viên có thể chuyển nhượng số học phí còn lại cho người thân hoặc bạn bè chưa từng là học viên của Trung tâm (với lệ phí chuyển nhượng hồ sơ là 500,000 VNĐ/lần).",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "265e415c8d386fae8c2dfbb8987e535c9926a2d8": {
+    "id": "GT-029",
+    "query_type": "multi_hop",
+    "generated_answer": "Các nguồn tiền có thể được nạp tự động (Credit Transaction) vào Ví điện tử nội bộ (Internal Wallet) gồm: \n1. Tiền hoàn trả học phí tự động khi lớp học bị hủy buổi do sự cố từ phía Trung tâm hoặc giáo viên nghỉ đột xuất không có người dạy thay.\n2. Tiền thưởng từ quỹ học bổng TungTung Bright Stars hoặc thưởng giới thiệu bạn bè.\n3. Tiền lương và thưởng KPI hàng tháng đã được CENTER_ADMIN phê duyệt chi trả (PAID) đối với Giáo viên và Trợ giảng.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "ecf606185d65b4f506e96d10c17872ba3b36704d": {
+    "id": "GT-030",
+    "query_type": "multi_hop",
+    "generated_answer": "Dựa trên các đoạn context được cung cấp, tài liệu chỉ đề cập giới hạn hỏi đáp với Trợ lý ảo TungTung AI Chatbot cho 2 nhóm đối tượng:\n- Khách tham quan / Khách vãng lai chưa đăng nhập: Tối đa 05 câu hỏi/ngày (24 giờ).\n- Tài khoản trải nghiệm miễn phí đã đăng ký: Tối đa 10 câu hỏi/ngày (24 giờ).\nContext không cung cấp đầy đủ thông tin so sánh chi tiết về nhóm học viên chính thức (student) hay tất cả tính năng học tập khác giữa 3 nhóm này.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 0.8,
+      "faithfulness": 1.0,
+      "answer_relevance": 0.85
+    }
+  },
+  "f60d81eb163d45893efdc6175b2dd55b8c2d4fe3": {
+    "id": "GT-031",
+    "query_type": "multi_hop",
+    "generated_answer": "Theo các tài liệu được cung cấp, không có thông tin đề cập đến việc học viên đăng ký lẻ khóa IELTS Foundation có được áp dụng chương trình trả góp 0% lãi suất qua thẻ tín dụng hay không (chính sách trả góp 0% lãi suất đến 12 tháng chỉ được đề cập khi học viên đăng ký Combo từ 3 khóa trở lên).",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 0.5,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "54c1fe5a66b73d04a1d0e50836cd288e39e144ed": {
+    "id": "GT-032",
+    "query_type": "multi_hop",
+    "generated_answer": "Dựa trên các tài liệu được cung cấp, không có thông tin đề cập về thủ tục và chi phí khi học viên muốn xin gia hạn thêm 02 tháng sau khi đã bảo lưu hết thời hạn tối đa 06 tháng.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "8c20bd5244c9057d2b80cb9fc8c404df0a05a651": {
+    "id": "GT-033",
+    "query_type": "fact_retrieval",
+    "generated_answer": "Khóa học IELTS Foundation (FD-01) kéo dài 24 buổi học (48 giờ học trên lớp và 24 giờ thực hành trên LMS) và giúp học viên tích lũy 1,500 từ vựng (ở giai đoạn 2 của khóa học).",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "66e1d8f710b84a2d88c67c4d80c10b45f1111261": {
+    "id": "GT-034",
+    "query_type": "fact_retrieval",
+    "generated_answer": "Trong giai đoạn 1 của khóa IELTS Foundation, học viên được chuẩn hóa phát âm theo bảng phiên âm quốc tế IPA (44 âm gồm 20 nguyên âm đơn/đôi và 24 phụ âm) và khắc phục lỗi mất âm đuôi (ending sounds /s/, /z/, /t/, /d/) cùng trọng âm từ (word stress).",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "17293bce02158f4d3dcec6d03756b2954cbfeb8d": {
+    "id": "GT-035",
+    "query_type": "fact_retrieval",
+    "generated_answer": "Khóa học Pre-IELTS (PRE-02) dành cho học viên đã hoàn thành khóa IELTS Foundation hoặc đạt điểm Placement Test từ 3.0 – 3.5, và có cam kết đầu ra đạt trình độ IELTS Overall 4.5+.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "2dd519f5e8a3f63ff6258b43e7366a89fa756ded": {
+    "id": "GT-036",
+    "query_type": "fact_retrieval",
+    "generated_answer": "Các ngữ cảnh được cung cấp không đề cập cụ thể tên các dạng biểu đồ trong kỹ năng Writing Task 1 của khóa học Pre-IELTS, mà chỉ nêu học viên được làm quen với từ vựng mô tả xu hướng tăng/giảm và cách đọc số liệu từ biểu đồ.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 0.5,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "27dff7ab328d0cfce01098a302d1a9bdb9d26c69": {
+    "id": "GT-037",
+    "query_type": "fact_retrieval",
+    "generated_answer": "Khóa học IELTS Fighter (FGT-04) tại TungTung có thời lượng 30 buổi (60 giờ) thay vì 24 buổi như các khóa tiêu chuẩn khác.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "036c39d6db25f2af13929de03f32c3c2eed5f458": {
+    "id": "GT-038",
+    "query_type": "fact_retrieval",
+    "generated_answer": "Các ngữ cảnh được cung cấp không đề cập đến thông tin về tốc độ nói (WPM - Words Per Minute) mục tiêu trong phần Speaking của khóa học IELTS Fighter.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 0.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "e95b7758020ebd291ea6a003635814cfc921dc00": {
+    "id": "GT-039",
+    "query_type": "fact_retrieval",
+    "generated_answer": "Các ngữ cảnh được cung cấp không chứa thông tin về số lượng bài Writing Task 1 và Task 2 được chấm chữa chuyên sâu trong khóa học IELTS Master VIP.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 0.5,
+      "context_recall": 0.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "95d008e1fca26bee74970e5663aac7c79966dfc5": {
+    "id": "GT-040",
+    "query_type": "fact_retrieval",
+    "generated_answer": "Khóa học Luyện Kỹ năng Chuyên biệt 1-1 (SPK-06) có thời lượng 15 buổi (30 giờ học 1 kèm 1), học phí là 11,200,000 VNĐ, phù hợp với học viên đã đạt điểm Listening & Reading cao (6.5 – 8.0) nhưng bị lệch điểm Writing hoặc Speaking (chỉ đạt 5.0 – 5.5), hoặc cần thi gấp trong vòng 1 tháng để kịp nộp hồ sơ du học, xét tuyển đại học, định cư.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "cb9ae152b1fa6dcd9e20ea258191360f8747e52a": {
+    "id": "GT-041",
+    "query_type": "multi_hop",
+    "generated_answer": "Theo lộ trình chuẩn tại TungTung, học viên mất gốc (Placement Test 1.5) đặt mục tiêu IELTS 6.5+ cần học qua các khóa: Foundation (FD-01), Pre-IELTS (PRE-02), Intensive (INT-03) và Fighter (FGT-04). Tổng số buổi học là 102 buổi (trong đó Foundation, Pre-IELTS, Intensive mỗi khóa 24 buổi và Fighter 30 buổi). Khi đăng ký Combo từ 3 khóa trở lên, học viên được giảm ngay 15% tổng học phí.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 0.95
+    }
+  },
+  "7160c22b41215e1eee8b4ac9d87c1116cb5bd5f4": {
+    "id": "GT-042",
+    "query_type": "multi_hop",
+    "generated_answer": "Dựa trên các tài liệu đã cho, kỹ năng Speaking được thể hiện ở khóa Foundation với nội dung luyện trả lời trôi chảy các câu hỏi IELTS Speaking Part 1 với độ dài 2 - 3 câu cho mỗi câu trả lời.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 0.3333,
+      "context_recall": 0.2,
+      "faithfulness": 1.0,
+      "answer_relevance": 0.5
+    }
+  },
+  "189dfcb6b55f36e5130132e6671e561b6ce016f5": {
+    "id": "GT-043",
+    "query_type": "multi_hop",
+    "generated_answer": "Dựa trên các context được cung cấp, tài liệu chỉ đề cập đến nội dung trọng tâm kỹ năng Writing của khóa Pre-IELTS (làm quen với từ vựng mô tả xu hướng tăng/giảm và cách đọc số liệu từ biểu đồ trong Task 1) và khóa IELTS Master VIP (tập trung tối đa vào tiêu chí Task Response trong Writing mục tiêu 7.0 - 7.5+). Context không có đầy đủ thông tin để so sánh chi tiết yêu cầu đào tạo Writing của cả ba khóa Pre-IELTS, Intensive và Master VIP.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 0.3,
+      "faithfulness": 1.0,
+      "answer_relevance": 0.85
+    }
+  },
+  "d7253374eef414c34733d1aec023df9948deaebd": {
+    "id": "GT-044",
+    "query_type": "multi_hop",
+    "generated_answer": "Nên chọn khóa Luyện Kỹ năng Chuyên biệt 1-1 (SPK-06). Khóa này phù hợp với học viên đã đạt điểm Listening & Reading cao nhưng bị lệch điểm Writing hoặc Speaking (chỉ đạt 5.0 - 5.5) hoặc cần thi gấp trong vòng 1 tháng để kịp nộp hồ sơ du học.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 0.8333,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "40747d09a4c8fa6b76a4f40fdd7bcbbd079afc66": {
+    "id": "GT-045",
+    "query_type": "multi_hop",
+    "generated_answer": "Dựa trên các context được cung cấp: Ở khóa Foundation, học viên luyện nghe bắt từ khóa cơ bản chuẩn bị cho Listening Section 1. Ở khóa Pre-IELTS, học viên làm chủ hoàn toàn Section 1 và làm quen Section 2. Ở khóa Intensive, học viên nâng tỷ lệ đúng ở Section 1 & Section 2 lên trên 80% và bắt đầu chinh phục Section 3. Ở khóa Fighter, học viên tập trung giải quyết Listening Section 4 (bài giảng học thuật độc thoại không nghỉ giữa giờ).",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 0.8333,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "dc744c9757feb4e0f46ef5f031cca42c24e183ca": {
+    "id": "GT-046",
+    "query_type": "multi_hop",
+    "generated_answer": "Hệ thống TungTung tích hợp dịch vụ trí tuệ nhân tạo `tungtung-recommendation` kết hợp mô hình học máy XGBoost Regressor, thuật toán phân cụm K-Means và Google Gemini Flash vào quá trình học của học viên.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "c79e0abba859112d98b28c5e8fd34b0b2135627a": {
+    "id": "GT-047",
+    "query_type": "multi_hop",
+    "generated_answer": "Khóa IELTS Intensive (INT-03) có quy mô lớp học và đội ngũ giảng viên không được nêu cụ thể trong ngữ cảnh, thời lượng 24 buổi (48 giờ), học phí 7,500,000 VNĐ; trong khi khóa IELTS Master VIP (MST-05) giới hạn tối đa 08 học viên/lớp, giảng dạy trực tiếp bởi đội ngũ giáo viên cơ hữu có chứng chỉ IELTS 8.0 – 8.5 Overall hoặc Giáo viên Bản ngữ, thời lượng 24 buổi (48 giờ), học phí 13,500,000 VNĐ.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "82750c8b4bfa8c92c24a073242c4851d2e5baf74": {
+    "id": "GT-048",
+    "query_type": "multi_hop",
+    "generated_answer": "Ở khóa IELTS Foundation, học viên được học 6 thì cốt lõi gồm: Hiện tại đơn, Hiện tại tiếp diễn, Hiện tại hoàn thành, Quá khứ đơn, Tương lai đơn, Tương lai gần. Bài kiểm tra Giữa kỳ diễn ra vào Buổi 12, và bài kiểm tra Cuối kỳ diễn ra vào Buổi 24 để đánh giá toàn diện 4 kỹ năng.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "b24f6d130068f352a27b271441fad3d94bab3c6e": {
+    "id": "GT-049",
+    "query_type": "fact_retrieval",
+    "generated_answer": "Ngữ cảnh không đề cập đến việc có loại đồ uống nào được phép mang vào phòng học hay không, mà chỉ nêu quy định tuyệt đối không mang đồ ăn có mùi hoặc nước uống có ga.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 0.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "479f36303ee8a4301493aac2cc3645f5f0789bf4": {
+    "id": "GT-050",
+    "query_type": "fact_retrieval",
+    "generated_answer": "Việc điểm danh học viên bằng mã QR hoặc trực tiếp trên hệ thống LMS được thực hiện trong vòng 10 phút đầu tiên của mỗi ca học.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "cb42068bf5d8a9f765dd2f127e7d998a38582791": {
+    "id": "GT-051",
+    "query_type": "fact_retrieval",
+    "generated_answer": "Dựa trên các đoạn context được cung cấp, không có thông tin cụ thể về số phút đi học muộn quá bao nhiêu sẽ không được phép vào lớp và bị tính là vắng học không phép.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 0.5833,
+      "context_recall": 0.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 0.0
+    }
+  },
+  "70c5a1a8e2023b752064198b6b3049a8821f8aa5": {
+    "id": "GT-052",
+    "query_type": "fact_retrieval",
+    "generated_answer": "Học viên phải gửi đơn xin nghỉ trên cổng LMS hoặc nhắn tin xác nhận với Trợ giảng phụ trách lớp tối thiểu 04 tiếng (4 giờ) trước thời điểm buổi học bắt đầu.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 0.75,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "a3bb53759bc93ad5167e535c9df4b808d226766f": {
+    "id": "GT-053",
+    "query_type": "fact_retrieval",
+    "generated_answer": "Toàn bộ bài tập về nhà của buổi học trước phải được hoàn thành và bấm nộp (Submit) trên hệ thống LMS trước 23h59 ngày hôm trước của buổi học kế tiếp.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 0.8333,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "87c200af8c8a5f34866841327b9969cee64a62f1": {
+    "id": "GT-054",
+    "query_type": "fact_retrieval",
+    "generated_answer": "Hệ thống tự động trừ 20% tổng số điểm đạt được của bài tập đó.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 0.8333,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "1ede1d969b1f422e41b3bb421fd6869e09597c4a": {
+    "id": "GT-055",
+    "query_type": "fact_retrieval",
+    "generated_answer": "Hệ thống Cron Job tự động chạy vào lúc 06:00 sáng mỗi ngày.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "a97f32dfd7946447a8f9e4d0ec8ccf1728cb560d": {
+    "id": "GT-056",
+    "query_type": "fact_retrieval",
+    "generated_answer": "Có 04 nút phản hồi mức độ nhớ, đó là: Again (Quên hoàn toàn - Rating 1), Hard (Nhớ mang máng, mất nhiều thời gian - Rating 2), và Good (Nhớ đúng chuẩn - Rating 3) (tài liệu bị cắt đoạn phần nút thứ tư).",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 0.8,
+      "faithfulness": 1.0,
+      "answer_relevance": 0.9
+    }
+  },
+  "88ea85571413f2adc5c946927b092faa98acdec6": {
+    "id": "GT-057",
+    "query_type": "multi_hop",
+    "generated_answer": "- Về việc không nộp bài tập về nhà 3 buổi liên tiếp: Học viên sẽ bị đình chỉ vào lớp chính khóa 01 buổi.\n- Về việc vắng học không phép 03 buổi liên tiếp: Học viên sẽ bị xử lý kỷ luật Mức độ 2 (Cảnh cáo bằng văn bản & Thông báo cho phụ huynh) và mất quyền Cam kết đầu ra.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "e1ecadf1c68dcffef6ca23fd7ec50ebd0ff3bb32": {
+    "id": "GT-058",
+    "query_type": "multi_hop",
+    "generated_answer": "Học viên này nhắn tin xin nghỉ lúc 16h00 cho ca học lúc 18h30 (tức là báo trước 2 tiếng 30 phút, muộn hơn quy định tối thiểu 04 tiếng), do đó buổi nghỉ này bị tính là vắng không phép. Trước đó học viên đã nghỉ có phép 2 buổi. Tổng số buổi vắng là 3 buổi. Về cam kết đầu ra, tài liệu nêu số buổi vắng tối đa cho phép trong khóa học 24 buổi là 03 buổi (kể cả có phép hay không phép), nhưng học viên vắng không phép quá 02 buổi liên tiếp sẽ bị cảnh báo, và nếu vắng từ buổi thứ 4 trở đi sẽ mất quyền Cam kết đầu ra; tuy nhiên với tổng 3 buổi vắng hiện tại (nếu không tính là vắng liên tiếp 4 buổi) thì vẫn trong giới hạn tối đa 03 buổi của tiêu chí chuyên cần.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 0.75,
+      "context_recall": 0.9,
+      "faithfulness": 0.95,
+      "answer_relevance": 0.95
+    }
+  },
+  "d61f302344d530c9aa10de30c8622505489c0074": {
+    "id": "GT-059",
+    "query_type": "multi_hop",
+    "generated_answer": "- Kỷ luật Mức độ 3:\n  + Hành vi áp dụng: Gây mất đoàn kết nghiêm trọng hoặc cố tình gian lận trong kỳ thi định kỳ (Mid-term / Final Test).\n  + Hình thức xử phạt: Đình chỉ học tập tạm thời từ 01 đến 02 tuần.\n- Kỷ luật Mức độ 4:\n  + Hành vi áp dụng: Các hành vi đặc biệt nghiêm trọng (như đánh nhau gây thương tích,...).\n  + Hình thức xử phạt: Buộc thôi học ngay lập tức và không hoàn trả học phí.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "6d69193406e6c63a725e32a10c9556a0916a0fc3": {
+    "id": "GT-060",
+    "query_type": "multi_hop",
+    "generated_answer": "- Nếu nộp lúc 10h00 sáng Thứ Tư (sau hạn chót 23h59 Thứ Ba, dưới 24 giờ): Hệ thống tự động trừ 20% tổng số điểm, điểm thực tế là 6.4 điểm (8.0 trừ đi 20%).\n- Nếu nộp lúc 08h00 sáng Thứ Năm (từ 24 giờ trở lên sau hạn chót): Hệ thống tự động khóa cổng tính điểm và ghi nhận 0 điểm.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "53bc01945f8c33a2b0218d38a9f42f51e584437e": {
+    "id": "GT-061",
+    "query_type": "multi_hop",
+    "generated_answer": "Hệ thống TungTung tích hợp dịch vụ trí tuệ nhân tạo `tungtung-recommendation` kết hợp mô hình học máy XGBoost Regressor (dự đoán điểm Band Score hiện tại `predicted_band`), thuật toán phân cụm K-Means (phát hiện dạng câu hỏi yếu nhất) và Google Gemini Flash.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "4d75954e8335c8ea6dc7cb3196008346dcf67eee": {
+    "id": "GT-062",
+    "query_type": "multi_hop",
+    "generated_answer": "Thuật toán FSRS dựa trên 2 biến số toán học: Độ ổn định trí nhớ (Stability - S) và Độ khó của thẻ từ (Difficulty - D). Sự khác biệt khi bấm nút 'Hard' là khoảng cách ôn tập tăng nhẹ và độ khó D tăng.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 0.75,
+      "context_recall": 0.8,
+      "faithfulness": 1.0,
+      "answer_relevance": 0.9
+    }
+  },
+  "a36bae8fc5ac854a23fb7dfefd6b3aae09fac82f": {
+    "id": "GT-063",
+    "query_type": "multi_hop",
+    "generated_answer": "Áo ba lỗ và dép lê không quai hậu là trang phục bị nghiêm cấm. Chế tài xử lý là nhắc nhở lần đầu, và từ lần vi phạm thứ 2 trở đi, bộ phận Giáo vụ có quyền từ chối cho vào lớp học.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "6ea989e0893f3b5aecf23ed13a64daad9c9031bb": {
+    "id": "GT-064",
+    "query_type": "multi_hop",
+    "generated_answer": "Bốn trạng thái điểm danh chuẩn trong bảng attendance_records là PRESENT, LATE, ABSENT_EXCUSED, và ABSENT_UNEXCUSED. Bộ phận Giáo vụ phải liên hệ trực tiếp với học viên và phụ huynh khi học viên vắng không phép quá 02 buổi liên tiếp.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "f361e3a7c5c6f8076b00429a294ef25531d890d5": {
+    "id": "GT-065",
+    "query_type": "fact_retrieval",
+    "generated_answer": "Quy tắc phân bổ thời gian vàng là Passage 1 tối đa 15 phút, Passage 2 khoảng 20 phút, và Passage 3 khoảng 25 phút.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "70431706faf5e291ec09c3412d34d730b850ae53": {
+    "id": "GT-066",
+    "query_type": "fact_retrieval",
+    "generated_answer": "Trong kỹ thuật Scanning của IELTS Reading, 3 nhóm Từ khóa Độc nhất được ưu tiên lựa chọn theo thứ tự là: Ưu tiên số 1 (Con số, năm tháng, tỷ lệ phần trăm), Ưu tiên số 2 (Tên riêng viết hoa), và Ưu tiên số 3 (Thuật ngữ khoa học chuyên ngành không thể paraphrase).",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "97738e0390b69da972c6cf902e6d3870c54e6cac": {
+    "id": "GT-067",
+    "query_type": "fact_retrieval",
+    "generated_answer": "Các cụm từ nối báo hiệu người nói sắp tự sửa lại thông tin trong IELTS Listening gồm: Oh wait, Actually, Sorry I meant..., On second thought, No hold on.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "b6e24999b996fc31e5f0e63c3963397bcff0e38f": {
+    "id": "GT-068",
+    "query_type": "fact_retrieval",
+    "generated_answer": "Thời gian gợi ý cho từng phần trong phương pháp PPF là: Mở bài (10–15 giây), Mốc Quá khứ - PAST (40 giây), Mốc Hiện tại - PRESENT (40 giây), và phần Mốc Tương lai - FUTURE (dựa theo văn bản thì phần Future chưa nêu cụ thể số giây trong đoạn trích).",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 0.8,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "6908b60a5ee453859b1f10354aab82b98a3a4052": {
+    "id": "GT-069",
+    "query_type": "fact_retrieval",
+    "generated_answer": "Công thức A.R.E.A gồm 4 bước: A - Answer (Trả lời), R - Reason (Giải thích nguyên nhân), E - Example (Đưa ra ví dụ), và A - Alternative / Opposite (Mở rộng góc nhìn phản biện hoặc giả định chiều ngược lại).",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "f5d092b1f4c2e0d4736d3053ba43ae0929e29cd6": {
+    "id": "GT-070",
+    "query_type": "fact_retrieval",
+    "generated_answer": "Nếu thiếu đoạn Tổng quan (Overview) trong IELTS Writing Task 1, điểm tiêu chí Task Achievement (TA) không thể vượt quá 5.0.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "064b2eb3167d9a22cc5d7e62d6660256ae96c9b9": {
+    "id": "GT-071",
+    "query_type": "fact_retrieval",
+    "generated_answer": "Cụm collocation học thuật là \"Bridge the digital divide\".",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "073df5c79a9127263a53ecfa44c09aeb642803ed": {
+    "id": "GT-072",
+    "query_type": "fact_retrieval",
+    "generated_answer": "Không dùng dạng viết tắt phủ định đứng đầu câu và từ phủ định 'not' bắt buộc phải đứng ngay sau chủ ngữ.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "4c14ab05441352b830579f1c5d6a6f05f3dbefb3": {
+    "id": "GT-073",
+    "query_type": "multi_hop",
+    "generated_answer": "Skimming dùng để nắm bắt chủ đề tổng quát và bố cục đoạn; Scanning dùng để định vị chính xác câu văn chứa thông tin trả lời trong vòng dưới 5 giây/từ khóa mà không cần đọc hiểu toàn bộ bài.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "fd1c0006b89df2a70a065e0b80f28d2566c82f45": {
+    "id": "GT-074",
+    "query_type": "multi_hop",
+    "generated_answer": "Writing Task 1 yêu cầu tối thiểu 150 từ, thời gian khuyến nghị 20 phút, chiếm 1/3 tổng điểm Writing, tiêu chí chấm thứ nhất là Task Achievement (TA). Writing Task 2 yêu cầu tối thiểu 250 từ, thời gian khuyến nghị 40 phút, chiếm 2/3 tổng điểm Writing, tiêu chí chấm thứ nhất là Task Response (TR).",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "21cb16fbe4fa6be347c06737f7d9133ab4e2f6bf": {
+    "id": "GT-075",
+    "query_type": "multi_hop",
+    "generated_answer": "Công thức đảo ngữ: Loại 1 dùng 'Should + S + V-bare'; Loại 2 với động từ thường dùng 'Were + S + to + V-bare, S + would/could + V-bare' (trong đoạn trích chưa đề cập chi tiết cách chuyển đổi cụ thể của câu điều kiện loại 3 ngoài việc nhắc đến cấu trúc phủ định của nó).",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 0.8333,
+      "context_recall": 0.8,
+      "faithfulness": 1.0,
+      "answer_relevance": 0.9
+    }
+  },
+  "8d9aac0cb568a41192695a49b7316aa143ff6c05": {
+    "id": "GT-076",
+    "query_type": "multi_hop",
+    "generated_answer": "Dựa vào các đoạn contexts được cung cấp, tài liệu không đề cập đến việc kết hợp cụm Academic Collocations nào cho bài luận IELTS Writing Task 2 về chủ đề Chính phủ đầu tư cho môi trường và giáo dục.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 0.75,
+      "context_recall": 0.2,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "d7182585fee431b1524338f02c5f8db90beee8de": {
+    "id": "GT-077",
+    "query_type": "multi_hop",
+    "generated_answer": "Dựa trên tài liệu, Bẫy 1 (Self-Correction Trap) có bản chất là người nói đưa ra thông tin (giờ giấc, giá tiền, số điện thoại) nhưng ngay sau đó phủ định và sửa lại bằng các cụm từ như 'Oh wait, Actually, Sorry I meant...', 'On second thought', 'No hold on'; dấu hiệu nhận biết là các từ nối sửa lỗi này và cách tránh là không chốt đáp án ngay ở con số đầu tiên mà nghe tiếp 1-2 câu sau tín hiệu. Tuy nhiên, các đoạn context được cung cấp không chứa thông tin về Bẫy 3 (All Options Mentioned Trap) nên không thể so sánh.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 0.5,
+      "faithfulness": 1.0,
+      "answer_relevance": 0.9
+    }
+  },
+  "0a6e7cc335b3cd35b6061ca5878435b5f7ddc3fe": {
+    "id": "GT-078",
+    "query_type": "multi_hop",
+    "generated_answer": "Điểm chung giữa hai kỹ năng sản sinh ngôn ngữ (IELTS Speaking và IELTS Writing) là tiêu chí Lexical Resource (Vốn từ vựng). Tiêu chí đặc thù riêng của IELTS Writing là Task Achievement (cho Task 1) hoặc Task Response (cho Task 2), và Coherence and Cohesion (Mạch lạc và Liên kết). Tiêu chí đặc thù riêng của IELTS Speaking là Fluency and Coherence (Độ trôi chảy và mạch lạc), Grammatical Range and Accuracy (Ngữ pháp), và Pronunciation (Phát âm).",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "3798e8410e0d47b7d11b623b501b6e483caf0056": {
+    "id": "GT-079",
+    "query_type": "multi_hop",
+    "generated_answer": "Dựa trên các đoạn contexts được cung cấp, tài liệu chỉ nêu định nghĩa cho đáp án TRUE (khi câu hỏi paraphrase hoàn toàn trùng khớp ý với bài đọc) và FALSE (khi thông tin trong câu hỏi mâu thuẫn), nhưng không cung cấp tiêu chuẩn cụ thể để phân biệt giữa FALSE và NOT GIVEN.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 0.5,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  },
+  "548b5d668c5d977544e869f0720a6bdbc0577fab": {
+    "id": "GT-080",
+    "query_type": "multi_hop",
+    "generated_answer": "Dựa trên các đoạn contexts được cung cấp, tài liệu không hướng dẫn chi tiết cách kết hợp cấu trúc đảo ngữ điều kiện loại 2 và các Academic Collocations chủ đề Môi trường vào bước 'Alternative / Opposite' của công thức A.R.E.A.",
+    "judge_model": "gemini-2.5-flash",
+    "generator_model": "gemini-2.5-flash",
+    "judge_scores": {
+      "context_precision": 1.0,
+      "context_recall": 0.3,
+      "faithfulness": 1.0,
+      "answer_relevance": 1.0
+    }
+  }
+}

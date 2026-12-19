@@ -2,7 +2,7 @@ import os
 import re
 import json
 from datetime import datetime
-from uuid import uuid4
+from uuid import NAMESPACE_DNS, uuid4, uuid5
 from qdrant_client import QdrantClient
 from qdrant_client.models import (
     Distance,
@@ -12,11 +12,14 @@ from qdrant_client.models import (
     FieldCondition,
     MatchValue,
     MatchAny,
+    PayloadSchemaType,
 )
 from app.core.config import (
     QDRANT_URL,
     QDRANT_API_KEY,
     QDRANT_COLLECTION,
+    QDRANT_TIMEOUT,
+    CHUNKER_VERSION,
     EMBEDDING_MODEL,
     SUPPORTED_EMBEDDING_MODELS,
 )
@@ -25,8 +28,8 @@ from app.core.config import (
 os.environ.setdefault("HF_HUB_OFFLINE", "1")
 os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
 os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
-os.environ.setdefault("OMP_NUM_THREADS", "1")
-os.environ.setdefault("MKL_NUM_THREADS", "1")
+os.environ.setdefault("OMP_NUM_THREADS", "6")
+os.environ.setdefault("MKL_NUM_THREADS", "6")
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 VECTOR_DIR = os.path.join(BASE_DIR, "data", "vectors")
@@ -231,14 +234,59 @@ def get_model_dimension(model_key: str | None = None) -> int:
 
 # Khởi tạo Qdrant Client
 if QDRANT_URL:
-    client = QdrantClient(url=QDRANT_URL, api_key=QDRANT_API_KEY)
+    VECTOR_BACKEND_MODE = "qdrant_cloud"
+    client = QdrantClient(
+        url=QDRANT_URL,
+        api_key=QDRANT_API_KEY or None,
+        timeout=QDRANT_TIMEOUT,
+    )
 else:
+    VECTOR_BACKEND_MODE = "local_disk"
     qdrant_path = os.path.join(BASE_DIR, "data", "qdrant")
     os.makedirs(qdrant_path, exist_ok=True)
     client = QdrantClient(path=qdrant_path)
 
 
 _query_embed_cache: dict[tuple[str, str], object] = {}
+_indexed_payload_fields: set[tuple[str, str]] = set()
+
+
+def _ensure_payload_indexes(collection_name: str = QDRANT_COLLECTION) -> None:
+    """
+    Tạo chỉ mục payload KEYWORD bắt buộc cho Qdrant Cloud strict filtering mode
+    trên các trường doc_id, filename, doc_category, audience, uploaded_by, chunker_version.
+    """
+    if VECTOR_BACKEND_MODE != "qdrant_cloud":
+        return
+    for field_name in ("doc_id", "filename", "doc_category", "audience", "uploaded_by", "chunker_version"):
+        cache_k = (collection_name, field_name)
+        if cache_k in _indexed_payload_fields:
+            continue
+        try:
+            client.create_payload_index(
+                collection_name=collection_name,
+                field_name=field_name,
+                field_schema=PayloadSchemaType.KEYWORD,
+            )
+            _indexed_payload_fields.add(cache_k)
+        except Exception:
+            # Local Qdrant hoặc index đã tồn tại
+            _indexed_payload_fields.add(cache_k)
+
+
+def deterministic_corpus_doc_id(filename: str) -> str:
+    """Sinh doc_id tất định cho mỗi tài liệu thuộc system_corpus_v1 để chống nhân đôi giữa các lần restart."""
+    return str(uuid5(NAMESPACE_DNS, f"tungtung-system-corpus:{filename}"))
+
+
+def init_collection(collection_name: str = QDRANT_COLLECTION, vector_size: int = 384):
+    """Khởi tạo collection trong Qdrant và các payload index cần thiết nếu chưa tồn tại."""
+    if not client.collection_exists(collection_name=collection_name):
+        client.create_collection(
+            collection_name=collection_name,
+            vectors_config=VectorParams(size=vector_size, distance=Distance.COSINE),
+        )
+    _ensure_payload_indexes(collection_name)
 
 
 def get_embedding(text: str, model_key: str | None = None):
@@ -249,15 +297,6 @@ def get_embedding(text: str, model_key: str | None = None):
         model = get_embed_model(model_key)
         _query_embed_cache[cache_key] = model.encode([text])[0]
     return _query_embed_cache[cache_key]
-
-
-def init_collection(collection_name: str = QDRANT_COLLECTION, vector_size: int = 384):
-    """Khởi tạo collection trong Qdrant nếu chưa tồn tại"""
-    if not client.collection_exists(collection_name=collection_name):
-        client.create_collection(
-            collection_name=collection_name,
-            vectors_config=VectorParams(size=vector_size, distance=Distance.COSINE),
-        )
 
 
 def _ensure_dir():
@@ -280,6 +319,7 @@ def add_to_vector_store(chunks: list[str], doc_metadata: dict):
         **doc_metadata,
         "audience": normalized_aud,
         "audience_reviewed": audience_reviewed,
+        "chunker_version": doc_metadata.get("chunker_version", CHUNKER_VERSION),
     }
 
     embeddings = get_embed_model().encode(chunks)
@@ -430,16 +470,31 @@ def register_document(
     uploaded_by: str = "system",
     audience: list[str] | str | None = None,
     audience_reviewed: bool = True,
+    doc_id: str | None = None,
 ) -> str:
     """
     Đăng ký document mới vào registry kèm thông tin phân quyền audience.
+    Nếu doc_id được truyền sẵn (tất định) và đã tồn tại trong registry, cập nhật bản ghi thay vì tạo trùng.
     """
     registry = load_registry()
-    doc_id = str(uuid4())
+    resolved_doc_id = doc_id or str(uuid4())
     normalized_aud = normalize_audience(audience)
 
+    for existing in registry:
+        if existing.get("id") == resolved_doc_id:
+            existing["filename"] = filename
+            existing["chunk_count"] = chunk_count
+            existing["doc_category"] = doc_category
+            existing["audience"] = normalized_aud
+            existing["audience_reviewed"] = bool(audience_reviewed)
+            existing["uploaded_by"] = uploaded_by
+            existing["status"] = "active"
+            existing["updated_at"] = datetime.now().isoformat()
+            save_registry(registry)
+            return resolved_doc_id
+
     registry.append({
-        "id": doc_id,
+        "id": resolved_doc_id,
         "filename": filename,
         "chunk_count": chunk_count,
         "doc_category": doc_category,
@@ -451,7 +506,7 @@ def register_document(
     })
 
     save_registry(registry)
-    return doc_id
+    return resolved_doc_id
 
 
 def update_document_audience(
@@ -530,8 +585,8 @@ def update_document_audience(
     }
 
 
-def unregister_document(doc_id: str) -> bool:
-    """Đánh dấu document là archived"""
+def unregister_document(doc_id: str, force_if_removed: bool = False) -> bool:
+    """Đánh dấu document là archived (hỗ trợ cả trường hợp registry cục bộ mới được khôi phục sau restart)."""
     registry = load_registry()
     found = False
 
@@ -542,9 +597,151 @@ def unregister_document(doc_id: str) -> bool:
             found = True
             break
 
+    if not found and force_if_removed:
+        registry.append({
+            "id": doc_id,
+            "filename": "recovered_and_archived",
+            "chunk_count": 0,
+            "doc_category": "business",
+            "audience": list(DEFAULT_LEGACY_AUDIENCE),
+            "audience_reviewed": True,
+            "uploaded_by": "system",
+            "archived_at": datetime.now().isoformat(),
+            "status": "archived",
+        })
+        found = True
+
     if found:
         save_registry(registry)
     return found
+
+
+def reconcile_registry_from_qdrant() -> dict:
+    """
+    Khôi phục lại `registry.json` từ metadata payload đang lưu trên Qdrant (đặc biệt hữu ích
+    khi Hugging Face Space container khởi động lại khiến ổ đĩa local bị reset nhưng Qdrant Cloud còn nguyên).
+    Trả về thống kê số tài liệu đã khôi phục.
+    """
+    init_collection()
+    registry = load_registry()
+    by_id = {d.get("id"): d for d in registry if d.get("id")}
+    by_filename = {d.get("filename"): d for d in registry if d.get("status") == "active" and d.get("filename")}
+
+    grouped: dict[str, dict] = {}
+    offset = None
+    while True:
+        records, next_offset = client.scroll(
+            collection_name=QDRANT_COLLECTION,
+            offset=offset,
+            limit=1000,
+            with_payload=True,
+            with_vectors=False,
+        )
+        for pt in records:
+            payload = pt.payload or {}
+            doc_id = str(payload.get("doc_id") or "").strip()
+            if not doc_id:
+                continue
+            entry = grouped.get(doc_id)
+            if entry is None:
+                fname = payload.get("filename", "unknown")
+                default_aud = CORPUS_AUDIENCE_MAP.get(fname, list(DEFAULT_LEGACY_AUDIENCE))
+                entry = {
+                    "id": doc_id,
+                    "filename": fname,
+                    "chunk_count": 0,
+                    "doc_category": payload.get("doc_category", "business"),
+                    "audience": normalize_audience(payload.get("audience"), fallback=default_aud),
+                    "audience_reviewed": bool(payload.get("audience_reviewed", True)),
+                    "uploaded_by": payload.get("uploaded_by", "system"),
+                    "uploaded_at": payload.get("uploaded_at") or datetime.now().isoformat(),
+                    "status": "active",
+                }
+                grouped[doc_id] = entry
+            entry["chunk_count"] += 1
+        if next_offset is None or not records:
+            break
+        offset = next_offset
+
+    restored_count = 0
+    for doc_id, recovered in grouped.items():
+        if doc_id not in by_id:
+            # Nếu file system_corpus trùng tên đang giữ ID cũ khác thì cập nhật trỏ sang ID trong Qdrant
+            existing_same_name = by_filename.get(recovered["filename"])
+            if existing_same_name and recovered.get("uploaded_by") == "system_corpus_v1":
+                existing_same_name["id"] = doc_id
+                existing_same_name["chunk_count"] = recovered["chunk_count"]
+                existing_same_name["audience"] = recovered["audience"]
+                by_id[doc_id] = existing_same_name
+            else:
+                registry.append(recovered)
+                by_id[doc_id] = recovered
+                restored_count += 1
+        else:
+            existing = by_id[doc_id]
+            existing["chunk_count"] = recovered["chunk_count"]
+            if existing.get("status") != "archived":
+                existing["status"] = "active"
+
+    if restored_count > 0 or grouped:
+        save_registry(registry)
+
+    return {
+        "qdrant_documents": len(grouped),
+        "restored_documents": restored_count,
+        "registry_total": len(registry),
+    }
+
+
+def get_vector_store_health() -> dict:
+    """Trả về trạng thái kết nối và đồng bộ của Vector Store (Qdrant Cloud hoặc Local Disk)."""
+    qdrant_ok = False
+    total_chunks = 0
+    try:
+        init_collection()
+        info = client.get_collection(collection_name=QDRANT_COLLECTION)
+        total_chunks = int(info.points_count or 0)
+        qdrant_ok = True
+    except Exception:
+        qdrant_ok = False
+
+    return {
+        "backend_mode": VECTOR_BACKEND_MODE,
+        "qdrant_cloud_configured": bool(QDRANT_URL),
+        "qdrant_connected": qdrant_ok,
+        "collection": QDRANT_COLLECTION,
+        "embedding_model": EMBEDDING_MODEL,
+        "chunker_version": CHUNKER_VERSION,
+        "total_chunks": total_chunks,
+        "active_documents": len(get_active_documents()),
+    }
+
+
+def sync_documents_metadata_from_gateway(documents: list[dict]) -> dict:
+    """
+    Đồng bộ quyền truy cập audience và kiểm tra các doc_id do Main Backend quản lý có tồn tại trên Qdrant không.
+    """
+    ensure_audience_metadata_migrated()
+    updated_count = 0
+    missing_doc_ids: list[str] = []
+
+    for item in documents:
+        doc_id = str(item.get("doc_id") or "").strip()
+        if not doc_id:
+            continue
+        aud = normalize_audience(item.get("audience"), fallback=list(DEFAULT_LEGACY_AUDIENCE))
+        rev = bool(item.get("audience_reviewed", True))
+        res = update_document_audience(doc_id=doc_id, audience=aud, audience_reviewed=rev)
+        if res is None:
+            missing_doc_ids.append(doc_id)
+        else:
+            updated_count += 1
+
+    return {
+        "synced_count": updated_count,
+        "missing_doc_ids": missing_doc_ids,
+        "total_chunks": get_total_chunk_count(),
+    }
 
 
 def get_active_documents() -> list:
@@ -644,21 +841,24 @@ def ensure_audience_metadata_migrated():
 def ensure_knowledge_base_indexed(force_reindex: bool = False) -> int:
     """
     Đảm bảo toàn bộ tài liệu chuẩn hóa trong thư mục knowledge_base/ đã được index vào Qdrant
-    bằng đúng mô hình neural EMBEDDING_MODEL hiện hành và có đầy đủ metadata audience.
+    bằng đúng mô hình neural EMBEDDING_MODEL & CHUNKER_VERSION hiện hành và có đầy đủ metadata audience.
+    Tự động khôi phục registry.json từ Qdrant nếu chạy lại container mới (HF Space / Docker).
     """
     from app.rag.chunker import chunk_text
 
+    init_collection()
+    reconcile_registry_from_qdrant()
+
     if not os.path.exists(KB_DIR):
         ensure_audience_metadata_migrated()
-        return 0
+        return get_total_chunk_count()
 
-    init_collection()
     kb_files = sorted([f for f in os.listdir(KB_DIR) if f.endswith(".md") or f.endswith(".txt")])
     if not kb_files:
         ensure_audience_metadata_migrated()
         return get_total_chunk_count()
 
-    # Kiểm tra xem các điểm thuộc system_corpus_v1 đã được nhúng bằng EMBEDDING_MODEL hiện tại chưa
+    # Kiểm tra xem các điểm thuộc system_corpus_v1 đã được nhúng bằng EMBEDDING_MODEL & CHUNKER_VERSION hiện tại chưa
     if not force_reindex:
         sample_pts, _ = client.scroll(
             collection_name=QDRANT_COLLECTION,
@@ -668,9 +868,23 @@ def ensure_knowledge_base_indexed(force_reindex: bool = False) -> int:
             with_vectors=False,
         )
         if sample_pts:
-            sample_model = (sample_pts[0].payload or {}).get("embedding_model")
-            if sample_model != EMBEDDING_MODEL:
+            sample_payload = sample_pts[0].payload or {}
+            sample_model = sample_payload.get("embedding_model")
+            sample_chunker = sample_payload.get("chunker_version")
+            if sample_model != EMBEDDING_MODEL or sample_chunker != CHUNKER_VERSION:
                 force_reindex = True
+
+    if force_reindex:
+        # Xóa các collection phụ để ép đồng bộ lại theo tập chunks/embeddings mới nhất
+        for model_key in SUPPORTED_EMBEDDING_MODELS.values():
+            sec_col = get_collection_name_for_model(model_key)
+            if sec_col != QDRANT_COLLECTION:
+                try:
+                    if client.collection_exists(collection_name=sec_col):
+                        client.delete_collection(collection_name=sec_col)
+                except Exception:
+                    pass
+        _indexed_model_collections.clear()
 
     active_docs = {d.get("filename"): d for d in get_active_documents()}
     existing_chunks = get_total_chunk_count()
@@ -685,12 +899,23 @@ def ensure_knowledge_base_indexed(force_reindex: bool = False) -> int:
             continue
 
         default_aud = CORPUS_AUDIENCE_MAP.get(fname, list(DEFAULT_LEGACY_AUDIENCE))
+        chunks = chunk_text(text, chunk_size=1480, overlap=180)
         # Nếu tài liệu đã có trong registry nhưng cần re-embed lại vector neural chuẩn
         if fname in active_docs:
-            doc_id = active_docs[fname]["id"]
-            remove_document_chunks(doc_id)
+            old_doc_id = active_docs[fname]["id"]
+            remove_document_chunks(old_doc_id)
+            doc_id = old_doc_id
             doc_category = active_docs[fname].get("doc_category", "business")
             doc_audience = normalize_audience(active_docs[fname].get("audience"), fallback=default_aud)
+            register_document(
+                filename=fname,
+                chunk_count=len(chunks),
+                doc_category=doc_category,
+                uploaded_by="system_corpus_v1",
+                audience=doc_audience,
+                audience_reviewed=True,
+                doc_id=doc_id,
+            )
         else:
             doc_num = 0
             try:
@@ -699,17 +924,18 @@ def ensure_knowledge_base_indexed(force_reindex: bool = False) -> int:
                 pass
             doc_category = "learning" if doc_num >= 17 or "chien_thuat" in fname or "cam_nang" in fname else "business"
             doc_audience = list(default_aud)
-            chunks_tmp = chunk_text(text, chunk_size=750, overlap=120)
-            doc_id = register_document(
+            doc_id = deterministic_corpus_doc_id(fname)
+            remove_document_chunks(doc_id)
+            register_document(
                 filename=fname,
-                chunk_count=len(chunks_tmp),
+                chunk_count=len(chunks),
                 doc_category=doc_category,
                 uploaded_by="system_corpus_v1",
                 audience=doc_audience,
                 audience_reviewed=True,
+                doc_id=doc_id,
             )
 
-        chunks = chunk_text(text, chunk_size=750, overlap=120)
         doc_metadata = {
             "doc_id": doc_id,
             "filename": fname,
@@ -718,6 +944,7 @@ def ensure_knowledge_base_indexed(force_reindex: bool = False) -> int:
             "doc_category": doc_category,
             "audience": doc_audience,
             "audience_reviewed": True,
+            "chunker_version": CHUNKER_VERSION,
         }
         add_to_vector_store(chunks, doc_metadata)
 

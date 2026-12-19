@@ -18,15 +18,21 @@ def _verify_api_key(x_api_key: Optional[str]):
 @router.post("/api/v1/evaluation/ragas-benchmark")
 async def trigger_ragas_benchmark(
     sample_size: Optional[int] = Query(None, description="Số lượng câu hỏi chạy thử nghiệm (Mặc định: toàn bộ 80 câu Ground-Truth)"),
+    use_llm_judge: bool = Query(True, description="Chạy bổ sung Gemini LLM-as-a-Judge trên kiến trúc đề xuất"),
+    llm_judge_sample_size: Optional[int] = Query(None, description="Số mẫu chạy Gemini LLM-as-a-Judge (Mặc định: toàn bộ)"),
     x_api_key: Optional[str] = Header(None),
 ):
     """
     Chạy thực nghiệm tự động đánh giá 4 chỉ số RAGAs (Faithfulness, Answer Relevance, Context Precision, Context Recall)
-    trên bộ Ground-Truth 80 câu đối với các cấu hình Retrieval (Standard, Hybrid, Hybrid + Reranker) và Embedding models.
+    trên bộ Ground-Truth 80 câu đối với các cấu hình Retrieval (Standard, Hybrid, Hybrid + Reranker) và LLM-as-a-Judge.
     """
     _verify_api_key(x_api_key)
     try:
-        result = run_ragas_benchmark(sample_size=sample_size)
+        result = run_ragas_benchmark(
+            sample_size=sample_size,
+            run_llm_judge=use_llm_judge,
+            llm_judge_sample_size=llm_judge_sample_size,
+        )
         return {
             "status": "success",
             "data": result,

@@ -10,9 +10,12 @@ from app.rag.store import (
     unregister_document,
     get_active_documents,
     get_total_chunk_count,
+    get_vector_store_health,
     normalize_audience,
     update_document_audience,
     ensure_audience_metadata_migrated,
+    reconcile_registry_from_qdrant,
+    sync_documents_metadata_from_gateway,
 )
 from app.rag.retriever import retrieve_with_sources
 import io
@@ -25,6 +28,18 @@ router = APIRouter()
 class AudienceUpdatePayload(BaseModel):
     audience: List[str]
     audience_reviewed: bool = True
+
+
+class DocumentSyncItem(BaseModel):
+    doc_id: str
+    filename: Optional[str] = None
+    doc_category: Optional[str] = "business"
+    audience: List[str]
+    audience_reviewed: bool = True
+
+
+class DocumentsSyncPayload(BaseModel):
+    documents: List[DocumentSyncItem]
 
 
 def _verify_api_key(x_api_key: Optional[str]):
@@ -189,7 +204,7 @@ async def delete_document(doc_id: str, x_api_key: Optional[str] = Header(None)):
     removed_chunks = remove_document_chunks(doc_id)
     
     # 2. Archive in registry
-    found = unregister_document(doc_id)
+    found = unregister_document(doc_id, force_if_removed=(removed_chunks > 0))
     
     if not found:
         raise HTTPException(status_code=404, detail=f"Document {doc_id} không tồn tại.")
@@ -200,6 +215,34 @@ async def delete_document(doc_id: str, x_api_key: Optional[str] = Header(None)):
         "chunks_removed": removed_chunks,
         "total_chunks": get_total_chunk_count(),
         "message": f"Đã xóa document và {removed_chunks} chunks liên quan."
+    }
+
+
+@router.get("/vector-store/status")
+async def vector_store_status(x_api_key: Optional[str] = Header(None)):
+    """Kiểm tra trạng thái Qdrant Cloud / Local Disk Vector Store & bộ đếm tài liệu."""
+    _verify_api_key(x_api_key)
+    reconcile_info = reconcile_registry_from_qdrant()
+    health = get_vector_store_health()
+    return {
+        "status": "success",
+        "reconcile": reconcile_info,
+        **health,
+    }
+
+
+@router.post("/documents/sync-metadata")
+async def sync_documents_metadata(
+    payload: DocumentsSyncPayload,
+    x_api_key: Optional[str] = Header(None),
+):
+    """Đồng bộ quyền truy cập audience từ Main Backend (PostgreSQL) sang Qdrant Vector Store."""
+    _verify_api_key(x_api_key)
+    reconcile_registry_from_qdrant()
+    result = sync_documents_metadata_from_gateway([d.model_dump() for d in payload.documents])
+    return {
+        "status": "success",
+        **result,
     }
 
 

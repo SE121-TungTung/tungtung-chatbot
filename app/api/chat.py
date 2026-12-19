@@ -45,6 +45,8 @@ class ChatRequest(BaseModel):
     simulate_429: bool = False
     client_key: Optional[str] = None
     catalog_snapshot: Optional[Dict[str, Any]] = None
+    agent_rpm_exceeded: bool = False
+    gateway_rpm_checked: bool = False
 
 
 class ChatResponse(BaseModel):
@@ -145,6 +147,8 @@ async def chat(request: ChatRequest, x_api_key: Optional[str] = Header(None)):
                 simulate_429=request.simulate_429,
                 client_key=request.client_key,
                 catalog_snapshot=request.catalog_snapshot,
+                agent_rpm_exceeded=request.agent_rpm_exceeded,
+                gateway_rpm_checked=request.gateway_rpm_checked,
             )
             return ChatResponse(
                 reply=agent_res["reply"],
@@ -211,6 +215,8 @@ async def _build_sse_response(
     simulate_429: bool = False,
     client_key: Optional[str] = None,
     catalog_snapshot: Optional[Dict[str, Any]] = None,
+    agent_rpm_exceeded: bool = False,
+    gateway_rpm_checked: bool = False,
 ) -> StreamingResponse:
     quick_reply = _check_quick_chitchat(message)
     if quick_reply:
@@ -235,6 +241,8 @@ async def _build_sse_response(
                     simulate_429=simulate_429,
                     client_key=client_key,
                     catalog_snapshot=catalog_snapshot,
+                    agent_rpm_exceeded=agent_rpm_exceeded,
+                    gateway_rpm_checked=gateway_rpm_checked,
                 ):
                     yield f"data: {json.dumps(event_payload, ensure_ascii=False)}\n\n"
             except Exception as stream_err:
@@ -301,6 +309,8 @@ async def chat_stream(request: ChatRequest, x_api_key: Optional[str] = Header(No
             simulate_429=request.simulate_429,
             client_key=request.client_key,
             catalog_snapshot=request.catalog_snapshot,
+            agent_rpm_exceeded=request.agent_rpm_exceeded,
+            gateway_rpm_checked=request.gateway_rpm_checked,
         )
     except HTTPException:
         raise
