@@ -546,8 +546,12 @@ def test_tc_api_01_chitchat_and_sse_endpoints():
             assert done_packets[0]["mode"] == "rag_fallback"
             assert done_packets[0]["fallback_reason"] == "gemini_429_fallback"
 
-    # 4. Kiểm tra vai trò teacher gọi POST /message và POST /message/stream (đi qua luồng RAG tiêu chuẩn)
+    # 4. Kiểm tra vai trò teacher gọi POST /message và POST /message/stream (khi không có agent mode / fallback sang rag)
     with patch.object(
+        sys.modules["app.api.chat"].agent_orchestrator,
+        "should_use_agent",
+        return_value=False,
+    ), patch.object(
         sys.modules["app.api.chat"],
         "llm_provider",
         StubRAGProvider(category="business"),

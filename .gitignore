@@ -7,5 +7,11 @@ data/vectors/
 *.pkl
 
 test_documents/
-test_*.py
+/test_*.py
+/scripts/test_rag.py
+/scripts/test_score.py
 test_output.txt
+.pytest_cache/
+.coverage
+coverage.xml
+
