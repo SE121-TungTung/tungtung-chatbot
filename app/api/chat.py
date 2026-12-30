@@ -2,6 +2,7 @@ from fastapi import APIRouter, HTTPException, Query, Header
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from app.core.config import INTERNAL_API_KEY
+from app.core.guardrails import check_out_of_domain_guard
 from app.rag.retriever import retrieve_with_sources, RetrievalMode
 from app.rag.store import resolve_allowed_audiences
 from app.agent.orchestrator import agent_orchestrator
@@ -47,6 +48,7 @@ class ChatRequest(BaseModel):
     catalog_snapshot: Optional[Dict[str, Any]] = None
     agent_rpm_exceeded: bool = False
     gateway_rpm_checked: bool = False
+    page_context: Optional[Dict[str, Any]] = None
 
 
 class ChatResponse(BaseModel):
@@ -133,6 +135,17 @@ async def chat(request: ChatRequest, x_api_key: Optional[str] = Header(None)):
                 mode="quick_chitchat",
             )
 
+        guard_reply = check_out_of_domain_guard(request.message)
+        if guard_reply:
+            return ChatResponse(
+                reply=guard_reply,
+                sources=[],
+                retrieval_mode=request.retrieval_mode,
+                mode="guardrail_refusal",
+                steps_used=0,
+                llm_calls=0,
+            )
+
         # Kích hoạt Agent Orchestrator khi AGENT_ENABLED bật và vai trò có công cụ hợp lệ
         if agent_orchestrator.should_use_agent(request.user_role):
             agent_res = await agent_orchestrator.run_turn(
@@ -149,6 +162,7 @@ async def chat(request: ChatRequest, x_api_key: Optional[str] = Header(None)):
                 catalog_snapshot=request.catalog_snapshot,
                 agent_rpm_exceeded=request.agent_rpm_exceeded,
                 gateway_rpm_checked=request.gateway_rpm_checked,
+                page_context=request.page_context,
             )
             return ChatResponse(
                 reply=agent_res["reply"],
@@ -180,12 +194,15 @@ async def chat(request: ChatRequest, x_api_key: Optional[str] = Header(None)):
         context_data = [item["content"] for item in retrieved_items] if retrieved_items else []
         sources = _format_citations(retrieved_items) if retrieved_items else []
 
-        reply_text = llm_provider.generate_response(
-            context=context_data,
-            question=request.message,
-            history=request.history,
-            user_role=request.user_role
-        )
+        rag_kwargs: Dict[str, Any] = {
+            "context": context_data,
+            "question": request.message,
+            "history": request.history,
+            "user_role": request.user_role,
+        }
+        if request.page_context:
+            rag_kwargs["page_context"] = request.page_context
+        reply_text = llm_provider.generate_response(**rag_kwargs)
 
         return ChatResponse(
             reply=reply_text,
@@ -217,6 +234,7 @@ async def _build_sse_response(
     catalog_snapshot: Optional[Dict[str, Any]] = None,
     agent_rpm_exceeded: bool = False,
     gateway_rpm_checked: bool = False,
+    page_context: Optional[Dict[str, Any]] = None,
 ) -> StreamingResponse:
     quick_reply = _check_quick_chitchat(message)
     if quick_reply:
@@ -224,6 +242,13 @@ async def _build_sse_response(
             yield f"data: {json.dumps({'text': quick_reply, 'sources': []}, ensure_ascii=False)}\n\n"
             yield f"data: {json.dumps({'done': True, 'mode': 'quick_chitchat', 'steps_used': 0, 'llm_calls': 0}, ensure_ascii=False)}\n\n"
         return StreamingResponse(quick_generator(), media_type="text/event-stream")
+
+    guard_reply = check_out_of_domain_guard(message)
+    if guard_reply:
+        async def guard_generator():
+            yield f"data: {json.dumps({'text': guard_reply, 'sources': []}, ensure_ascii=False)}\n\n"
+            yield f"data: {json.dumps({'done': True, 'mode': 'guardrail_refusal', 'steps_used': 0, 'llm_calls': 0}, ensure_ascii=False)}\n\n"
+        return StreamingResponse(guard_generator(), media_type="text/event-stream")
 
     # Luồng Agent SSE khi AGENT_ENABLED = true và vai trò có công cụ hợp lệ
     if agent_orchestrator.should_use_agent(user_role):
@@ -243,6 +268,7 @@ async def _build_sse_response(
                     catalog_snapshot=catalog_snapshot,
                     agent_rpm_exceeded=agent_rpm_exceeded,
                     gateway_rpm_checked=gateway_rpm_checked,
+                    page_context=page_context,
                 ):
                     yield f"data: {json.dumps(event_payload, ensure_ascii=False)}\n\n"
             except Exception as stream_err:
@@ -275,12 +301,15 @@ async def _build_sse_response(
             # Gửi gói metadata nguồn trích dẫn (Source Citations) đầu tiên
             if sources:
                 yield f"data: {json.dumps({'sources': sources, 'retrieval_mode': retrieval_mode}, ensure_ascii=False)}\n\n"
-            for text_chunk in llm_provider.generate_response_stream(
-                context=context_data,
-                question=message,
-                history=history,
-                user_role=user_role
-            ):
+            rag_stream_kwargs: Dict[str, Any] = {
+                "context": context_data,
+                "question": message,
+                "history": history,
+                "user_role": user_role,
+            }
+            if page_context:
+                rag_stream_kwargs["page_context"] = page_context
+            for text_chunk in llm_provider.generate_response_stream(**rag_stream_kwargs):
                 yield f"data: {json.dumps({'text': text_chunk}, ensure_ascii=False)}\n\n"
                 await asyncio.sleep(0.005)
             yield f"data: {json.dumps({'done': True, 'mode': 'rag', 'steps_used': 0, 'llm_calls': 1}, ensure_ascii=False)}\n\n"
@@ -311,6 +340,7 @@ async def chat_stream(request: ChatRequest, x_api_key: Optional[str] = Header(No
             catalog_snapshot=request.catalog_snapshot,
             agent_rpm_exceeded=request.agent_rpm_exceeded,
             gateway_rpm_checked=request.gateway_rpm_checked,
+            page_context=request.page_context,
         )
     except HTTPException:
         raise
